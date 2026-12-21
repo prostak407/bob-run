@@ -1,0 +1,887 @@
+'use strict';
+const { app, BrowserWindow, globalShortcut, ipcMain, screen, dialog, shell } = require('electron');
+const path = require('path');
+const fs = require('fs');
+
+const JsonStore = require('./store');
+const TimerEngine = require('./timers');
+const LogWatcher = require('./logwatcher');
+const Scanner = require('./scanner');
+
+const ROOT = path.join(__dirname, '..', '..');
+const DATA_DIR = path.join(ROOT, 'data');
+const RENDERER_DIR = path.join(ROOT, 'src', 'renderer');
+const PRELOAD_DIR = path.join(ROOT, 'src', 'preload');
+const IS_DEV = process.argv.includes('--dev');
+
+// звук таймеров в оверлее без клика пользователя
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let mainWin = null;
+let overlayWin = null;
+let stores = {};
+let timers = null;
+let logWatcher = null;
+let scanner = null;
+let hotkeyStatus = {};
+let scanning = false;
+let record = { counts: {} };
+let lastLogCfg = null;
+
+const SAVEABLE = ['settings', 'presets', 'collections', 'grow', 'raid', 'jail', 'inventory', 'runs', 'timers'];
+const RESETTABLE = ['settings', 'presets', 'collections', 'items', 'grow', 'raid', 'heists', 'jail', 'inventory'];
+
+/* ---------------------------------------------------------------- utils */
+
+function initStores() {
+  const dir = path.join(app.getPath('userData'), 'data');
+  const make = (name, file = name) => new JsonStore(name, path.join(DATA_DIR, `${file}.json`), dir);
+  stores = {
+    settings: make('settings'),
+    presets: make('presets'),
+    collections: make('collections'),
+    items: make('items'),
+    grow: make('grow'),
+    raid: make('raid'),
+    heists: make('heists'),
+    jail: make('jail'),
+    runs: make('runs'),
+    inventory: make('inventory'),
+    timers: make('timers'),
+  };
+}
+
+function sendAll(channel, payload) {
+  for (const w of [mainWin, overlayWin]) {
+    if (w && !w.isDestroyed() && !w.webContents.isDestroyed()) w.webContents.send(channel, payload);
+  }
+}
+
+/* ---------------------------------------------------------------- windows */
+
+function createMainWindow() {
+  const iconFile = path.join(RENDERER_DIR, 'assets', 'icon.ico');
+  mainWin = new BrowserWindow({
+    width: 1220,
+    height: 840,
+    minWidth: 980,
+    minHeight: 660,
+    backgroundColor: '#0e1116',
+    title: 'RobRun Companion',
+    icon: fs.existsSync(iconFile) ? iconFile : undefined,
+    show: false,
+    webPreferences: {
+      preload: path.join(PRELOAD_DIR, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+    },
+  });
+  mainWin.setMenuBarVisibility(false);
+  mainWin.loadFile(path.join(RENDERER_DIR, 'index.html'));
+  // Ссылки на вики открываются в системном браузере, а не внутри окна приложения.
+  const wc = mainWin.webContents;
+  wc.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
+    return { action: 'deny' };
+  });
+  wc.on('will-navigate', (e, url) => {
+    if (url !== wc.getURL()) {
+      e.preventDefault();
+      if (/^https?:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
+    }
+  });
+  mainWin.once('ready-to-show', () => {
+    mainWin.show();
+    if (IS_DEV) mainWin.webContents.openDevTools({ mode: 'detach' });
+  });
+  mainWin.on('closed', () => {
+    mainWin = null;
+    app.quit();
+  });
+}
+
+function createOverlayWindow() {
+  const display = screen.getPrimaryDisplay();
+  const { x, y, width, height } = display.bounds;
+  overlayWin = new BrowserWindow({
+    x,
+    y,
+    width,
+    height,
+    transparent: true,
+    frame: false,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    hasShadow: false,
+    focusable: false,
+    show: false,
+    backgroundColor: '#00000000',
+    webPreferences: {
+      preload: path.join(PRELOAD_DIR, 'overlay-preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+    },
+  });
+  overlayWin.setAlwaysOnTop(true, 'screen-saver');
+  overlayWin.setIgnoreMouseEvents(true, { forward: true });
+  try {
+    overlayWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  } catch {
+    /* windows-only опция, не критично */
+  }
+  overlayWin.loadFile(path.join(RENDERER_DIR, 'overlay.html'));
+  overlayWin.once('ready-to-show', () => {
+    if (overlayWin) {
+      overlayWin.showInactive();
+      pushOverlayConfig();
+    }
+  });
+  overlayWin.on('closed', () => {
+    overlayWin = null;
+  });
+}
+
+function pushOverlayConfig() {
+  if (!overlayWin || overlayWin.isDestroyed()) return;
+  const s = stores.settings.get();
+  overlayWin.webContents.send('overlay:config', {
+    overlay: s.overlay,
+    scanner: { showPrices: !!s.scanner.showPrices, ttlSec: Number(s.scanner.ttlSec) || 12 },
+    sound: !!s.sound,
+  });
+}
+
+/* ---------------------------------------------------------------- settings */
+
+function registerHotkeys(hotkeys) {
+  globalShortcut.unregisterAll();
+  hotkeyStatus = {};
+  const actions = {
+    scan: () => runScan(),
+    overlay: () => toggleOverlayPanel(),
+    clear: () => clearHighlights(),
+  };
+  for (const [key, fn] of Object.entries(actions)) {
+    const acc = (hotkeys || {})[key];
+    if (!acc) {
+      hotkeyStatus[key] = { accelerator: '', ok: false, error: 'не задано' };
+      continue;
+    }
+    try {
+      const ok = globalShortcut.register(acc, fn);
+      hotkeyStatus[key] = {
+        accelerator: acc,
+        ok,
+        error: ok ? null : 'хоткей занят другой программой или некорректен',
+      };
+    } catch (err) {
+      hotkeyStatus[key] = { accelerator: acc, ok: false, error: String((err && err.message) || err) };
+    }
+  }
+  sendAll('hotkeys:update', hotkeyStatus);
+}
+
+function applySettings() {
+  const s = stores.settings.get();
+  registerHotkeys(s.hotkeys);
+  pushOverlayConfig();
+
+  const cfgStr = JSON.stringify(s.logWatcher || {});
+  if (cfgStr !== lastLogCfg) {
+    lastLogCfg = cfgStr;
+    logWatcher.start();
+  }
+}
+
+/* ---------------------------------------------------------------- overlay / scan */
+
+function toggleOverlayPanel() {
+  const s = stores.settings.get();
+  const next = !s.overlay.timersVisible;
+  stores.settings.patch({ overlay: { timersVisible: next } });
+  pushOverlayConfig();
+  sendAll('settings:update', stores.settings.get());
+}
+
+function clearHighlights() {
+  if (overlayWin && !overlayWin.isDestroyed()) {
+    overlayWin.webContents.send('overlay:highlights', { hits: [], ttlSec: 0, clear: true });
+  }
+}
+
+async function runScan() {
+  if (scanning || !overlayWin) return;
+  scanning = true;
+  const s = stores.settings.get();
+  const wasVisible = overlayWin.isVisible();
+
+  sendAll('scan:status', { state: 'scanning' });
+
+  try {
+    // 1) снимок экрана без нашего оверлея, чтобы он не попал в OCR
+    overlayWin.hide();
+    await sleep(160);
+    let cap;
+    try {
+      cap = await scanner.capture();
+    } finally {
+      if (overlayWin && !overlayWin.isDestroyed()) {
+        if (wasVisible) overlayWin.showInactive();
+        overlayWin.setIgnoreMouseEvents(true, { forward: true });
+      }
+    }
+
+    // 2) распознавание (оверлей уже на экране)
+    const result = await scanner.recognizeCapture(cap);
+    const minConf = Number(s.scanner.minConfidence) || 0.8;
+    const hits = result.hits.filter(h => h.score >= minConf);
+
+    if (stores.settings.get().scanner.record) {
+      for (const h of hits) record.counts[h.name] = (record.counts[h.name] || 0) + 1;
+      sendAll('record:update', { active: true, counts: record.counts });
+    }
+
+    const payload = { ...result, hits };
+    sendAll('scan:result', payload);
+    sendAll('scan:status', { state: 'done', ms: result.ms, count: hits.length });
+
+    if (overlayWin && !overlayWin.isDestroyed()) {
+      overlayWin.webContents.send('overlay:highlights', {
+        hits: hits.map(h => ({ ...h, showPrice: !!s.scanner.showPrices })),
+        ttlSec: Number(s.scanner.ttlSec) || 12,
+      });
+    }
+  } catch (err) {
+    const message = String((err && err.message) || err);
+    sendAll('scan:status', { state: 'error', error: message });
+    sendAll('scan:result', { hits: [], ms: 0, error: message, text: '' });
+    if (overlayWin && !overlayWin.isDestroyed() && wasVisible && !overlayWin.isVisible()) {
+      overlayWin.showInactive();
+    }
+  } finally {
+    scanning = false;
+  }
+}
+
+/**
+ * База для сканера: позиции коллекций (цвет и имя сета, цена коллекции) +
+ * остальные предметы из каталога ROB RUN Wiki (английские названия для OCR, средняя цена скупщика).
+ */
+function buildScannerItems() {
+  const cols = stores.collections.get();
+  const catalog = stores.items.get().items || [];
+  const out = [];
+  const seen = new Set();
+
+  // 1) Позиции коллекций. Один и тот же предмет (напр. «Алкоголь») встречается в нескольких сетах —
+  // для сканера оставляем один вариант с самой выгодной ценой, чтобы не плодить дубли подсветки.
+  const colByName = new Map();
+  for (const it of cols.items || []) {
+    const key = (it.name || '').trim().toLowerCase();
+    if (!key) continue;
+    const prev = colByName.get(key);
+    if (!prev || Number(it.price) > Number(prev.price)) colByName.set(key, it);
+  }
+  for (const it of colByName.values()) {
+    const nameEn = it.nameEn || '';
+    seen.add(it.name.trim().toLowerCase());
+    out.push({
+      id: it.id,
+      name: it.name,
+      nameEn,
+      aliases: [...new Set([it.name, nameEn].filter(Boolean))],
+      price: Number(it.price) || 0,
+      setId: it.setId || '',
+      qty: Number(it.qty) || 1,
+      img: it.img || '',
+      rarity: it.rarity || '',
+      colorHint: it.rarityColor || '',
+    });
+  }
+
+  // 2) Остальной каталог ROB RUN Wiki — английские названия для OCR, средняя цена скупщика.
+  // Каталог тоже чистим от дублей по русскому названию (оставляем первый).
+  for (const c of catalog) {
+    const key = (c.nameRu || '').trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      id: 'cat_' + c.id,
+      name: c.nameRu,
+      nameEn: c.nameEn,
+      aliases: [...new Set([c.nameRu, c.nameEn].filter(Boolean))],
+      price: Number(c.priceAvg) || 0,
+      setId: '',
+      qty: 1,
+      img: c.icon || '',
+      rarity: c.rarity || '',
+      colorHint: c.rarityColor || '',
+    });
+  }
+  return out;
+}
+
+/* ---------------------------------------------------------------- runs */
+
+function startRun(source = 'manual') {
+  const s = stores.runs.get();
+  if (s.active) return s.active;
+  s.active = { startedAt: Date.now(), source };
+  stores.runs.replace(s);
+  sendAll('runs:update', s);
+  return s.active;
+}
+
+function endRun(outcome = 'unknown', source = 'manual') {
+  const s = stores.runs.get();
+  if (!s.active) return null;
+  const endedAt = Date.now();
+  const entry = {
+    id: `${endedAt}-${Math.floor(Math.random() * 1e6)}`,
+    startedAt: s.active.startedAt,
+    endedAt,
+    durationSec: Math.max(0, Math.round((endedAt - s.active.startedAt) / 1000)),
+    outcome: String(outcome || 'unknown'),
+    source: s.active.source || source,
+  };
+  s.items.unshift(entry);
+  if (s.items.length > 500) s.items.length = 500;
+  s.active = null;
+  stores.runs.replace(s);
+  sendAll('runs:update', s);
+  return entry;
+}
+
+/* ---------------------------------------------------------------- log watcher */
+
+function handleLogEvent(ev) {
+  if (!ev) return;
+  if (ev.type === 'timer') {
+    timers.start({
+      label: ev.label,
+      durationSec: ev.durationSec,
+      group: ev.group,
+      kind: 'auto',
+    });
+  } else if (ev.type === 'runStart') {
+    startRun('auto');
+  } else if (ev.type === 'runEnd') {
+    endRun(ev.outcome || 'unknown', 'auto');
+  }
+}
+
+/* ---------------------------------------------------------------- IPC */
+
+function registerIpc() {
+  ipcMain.handle('state:get', () => ({
+    settings: stores.settings.get(),
+    presets: stores.presets.get(),
+    collections: stores.collections.get(),
+    items: stores.items.get(),
+    grow: stores.grow.get(),
+    raid: stores.raid.get(),
+    heists: stores.heists.get(),
+    jail: stores.jail.get(),
+    runs: stores.runs.get(),
+    inventory: stores.inventory.get(),
+    hotkeys: hotkeyStatus,
+    record: { active: !!stores.settings.get().scanner.record, counts: record.counts },
+    paths: {
+      userData: app.getPath('userData'),
+      dataDir: path.join(app.getPath('userData'), 'data'),
+      bundledData: DATA_DIR,
+    },
+    version: app.getVersion(),
+  }));
+
+  ipcMain.handle('store:save', (_e, name, data) => {
+    if (!SAVEABLE.includes(name)) throw new Error('Неизвестное хранилище: ' + name);
+    if (data === null || typeof data !== 'object') throw new Error('Некорректные данные');
+    stores[name].replace(data);
+    if (name === 'settings') applySettings();
+    if (name === 'presets') sendAll('presets:update', stores.presets.get());
+    if (name === 'collections') sendAll('collections:update', stores.collections.get());
+    return true;
+  });
+
+  ipcMain.handle('store:reset', (_e, name) => {
+    if (!RESETTABLE.includes(name)) throw new Error('Нельзя сбросить: ' + name);
+    const data = stores[name].reset();
+    if (name === 'settings') applySettings();
+    return data;
+  });
+
+  ipcMain.handle('timers:start', (_e, payload) => timers.start(payload || {}));
+  ipcMain.handle('timers:stop', (_e, id) => timers.stop(id));
+  ipcMain.handle('timers:restart', (_e, id) => timers.restart(id));
+  ipcMain.handle('timers:add', (_e, id, sec) => timers.add(id, sec));
+  ipcMain.handle('timers:clear-done', () => timers.clearDone());
+  ipcMain.handle('timers:snapshot', () => timers.snapshot());
+
+  ipcMain.handle('overlay:toggle', () => {
+    toggleOverlayPanel();
+    return stores.settings.get().overlay.timersVisible;
+  });
+
+  ipcMain.handle('scan:run', () => {
+    runScan();
+    return true;
+  });
+  ipcMain.handle('scan:clear', () => {
+    clearHighlights();
+    return true;
+  });
+  ipcMain.handle('record:reset', () => {
+    record.counts = {};
+    sendAll('record:update', { active: !!stores.settings.get().scanner.record, counts: record.counts });
+    return record.counts;
+  });
+
+  ipcMain.handle('runs:start', () => startRun('manual'));
+  ipcMain.handle('runs:end', (_e, outcome) => endRun(outcome || 'unknown', 'manual'));
+  ipcMain.handle('runs:delete', (_e, id) => {
+    const s = stores.runs.get();
+    s.items = s.items.filter(r => r.id !== id);
+    stores.runs.replace(s);
+    sendAll('runs:update', s);
+    return true;
+  });
+  ipcMain.handle('runs:clear', () => {
+    const s = stores.runs.get();
+    s.items = [];
+    stores.runs.replace(s);
+    sendAll('runs:update', s);
+    return true;
+  });
+
+  ipcMain.handle('log:tail', () => logWatcher.tail(120));
+  ipcMain.handle('log:restart', () => {
+    logWatcher.start();
+    return true;
+  });
+
+  ipcMain.handle('dialog:pick', async (_e, kind) => {
+    const res = await dialog.showOpenDialog(mainWin, {
+      title: kind === 'dir' ? 'Выберите папку с логами игры' : 'Выберите файл лога',
+      properties: kind === 'dir' ? ['openDirectory'] : ['openFile'],
+      filters:
+        kind === 'dir'
+          ? undefined
+          : [
+              { name: 'Логи', extensions: ['log', 'txt'] },
+              { name: 'Все файлы', extensions: ['*'] },
+            ],
+    });
+    if (res.canceled || !res.filePaths.length) return null;
+    return res.filePaths[0];
+  });
+
+  ipcMain.handle('shell:open', (_e, p) => {
+    if (typeof p !== 'string' || !p) return 'bad path';
+    return shell.openPath(p);
+  });
+
+  // Внешние ссылки на вики (ROB RUN Wiki / ROB RUN Вики) — только http/https в системном браузере.
+  ipcMain.handle('shell:open-external', (_e, url) => {
+    try {
+      const u = new URL(String(url || ''));
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+      shell.openExternal(u.toString()).catch(() => {});
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+  ipcMain.handle('app:open-data-dir', () => {
+    const dir = path.join(app.getPath('userData'), 'data');
+    fs.mkdirSync(dir, { recursive: true });
+    return shell.openPath(dir);
+  });
+
+  ipcMain.handle('file:export-json', async (_e, defaultName, data) => {
+    const res = await dialog.showSaveDialog(mainWin, {
+      title: 'Экспорт JSON',
+      defaultPath: defaultName || 'export.json',
+      filters: [{ name: 'JSON', extensions: ['json'] }],
+    });
+    if (res.canceled || !res.filePath) return null;
+    fs.writeFileSync(res.filePath, JSON.stringify(data, null, 2), 'utf8');
+    return res.filePath;
+  });
+
+  ipcMain.handle('file:import-json', async () => {
+    const res = await dialog.showOpenDialog(mainWin, {
+      title: 'Импорт JSON',
+      properties: ['openFile'],
+      filters: [{ name: 'JSON', extensions: ['json'] }],
+    });
+    if (res.canceled || !res.filePaths.length) return null;
+    try {
+      const text = fs.readFileSync(res.filePaths[0], 'utf8');
+      return { ok: true, path: res.filePaths[0], data: JSON.parse(text) };
+    } catch (err) {
+      return { ok: false, error: String((err && err.message) || err) };
+    }
+  });
+}
+
+/* ---------------------------------------------------------------- overlay IPC */
+
+ipcMain.on('overlay:ignore', (event, ignore) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (win && win === overlayWin) win.setIgnoreMouseEvents(!!ignore, { forward: true });
+});
+
+/* ---------------------------------------------------------------- smoke test (RR_SMOKE=ms) */
+
+function runSmokeTest() {
+  const ms = Math.max(1500, Number(process.env.RR_SMOKE) || 5000);
+  const hook = (label, w) => {
+    if (!w) return;
+    w.webContents.on('console-message', (...args) => {
+      const d =
+        args[1] && typeof args[1] === 'object' && 'message' in args[1]
+          ? args[1]
+          : { level: args[1], message: args[2], sourceId: args[4], lineNumber: args[3] };
+      console.log(`[renderer:${label}] ${d.level || ''}: ${d.message} ${d.sourceId ? `(${d.sourceId}:${d.lineNumber})` : ''}`);
+    });
+    w.webContents.on('did-fail-load', (_e, code, desc, url) => console.log(`[fail:${label}]`, code, desc, url));
+    w.webContents.on('render-process-gone', (_e, details) => console.log(`[gone:${label}]`, JSON.stringify(details)));
+    w.webContents.on('preload-error', (_e, p, err) => console.log(`[preload:${label}]`, p, String(err)));
+  };
+  hook('main', mainWin);
+  hook('overlay', overlayWin);
+
+  setTimeout(async () => {
+    try {
+      // Иконки коллекций подгружаются лениво — открываем вкладку и прокручиваем к таблице.
+      await mainWin.webContents.executeJavaScript(`(() => {
+        document.querySelector('#nav [data-tab="collections"]').click();
+        document.querySelector('#col-table')?.scrollIntoView({ block: 'start' });
+      })()`);
+      await sleep(1200);
+      const info = await mainWin.webContents.executeJavaScript(`(() => ({
+        title: document.querySelector('#page-title')?.textContent,
+        cards: document.querySelectorAll('#ov-cards .stat').length,
+        presets: document.querySelectorAll('#timer-presets .preset').length,
+        colSets: document.querySelectorAll('#col-sets .set-card').length,
+        colRows: document.querySelectorAll('#col-table tbody tr[data-item-id]').length,
+        colIcons: document.querySelectorAll('#col-table tbody tr[data-item-id] img.item-ic').length,
+        colIconsLoaded: Array.from(document.querySelectorAll('#col-table tbody tr[data-item-id] img.item-ic')).filter(i => i.complete && i.naturalWidth > 0).length,
+        kpis: document.querySelectorAll('#g-kpis .kpi').length,
+        compareRows: document.querySelectorAll('#g-compare tbody tr').length,
+        upgradeCombos: document.querySelectorAll('#g-upcompare tbody tr').length,
+        upgradeChecks: document.querySelectorAll('#g-upgrades input[data-gup]').length,
+        raidPlan: document.querySelectorAll('#raid-plan .plan-row').length,
+        raidKpis: document.querySelectorAll('#raid-result .kpi').length,
+        heistRows: document.querySelectorAll('#heist-table tbody tr[data-heist-id]').length,
+        jailKpis: document.querySelectorAll('#jail-result .kpi').length,
+        jailTattoos: document.querySelectorAll('#jail-tattoos tbody tr[data-tattoo-years]').length,
+        stateTab: document.querySelector('.tab.active')?.id,
+        hotkeyMini: document.querySelector('#hotkey-mini')?.innerText.replace(/\\n/g, ' | '),
+      }))()`);
+      console.log('[smoke:dashboard]', JSON.stringify(info));
+      const overlayInfo = await overlayWin.webContents.executeJavaScript(
+        `(() => ({ panelHidden: document.querySelector('#panel').hidden, panelText: document.querySelector('#panel').innerText.slice(0, 80) }))()`,
+      );
+      console.log('[smoke:overlay]', JSON.stringify(overlayInfo));
+    } catch (e) {
+      console.log('[smoke:error]', String(e));
+    }
+    console.log('[smoke:done]');
+    app.quit();
+  }, ms);
+}
+
+/* расширенный сценарий: RR_SMOKE_DEEP=1 */
+function runSmokeDeep() {
+  const w = mainWin.webContents;
+  const ov = code => overlayWin.webContents.executeJavaScript(code);
+  const exec = code => w.executeJavaScript(code);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  for (const [label, win] of [
+    ['main', mainWin],
+    ['overlay', overlayWin],
+  ]) {
+    win.webContents.on('console-message', (...args) => {
+      const d = args[1] && typeof args[1] === 'object' && 'message' in args[1] ? args[1] : { level: args[1], message: args[2] };
+      console.log(`[renderer:${label}] ${d.level || ''}: ${d.message}`);
+    });
+  }
+  setTimeout(async () => {
+    try {
+      // 1. таймер из пресета → должен появиться в окне и в оверлее
+      await exec(`document.querySelector('#timer-presets .preset').click()`);
+      await wait(900);
+      console.log(
+        '[deep:timer]',
+        JSON.stringify({
+          dash: await exec(`document.querySelectorAll('#timer-active .timer-item').length`),
+          overlay: await ov(`document.querySelectorAll('#timer-list .timer-row').length`),
+          clock: await ov(`document.querySelector('#timer-list .t-rem')?.textContent`),
+          panelText: await ov(`document.querySelector('#panel').innerText.replace(/\\n/g, ' / ').slice(0, 120)`),
+        }),
+      );
+      // +1 минута и стоп
+      await exec(`document.querySelector('#timer-active [data-tact="add"]')?.click()`);
+      await wait(700);
+      console.log(
+        '[deep:timer-add]',
+        JSON.stringify({
+          dashClock: await exec(`document.querySelector('#timer-active .t-clock')?.textContent`),
+          overlayClock: await ov(`document.querySelector('#timer-list .t-rem')?.textContent`),
+        }),
+      );
+      await exec(`document.querySelector('#timer-active [data-tact="stop"]')?.click()`);
+      await wait(700);
+      console.log(
+        '[deep:timer-stopped]',
+        JSON.stringify({
+          dash: await exec(`document.querySelectorAll('#timer-active .timer-item').length`),
+          overlayRows: await ov(`document.querySelectorAll('#timer-list .timer-row').length`),
+          overlayEmpty: await ov(`!!document.querySelector('#timer-list .panel-empty')`),
+        }),
+      );
+
+      // 2. забег: старт → часы тикают → финиш «выжил»
+      await exec(`document.querySelector('[data-run="start"]').click()`);
+      await wait(1400);
+      console.log(
+        '[deep:run-active]',
+        JSON.stringify(
+          await exec(
+            `({ active: !!document.querySelector('#run-active .run-big.active'), clock: document.querySelector('#run-active [data-run-clock]')?.textContent })`,
+          ),
+        ),
+      );
+      await exec(`document.querySelector('[data-run="survived"]').click()`);
+      await wait(500);
+      console.log(
+        '[deep:run-done]',
+        JSON.stringify(
+          await exec(
+            `({ rows: document.querySelectorAll('#run-table tbody tr').length, stats: document.querySelector('#run-stats')?.innerText.replace(/\\n/g, ' / ') })`,
+          ),
+        ),
+      );
+
+      // 3. коллекции: отметить первый предмет «есть», проверить прогресс сета, вернуть
+      const before = await exec(`document.querySelector('#col-sets [data-set-id="common_1"] .set-meta')?.innerText.replace(/\\n/g, ' ')`);
+      await exec(`document.querySelector('#col-table tr[data-item-id="common_1_1"] input[data-item-field="owned"]').click()`);
+      await wait(600);
+      const after = await exec(`document.querySelector('#col-sets [data-set-id="common_1"] .set-meta')?.innerText.replace(/\\n/g, ' ')`);
+      console.log('[deep:collection]', JSON.stringify({ before, after }));
+      await exec(`document.querySelector('#col-table tr[data-item-id="common_1_1"] input[data-item-field="owned"]').click()`);
+      await wait(400);
+
+      // 3b. массовый ручной ввод + защита от дублей
+      await exec(`document.querySelector('#nav [data-tab="collections"]').click()`);
+      await wait(300);
+      await exec(`document.querySelector('#col-table')?.scrollIntoView({ block: 'start' })`);
+      await wait(1000);
+      console.log(
+        '[deep:col-icons]',
+        JSON.stringify(
+          await exec(`(() => {
+            const imgs = Array.from(document.querySelectorAll('#col-table tbody tr[data-item-id] img.item-ic'));
+            return {
+              total: imgs.length,
+              loaded: imgs.filter(i => i.complete && i.naturalWidth > 0).length,
+              broken: imgs.filter(i => i.complete && i.naturalWidth === 0).map(i => i.getAttribute('src')),
+              sample: imgs.filter(i => i.complete && i.naturalWidth > 0).slice(0, 3).map(i => i.naturalWidth + 'px ' + i.getAttribute('src').split('/').pop()),
+            };
+          })()`),
+        ),
+      );
+      await exec(`(() => {
+        document.querySelector('#col-bulk').click();
+        document.querySelector('#col-bulk-text').value = 'Test Hat | $1,250 | Test Set\\nTest Gloves, 900, Test Set\\nDeity Statue | 4300 | Deity Set\\n# комментарий\\nTest Helm; 2000; test set';
+        document.querySelector('#col-bulk-apply').click();
+      })()`);
+      await wait(700);
+      console.log(
+        '[deep:bulk]',
+        JSON.stringify(
+          await exec(`({ items: document.querySelectorAll('#col-table tbody tr[data-item-id]').length, sets: document.querySelectorAll('#col-sets .set-card').length, boxHidden: document.querySelector('#col-bulk-box').hidden, testSet: Array.from(document.querySelectorAll('#col-sets .set-card')).find(c => c.querySelector('[data-set-field="name"]')?.value === 'Test Set')?.innerText.replace(/\\n+/g, ' | ').slice(0, 140) })`),
+        ),
+      );
+
+      // 4. вкладка настроек + проверка regex + пресеты
+      await exec(`document.querySelector('#nav [data-tab="settings"]').click()`);
+      await wait(500);
+      console.log(
+        '[deep:settings]',
+        JSON.stringify(
+          await exec(`(() => {
+            const line = document.querySelector('#lw-test-line');
+            line.value = 'harvested in 120s';
+            document.querySelector('#lw-test').click();
+            return {
+              patterns: document.querySelectorAll('#lw-table tbody tr[data-pid]').length,
+              presets: document.querySelectorAll('#presets-table tbody tr[data-prid]').length,
+              res: document.querySelector('#lw-result').innerText.split('\\n').slice(0, 2).join(' || '),
+              tab: document.querySelector('.tab.active')?.id,
+            };
+          })()`),
+        ),
+      );
+
+      // 5. расчёты Grow / Рейд / Тюрьма
+      console.log(
+        '[deep:calc]',
+        JSON.stringify(
+          await exec(`(() => {
+            const t = s => (document.querySelector(s)?.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 260);
+            const fire = (sel, ev) => document.querySelector(sel).dispatchEvent(new Event(ev, { bubbles: true }));
+            document.querySelector('#raid-building').value = 'small_house'; fire('#raid-building', 'change');
+            document.querySelector('#raid-fuses').value = 4; fire('#raid-fuses', 'input');
+            document.querySelector('#raid-have-2').value = 2; fire('#raid-have-2', 'input');
+            document.querySelector('#jail-money').value = 17300000; fire('#jail-money', 'input');
+            document.querySelector('#jail-have').value = 2; fire('#jail-have', 'input');
+            document.querySelector('#jail-debt').checked = false; fire('#jail-debt', 'change');
+            return {
+              grow: t('#g-kpis'),
+              compareFirst: t('#g-compare tbody tr'),
+              growUp: t('#g-upcompare tbody tr'),
+              raid: t('#raid-result'),
+              raidPlan: t('#raid-plan'),
+              raidTimings: t('#raid-timings'),
+              jail: t('#jail-result'),
+              jailNext: t('#jail-next'),
+              jailTattooCur: t('#jail-tattoos tr.cur'),
+              heistRows: document.querySelectorAll('#heist-table tbody tr[data-heist-id]').length,
+            };
+          })()`),
+        ),
+      );
+
+      // 6. полный цикл сканера на реальном экране (оверлей прячется, снимок → OCR → результат)
+      await exec(`document.querySelector('#btn-scan').click()`);
+      let scanText = '';
+      for (let i = 0; i < 60; i++) {
+        await wait(500);
+        scanText = await exec(`document.querySelector('#scan-status')?.textContent || ''`);
+        if (/Готово|Ошибка/.test(scanText)) break;
+      }
+      console.log(
+        '[deep:scan]',
+        JSON.stringify({
+          status: scanText.slice(0, 220),
+          pill: await exec(`document.querySelector('#scan-pill')?.textContent`),
+          hitNodes: await exec(`document.querySelectorAll('#scan-hits .hit').length`),
+          overlayVisibleAfter: overlayWin ? overlayWin.isVisible() : null,
+        }),
+      );
+
+      // 7. иконка предмета в подписи подсветки оверлея (локальный файл из assets)
+      overlayWin.webContents.send('overlay:highlights', {
+        hits: [
+          {
+            bbox: { x: 24, y: 24, w: 120, h: 28 },
+            name: 'Вентилятор',
+            img: 'assets/items/fan_3.png',
+            color: '#ff9f1c',
+            price: 1000,
+            setName: 'Тест',
+            showPrice: true,
+          },
+        ],
+        ttlSec: 0,
+      });
+      await wait(700);
+      console.log(
+        '[deep:overlay-icon]',
+        JSON.stringify(
+          await ov(`(() => {
+            const ic = document.querySelector('#highlights img.hl-ic');
+            return {
+              exists: !!ic,
+              loaded: !!ic && ic.complete && ic.naturalWidth > 0,
+              width: ic ? ic.naturalWidth : 0,
+              label: (document.querySelector('#highlights .hl-label')?.innerText || '').replace(/\\n/g, ' | '),
+            };
+          })()`),
+        ),
+      );
+
+      console.log('[deep:files]', fs.readdirSync(path.join(app.getPath('userData'), 'data')).join(', '));
+    } catch (e) {
+      console.log('[deep:error]', String(e));
+    }
+    app.quit();
+  }, 6000);
+}
+
+/* ---------------------------------------------------------------- lifecycle */
+
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWin) {
+      if (mainWin.isMinimized()) mainWin.restore();
+      mainWin.focus();
+    }
+  });
+
+  app.whenReady().then(() => {
+    app.setAppUserModelId('com.overstudio.fan.robrun-companion');
+    initStores();
+
+    scanner = new Scanner({
+      getItems: () => buildScannerItems(),
+      getSets: () => stores.collections.get().sets || [],
+      getSettings: () => stores.settings.get(),
+      cacheDir: path.join(app.getPath('userData'), 'tesseract'),
+      onProgress: p => sendAll('scan:progress', p),
+    });
+
+    timers = new TimerEngine({
+      store: stores.timers,
+      onUpdate: payload => sendAll('timers:update', payload),
+      onDone: list => sendAll('timers:done', list),
+    });
+
+    logWatcher = new LogWatcher({
+      getConfig: () => stores.settings.get().logWatcher,
+      onEvent: handleLogEvent,
+      onStatus: st => sendAll('log:status', st),
+    });
+
+    registerIpc();
+    createMainWindow();
+    createOverlayWindow();
+    applySettings();
+
+    if (process.env.RR_SMOKE) runSmokeTest();
+    if (process.env.RR_SMOKE_DEEP) runSmokeDeep();
+
+    screen.on('display-metrics-changed', () => {
+      if (overlayWin && !overlayWin.isDestroyed()) {
+        const d = screen.getPrimaryDisplay();
+        overlayWin.setBounds(d.bounds);
+      }
+    });
+  });
+
+  app.on('window-all-closed', () => {
+    app.quit();
+  });
+
+  app.on('will-quit', () => {
+    globalShortcut.unregisterAll();
+    if (logWatcher) logWatcher.stop();
+    if (scanner) scanner.terminate();
+  });
+}

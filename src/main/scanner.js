@@ -1,0 +1,294 @@
+'use strict';
+const { screen, desktopCapturer } = require('electron');
+
+let tesseract = null;
+try {
+  tesseract = require('tesseract.js');
+} catch {
+  tesseract = null;
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function norm(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/[^a-zа-я0-9]/g, '');
+}
+
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  const m = a.length;
+  const n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  let prev = new Array(n + 1);
+  let cur = new Array(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    cur[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+    }
+    [prev, cur] = [cur, prev];
+  }
+  return prev[n];
+}
+
+function unionBBox(words) {
+  const x0 = Math.min(...words.map(w => w.bbox.x0));
+  const y0 = Math.min(...words.map(w => w.bbox.y0));
+  const x1 = Math.max(...words.map(w => w.bbox.x1));
+  const y1 = Math.max(...words.map(w => w.bbox.y1));
+  return { x0, y0, x1, y1 };
+}
+
+function extractLines(data) {
+  const lines = [];
+  const push = (words, bbox) => {
+    const clean = (words || [])
+      .map(w => ({
+        text: String(w.text || '').trim(),
+        bbox: w.bbox,
+        confidence: typeof w.confidence === 'number' ? w.confidence : 0,
+      }))
+      .filter(w => w.text && w.bbox);
+    if (clean.length) lines.push({ words: clean, bbox });
+  };
+
+  if (Array.isArray(data.blocks)) {
+    for (const block of data.blocks) {
+      for (const par of block.paragraphs || []) {
+        for (const line of par.lines || []) push(line.words, line.bbox);
+      }
+    }
+  }
+  if (!lines.length && Array.isArray(data.lines)) {
+    for (const line of data.lines) push(line.words, line.bbox);
+  }
+  if (!lines.length && Array.isArray(data.words)) {
+    for (const w of data.words) push([w], w.bbox);
+  }
+  return lines;
+}
+
+function aliasesOf(item) {
+  const raw = Array.isArray(item.aliases) && item.aliases.length ? item.aliases : [item.name, item.nameEn];
+  return [...new Set(raw.map(s => String(s || '').trim()).filter(Boolean))];
+}
+
+function matchItems(lines, items, cap) {
+  const sx = cap.dipW / cap.imgW;
+  const sy = cap.dipH / cap.imgH;
+  const found = [];
+
+  for (const line of lines) {
+    const words = line.words.map(w => ({
+      raw: w.text,
+      norm: norm(w.text),
+      bbox: w.bbox,
+      conf: w.confidence,
+    }));
+
+    for (const item of items) {
+      let best = null;
+
+      // Название может быть на русском или английском (иконка/подсказка в игре) — пробуем все варианты.
+      for (const alias of aliasesOf(item)) {
+        const nameNorm = norm(alias);
+        if (nameNorm.length < 3) continue;
+        const nWords = Math.max(1, alias.trim().split(/\s+/).length);
+
+        for (let start = 0; start < words.length; start++) {
+          for (let w = Math.max(1, nWords - 1); w <= nWords + 1; w++) {
+            if (start + w > words.length) continue;
+            const slice = words.slice(start, start + w);
+            const joined = slice.map(x => x.norm).join('');
+            if (!joined) continue;
+
+            let score = 0;
+            if (joined === nameNorm) score = 1;
+            else if (nameNorm.length >= 5 && joined.includes(nameNorm)) score = 0.94;
+            else if (nameNorm.length >= 5 && joined.length >= 5) {
+              const sim =
+                1 - levenshtein(joined, nameNorm) / Math.max(joined.length, nameNorm.length);
+              if (sim >= 0.82) score = sim;
+            }
+            if (score > 0) {
+              const bbox = unionBBox(slice);
+              if (!best || score > best.score) {
+                best = {
+                  alias,
+                  score,
+                  bbox,
+                  text: slice.map(x => x.raw).join(' '),
+                  conf: Math.round(slice.reduce((a, x) => a + x.conf, 0) / slice.length),
+                };
+              }
+            }
+          }
+        }
+      }
+
+      if (!best) continue;
+      const { x0, y0, x1, y1 } = best.bbox;
+      const cx = (x0 + x1) / 2;
+      const cy = (y0 + y1) / 2;
+      const dup = found.find(
+        h =>
+          h.itemId === item.id &&
+          Math.abs((h.bbox.x + h.bbox.w / 2) - cx * sx) < 24 &&
+          Math.abs((h.bbox.y + h.bbox.h / 2) - cy * sy) < 24,
+      );
+      if (dup) {
+        if (best.score > dup.score) {
+          Object.assign(dup, {
+            score: Number(best.score.toFixed(2)),
+            text: best.text,
+            nameMatched: best.alias,
+            rarity: item.rarity || '',
+            bbox: { x: x0 * sx, y: y0 * sy, w: (x1 - x0) * sx, h: (y1 - y0) * sy },
+          });
+        }
+        continue;
+      }
+
+      found.push({
+        itemId: item.id,
+        name: item.name,
+        nameEn: item.nameEn || '',
+        rarity: item.rarity || '',
+        nameMatched: best.alias,
+        setId: item.setId,
+        qty: Number(item.qty) || 1,
+        price: item.price,
+        img: item.img || '',
+        colorHint: item.colorHint || '',
+        score: Number(best.score.toFixed(2)),
+        conf: best.conf,
+        text: best.text,
+        bbox: { x: x0 * sx, y: y0 * sy, w: (x1 - x0) * sx, h: (y1 - y0) * sy },
+      });
+    }
+  }
+
+  return found.sort((a, b) => b.score - a.score).slice(0, 60);
+}
+
+class Scanner {
+  constructor({ getItems, getSets, getSettings, cacheDir, onProgress }) {
+    this.getItems = getItems;
+    this.getSets = getSets;
+    this.getSettings = getSettings;
+    this.cacheDir = cacheDir;
+    this.onProgress = onProgress || (() => {});
+    this.worker = null;
+    this.workerPromise = null;
+  }
+
+  async ensureWorker() {
+    if (this.worker) return this.worker;
+    if (!tesseract) throw new Error('Модуль tesseract.js не установлен — сканер недоступен');
+    if (!this.workerPromise) {
+      this.workerPromise = tesseract
+        .createWorker('eng', tesseract.OEM?.LSTM_ONLY ?? 1, {
+          cachePath: this.cacheDir,
+          logger: m => {
+            if (m && m.status) this.onProgress({ status: m.status, progress: m.progress || 0 });
+          },
+        })
+        .then(async w => {
+          try {
+            await w.setParameters({
+              tessedit_pageseg_mode: tesseract.PSM?.SPARSE_TEXT ?? '11',
+              preserve_interword_spaces: '1',
+            });
+          } catch {
+            /* параметры не критичны */
+          }
+          this.worker = w;
+          return w;
+        })
+        .catch(err => {
+          this.workerPromise = null;
+          throw err;
+        });
+    }
+    return this.workerPromise;
+  }
+
+  async capture() {
+    const display = screen.getPrimaryDisplay();
+    const dipW = display.bounds.width;
+    const dipH = display.bounds.height;
+    const scale = display.scaleFactor || 1;
+
+    const sources = await desktopCapturer.getSources({
+      types: ['screen'],
+      thumbnailSize: {
+        width: Math.round(dipW * scale),
+        height: Math.round(dipH * scale),
+      },
+      fetchWindowIcons: false,
+    });
+
+    if (!sources.length) throw new Error('Не удалось получить изображение экрана');
+    const source =
+      sources.find(s => String(s.display_id) === String(display.id)) || sources[0];
+    const image = source.thumbnail;
+    if (!image || image.isEmpty()) throw new Error('Снимок экрана пустой');
+    const size = image.getSize();
+    return {
+      buffer: image.toPNG(),
+      imgW: size.width,
+      imgH: size.height,
+      dipW,
+      dipH,
+    };
+  }
+
+  async scan() {
+    const cap = await this.capture();
+    return this.recognizeCapture(cap);
+  }
+
+  async recognizeCapture(cap) {
+    const t0 = Date.now();
+    await this.ensureWorker();
+    const { data } = await this.worker.recognize(cap.buffer, {}, { text: true, blocks: true });
+
+    const items = this.getItems();
+    const sets = this.getSets();
+    const hits = matchItems(extractLines(data), items, cap).map(h => {
+      const set = sets.find(s => s.id === h.setId);
+      // Цвет сета для коллекционных предметов; для остальных — цвет редкости из каталога.
+      return { ...h, setName: set ? set.name : '', color: (set && set.color) || h.colorHint || '#ff9f1c' };
+    });
+
+    return {
+      hits,
+      ms: Date.now() - t0,
+      text: String(data.text || '').slice(0, 6000),
+      size: { width: cap.dipW, height: cap.dipH },
+    };
+  }
+
+  async terminate() {
+    if (this.worker) {
+      try {
+        await this.worker.terminate();
+      } catch {
+        /* ignore */
+      }
+      this.worker = null;
+      this.workerPromise = null;
+    }
+  }
+}
+
+module.exports = Scanner;
+module.exports.matchItems = matchItems;
+module.exports.norm = norm;
+module.exports.aliasesOf = aliasesOf;
