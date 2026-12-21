@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "lastTs": 0,
+  "seen": 0,
+  "cur": { "place": "off", "since": 0, "state": "Idle", "stateSince": 0, "inBattle": false, "role": "" },
+  "session": null,
+  "run": null,
+  "days": {},
+  "runs": []
+}

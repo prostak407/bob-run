@@ -7,6 +7,7 @@ const JsonStore = require('./store');
 const TimerEngine = require('./timers');
 const LogWatcher = require('./logwatcher');
 const Scanner = require('./scanner');
+const TrackerService = require('./tracker-service');
 
 const ROOT = path.join(__dirname, '..', '..');
 const DATA_DIR = path.join(ROOT, 'data');
@@ -25,10 +26,12 @@ let stores = {};
 let timers = null;
 let logWatcher = null;
 let scanner = null;
+let trackerSvc = null;
 let hotkeyStatus = {};
 let scanning = false;
 let record = { counts: {} };
 let lastLogCfg = null;
+let lastTrackerCfg = null;
 
 const SAVEABLE = ['settings', 'presets', 'collections', 'grow', 'raid', 'jail', 'inventory', 'runs', 'timers'];
 const RESETTABLE = ['settings', 'presets', 'collections', 'items', 'grow', 'raid', 'heists', 'jail', 'inventory', 'lab', 'clan'];
@@ -55,6 +58,7 @@ function initStores() {
     lab: ref('lab'),
     clan: ref('clan'),
     locations: ref('locations'),
+    tracker: make('tracker'),
   };
 }
 
@@ -204,6 +208,15 @@ function applySettings() {
   if (cfgStr !== lastLogCfg) {
     lastLogCfg = cfgStr;
     logWatcher.start();
+  }
+
+  // Трекер статистики: перезапускаем чтение лога, если поменялись настройки (папка/файл/вкл).
+  if (trackerSvc) {
+    const tStr = JSON.stringify(s.tracker || {});
+    if (tStr !== lastTrackerCfg) {
+      lastTrackerCfg = tStr;
+      trackerSvc.start(false);
+    }
   }
 }
 
@@ -401,6 +414,8 @@ function registerIpc() {
     lab: stores.lab.get(),
     clan: stores.clan.get(),
     locations: stores.locations.get(),
+    tracker: stores.tracker.get(),
+    trackerStatus: trackerSvc ? trackerSvc.getStatus() : {},
     hotkeys: hotkeyStatus,
     record: { active: !!stores.settings.get().scanner.record, counts: record.counts },
     paths: {
@@ -474,6 +489,12 @@ function registerIpc() {
   ipcMain.handle('log:tail', () => logWatcher.tail(120));
   ipcMain.handle('log:restart', () => {
     logWatcher.start();
+    return true;
+  });
+
+  ipcMain.handle('tracker:reset', () => {
+    if (!trackerSvc) return false;
+    trackerSvc.start(true); // забыть всё и пересчитать Player-prev.log + Player.log
     return true;
   });
 
@@ -644,6 +665,64 @@ function runSmokeTest() {
         return { cards, summary, filtered, detail, keyIntel, jumped };
       })()`);
       console.log('[smoke:catalog]', JSON.stringify(catInfo));
+      // Трекер/статистика: подсовываем синтетический снимок tracker:update и проверяем отрисовку вкладки и мини-карточку.
+      const nowMs = Date.now();
+      mainWin.webContents.send('tracker:update', {
+        data: {
+          v: 1,
+          lastTs: nowMs,
+          seen: nowMs,
+          cur: { place: 'robbing', since: nowMs - 5 * 60000, state: 'Idle', stateSince: nowMs, inBattle: true, role: 'robber' },
+          session: { start: nowMs - 20 * 60000, t: { city: 600000, base: 600000 } },
+          run: { start: nowMs - 4 * 60000, end: 0, clean: 60000, hot: 180000, knocked: 0, deaths: 0, arrests: 0, result: '', wasCriminal: true },
+          days: {},
+          runs: [
+            { start: nowMs - 3600000, end: nowMs - 3000000, clean: 300000, hot: 300000, knocked: 1, deaths: 0, arrests: 0, result: 'out', wasCriminal: true },
+            { start: nowMs - 7200000, end: nowMs - 6600000, clean: 240000, hot: 360000, knocked: 0, deaths: 1, arrests: 0, result: 'died', wasCriminal: true },
+          ],
+        },
+        status: { enabled: true, listening: true, path: 'C:\\Test\\Player.log', lines: 128, error: '', live: true, at: Date.now() },
+      });
+      const statsInfo = await mainWin.webContents.executeJavaScript(`(async () => {
+        const wait = ms => new Promise(r => setTimeout(r, ms));
+        document.querySelector('#nav [data-tab="stats"]').click();
+        await wait(250);
+        const stats = {
+          rangeBtns: document.querySelectorAll('#statsRange button').length,
+          days: document.querySelectorAll('#statsDays .dcol').length,
+          arcs: document.querySelectorAll('#statsSplit svg.donut circle').length,
+          legend: document.querySelectorAll('#statsSplit .slegend > div').length,
+          kpis: document.querySelectorAll('#statsKey .scell').length,
+          bars: document.querySelectorAll('#statsChart .rb').length,
+          runs: document.querySelectorAll('#statsRuns details.runrow').length,
+          nowCls: document.querySelector('#statsNow')?.className,
+          nowText: document.querySelector('#statsNow')?.innerText.replace(/\\n/g, ' '),
+          sessionBtn: document.querySelector('#statsSession')?.textContent,
+          source: document.querySelector('#statsSource')?.innerText.slice(0, 60),
+          opts: !!document.querySelector('#tab-stats #tr-dir') && !!document.querySelector('#tab-stats #stats-save-opts'),
+        };
+        document.querySelector('#statsRuns details.runrow summary')?.click();
+        await wait(120);
+        stats.runOpen = !!document.querySelector('#statsRuns details.runrow[open] .rsplit');
+        stats.facts = document.querySelectorAll('#statsRuns details.runrow[open] .rfacts > span').length;
+        document.querySelector('#statsRange [data-range="7"]')?.click();
+        await wait(120);
+        stats.rangeOn = document.querySelector('#statsRange button.on')?.dataset.range;
+        stats.periodLabel = document.querySelector('#statsPeriod')?.textContent;
+        document.querySelector('#statsRange [data-range="1"]')?.click();
+        document.querySelector('#nav [data-tab="overview"]').click();
+        await wait(200);
+        const ov = document.querySelector('#ov-tracker');
+        stats.overview = {
+          title: ov?.querySelector('h2')?.textContent,
+          total: ov?.querySelector('.ovt-total b')?.textContent,
+          legs: ov?.querySelectorAll('.ovt-leg').length,
+          bar: ov?.querySelectorAll('.ovt-bar i').length,
+          runs: !!ov?.querySelector('.ovt-runs'),
+        };
+        return stats;
+      })()`);
+      console.log('[smoke:stats]', JSON.stringify(statsInfo));
       const overlayInfo = await overlayWin.webContents.executeJavaScript(
         `(() => ({ panelHidden: document.querySelector('#panel').hidden, panelText: document.querySelector('#panel').innerText.slice(0, 80) }))()`,
       );
@@ -912,6 +991,12 @@ if (!gotLock) {
       onStatus: st => sendAll('log:status', st),
     });
 
+    trackerSvc = new TrackerService({
+      store: stores.tracker,
+      getConfig: () => stores.settings.get().tracker || {},
+      onUpdate: payload => sendAll('tracker:update', payload),
+    });
+
     registerIpc();
     createMainWindow();
     createOverlayWindow();
@@ -936,5 +1021,6 @@ if (!gotLock) {
     globalShortcut.unregisterAll();
     if (logWatcher) logWatcher.stop();
     if (scanner) scanner.terminate();
+    if (trackerSvc) trackerSvc.shutdown();
   });
 }

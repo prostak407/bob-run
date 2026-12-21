@@ -58,5 +58,10 @@
       }
     ]
   },
+  "tracker": {
+    "enabled": true,
+    "dir": "%LOCALAPPDATA%\\Low\\Kefir\\ROB RUN",
+    "file": ""
+  },
   "sound": true
 }

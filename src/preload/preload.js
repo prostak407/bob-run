@@ -22,6 +22,7 @@ const EVENTS = [
   'collections:update',
   'runs:update',
   'log:status',
+  'tracker:update',
 ];
 
 contextBridge.exposeInMainWorld('api', {
@@ -48,6 +49,7 @@ contextBridge.exposeInMainWorld('api', {
 
   logTail: () => invoke('log:tail'),
   logRestart: () => invoke('log:restart'),
+  trackerReset: () => invoke('tracker:reset'),
 
   pick: kind => invoke('dialog:pick', kind),
   openPath: p => invoke('shell:open', p),

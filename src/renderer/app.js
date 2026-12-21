@@ -2339,6 +2339,12 @@ function bindApiEvents() {
     S.collections = c;
     renderCollections();
   });
+
+  bridge.on('tracker:update', payload => {
+    if (payload && payload.data) S.tracker = payload.data;
+    if (payload && payload.status) S.trackerStatus = payload.status;
+    tabsEach('onTracker', payload);
+  });
 }
 
 function $optGroupSync() {

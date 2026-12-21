@@ -26,6 +26,7 @@
           <button data-tab="catalog"><i>▤</i>Каталог</button>
           <button data-tab="scanner"><i>⌖</i>Сканер</button>
           <button data-tab="runs"><i>➤</i>Забеги</button>
+          <button data-tab="stats"><i>◷</i>Статистика</button>
           <button data-tab="locations"><i>⌂</i>Локации</button>
           <button data-tab="clan"><i>⚑</i>Клан</button>
           <button data-tab="raid"><i>⚿</i>Рейд и тюрьма</button>
@@ -55,6 +56,7 @@
         <!-- ============================== ОБЗОР ============================== -->
         <section id="tab-overview" class="tab active">
           <div class="grid cards4" id="ov-cards"></div>
+          <div class="card ov-tracker" id="ov-tracker"></div>
           <div class="grid two">
             <div class="card">
               <h2>Активные таймеры</h2>
@@ -673,6 +675,68 @@
           </div>
         </section>
 
+        <!-- ============================== СТАТИСТИКА (Player.log) ============================== -->
+        <section id="tab-stats" class="tab">
+          <div class="card stats-head">
+            <div class="stats-top">
+              <div id="statsNow" class="nowpill off"><span class="dot"></span><b>Не в игре</b></div>
+              <div id="statsRange" class="stats-range"></div>
+              <button id="statsReset" type="button" class="btn ghost small danger">Сбросить статистику</button>
+            </div>
+            <div id="statsSource" class="stats-source muted small"></div>
+            <details class="stats-opts">
+              <summary>Откуда читать лог игры</summary>
+              <div class="form-grid">
+                <label class="switch stats-switch"
+                  ><input type="checkbox" id="tr-enabled" /><span></span> Считать статистику по Player.log</label
+                >
+                <label
+                  >Папка с логами
+                  <input id="tr-dir" type="text" spellcheck="false" placeholder="%LOCALAPPDATA%\Low\Kefir\ROB RUN" /></label
+                >
+                <label
+                  >Файл лога (необязательно)
+                  <input id="tr-file" type="text" spellcheck="false" placeholder="Player.log — по умолчанию в папке" /></label
+                >
+              </div>
+              <div class="row" style="margin-top: 8px">
+                <button id="stats-save-opts" type="button" class="btn primary small">Сохранить</button>
+              </div>
+              <p class="muted small">
+                Игра пишет <code>Player.log</code> (и прошлый сеанс — <code>Player-prev.log</code>) в свою папку
+                сохранений. Приложение дочитывает новые строки на лету, поэтому статистика обновляется прямо во
+                время игры. Сброс пересчитывает оба файла заново.
+              </p>
+            </details>
+          </div>
+
+          <div class="stats-grid">
+            <div class="card stats-time">
+              <div class="stats-timehead">
+                <button id="statsSession" type="button" class="pillbtn" aria-pressed="true">Текущая сессия</button>
+                <button id="statsPeriod" type="button" class="pillbtn" aria-pressed="false">Сегодня</button>
+                <span id="statsDate" class="muted small"></span>
+              </div>
+              <div id="statsSplit" class="splitting"></div>
+            </div>
+            <div class="card stats-week">
+              <h2>Последние 7 дней</h2>
+              <div id="statsDays" class="dbars"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Вылазки в город</h2>
+            <div id="statsKey" class="skpis"></div>
+            <div id="statsChart" class="rchart"></div>
+          </div>
+
+          <div class="card">
+            <h2>История забегов</h2>
+            <div id="statsRuns" class="runs-list"></div>
+          </div>
+        </section>
+
         <!-- ============================== НАСТРОЙКИ ============================== -->
         <section id="tab-settings" class="tab">
           <div class="grid two">
@@ -819,10 +883,12 @@
     </div>
 
     <div id="toast" class="toast" hidden></div>
+    <script src="tracker-core.js"></script>
     <script src="tabs/lab.js"></script>
     <script src="tabs/clan.js"></script>
     <script src="tabs/locations.js"></script>
     <script src="tabs/catalog.js"></script>
+    <script src="tabs/stats.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
