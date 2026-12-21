@@ -8,7 +8,7 @@
       "dataUrl": "https://robrunwiki.com/data/"
     }
   },
-  "note": "Коллекции ROB RUN из ROB RUN Вики (rr-wiki.com/collections): 34 набора, состав, количество, цена за штуку и выплата за ящик. Английские названия, редкость и иконки — из каталога ROB RUN Wiki (robrunwiki.com/data/).",
+  "note": "Коллекции ROB RUN: 34 сета, 116 позиций (rr-wiki.com/collections) + слоты/редкости сетов и описания предметов из RobRun Companion (Overwolf, Overstudio).",
   "sets": [
     {
       "id": "common_1",
@@ -18,7 +18,10 @@
       "payout": 50000,
       "sumItems": 1440,
       "profit": 48560,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Basic 01",
+      "slot": 1,
+      "rarityNum": 2
     },
     {
       "id": "common_2",
@@ -28,7 +31,10 @@
       "payout": 50000,
       "sumItems": 1356,
       "profit": 48644,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Basic 02",
+      "slot": 2,
+      "rarityNum": 2
     },
     {
       "id": "common_3",
@@ -38,7 +44,10 @@
       "payout": 50000,
       "sumItems": 2116,
       "profit": 47884,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Basic 03",
+      "slot": 1,
+      "rarityNum": 2
     },
     {
       "id": "common_4",
@@ -48,7 +57,10 @@
       "payout": 50000,
       "sumItems": 1570,
       "profit": 48430,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Basic 04",
+      "slot": 2,
+      "rarityNum": 2
     },
     {
       "id": "common_5",
@@ -58,7 +70,10 @@
       "payout": 50000,
       "sumItems": 2548,
       "profit": 47452,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Basic 05",
+      "slot": 2,
+      "rarityNum": 2
     },
     {
       "id": "common_6",
@@ -68,7 +83,10 @@
       "payout": 50000,
       "sumItems": 1126,
       "profit": 48874,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Basic 06",
+      "slot": 1,
+      "rarityNum": 2
     },
     {
       "id": "common_7",
@@ -78,7 +96,10 @@
       "payout": 50000,
       "sumItems": 1266,
       "profit": 48734,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Basic 07",
+      "slot": 1,
+      "rarityNum": 2
     },
     {
       "id": "extra_1",
@@ -88,7 +109,10 @@
       "payout": 50000,
       "sumItems": 1458,
       "profit": 48542,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Basic 08",
+      "slot": 2,
+      "rarityNum": 2
     },
     {
       "id": "extra_2",
@@ -98,7 +122,10 @@
       "payout": 50000,
       "sumItems": 1380,
       "profit": 48620,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Basic 09",
+      "slot": 2,
+      "rarityNum": 2
     },
     {
       "id": "extra_3",
@@ -108,7 +135,10 @@
       "payout": 50000,
       "sumItems": 1494,
       "profit": 48506,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Basic 10",
+      "slot": 1,
+      "rarityNum": 2
     },
     {
       "id": "extra_4",
@@ -118,7 +148,10 @@
       "payout": 50000,
       "sumItems": 1840,
       "profit": 48160,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Basic 11",
+      "slot": 1,
+      "rarityNum": 2
     },
     {
       "id": "extra_5",
@@ -128,7 +161,10 @@
       "payout": 50000,
       "sumItems": 2578,
       "profit": 47422,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Basic 12",
+      "slot": 2,
+      "rarityNum": 2
     },
     {
       "id": "extra_6",
@@ -138,7 +174,10 @@
       "payout": 50000,
       "sumItems": 1230,
       "profit": 48770,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Basic 13",
+      "slot": 2,
+      "rarityNum": 2
     },
     {
       "id": "extra_7",
@@ -148,7 +187,10 @@
       "payout": 50000,
       "sumItems": 1506,
       "profit": 48494,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Basic 14",
+      "slot": 1,
+      "rarityNum": 2
     },
     {
       "id": "special_1",
@@ -158,7 +200,10 @@
       "payout": 150000,
       "sumItems": 13326,
       "profit": 136674,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Special 01",
+      "slot": 3,
+      "rarityNum": 4
     },
     {
       "id": "special_2",
@@ -168,7 +213,10 @@
       "payout": 150000,
       "sumItems": 15528,
       "profit": 134472,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Special 02",
+      "slot": 3,
+      "rarityNum": 4
     },
     {
       "id": "special_3",
@@ -178,7 +226,10 @@
       "payout": 150000,
       "sumItems": 13228,
       "profit": 136772,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Special 03",
+      "slot": 3,
+      "rarityNum": 4
     },
     {
       "id": "special_4",
@@ -188,7 +239,10 @@
       "payout": 150000,
       "sumItems": 15316,
       "profit": 134684,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Special 04",
+      "slot": 3,
+      "rarityNum": 4
     },
     {
       "id": "special_5",
@@ -198,7 +252,10 @@
       "payout": 150000,
       "sumItems": 11406,
       "profit": 138594,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Special 05",
+      "slot": 3,
+      "rarityNum": 4
     },
     {
       "id": "special_6",
@@ -208,7 +265,10 @@
       "payout": 150000,
       "sumItems": 17974,
       "profit": 132026,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Special 06",
+      "slot": 3,
+      "rarityNum": 4
     },
     {
       "id": "special_7",
@@ -218,7 +278,10 @@
       "payout": 150000,
       "sumItems": 11282,
       "profit": 138718,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Special 07",
+      "slot": 3,
+      "rarityNum": 4
     },
     {
       "id": "special_8",
@@ -228,7 +291,10 @@
       "payout": 150000,
       "sumItems": 9060,
       "profit": 140940,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Special 08",
+      "slot": 3,
+      "rarityNum": 4
     },
     {
       "id": "special_9",
@@ -238,7 +304,10 @@
       "payout": 150000,
       "sumItems": 27632,
       "profit": 122368,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Special 09",
+      "slot": 3,
+      "rarityNum": 4
     },
     {
       "id": "special_10",
@@ -248,7 +317,10 @@
       "payout": 150000,
       "sumItems": 10104,
       "profit": 139896,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Special 10",
+      "slot": 3,
+      "rarityNum": 4
     },
     {
       "id": "unique_1",
@@ -258,7 +330,10 @@
       "payout": 500000,
       "sumItems": 68830,
       "profit": 431170,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Unique 01",
+      "slot": 4,
+      "rarityNum": 5
     },
     {
       "id": "unique_2",
@@ -268,7 +343,10 @@
       "payout": 500000,
       "sumItems": 84592,
       "profit": 415408,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Unique 02",
+      "slot": 4,
+      "rarityNum": 5
     },
     {
       "id": "unique_3",
@@ -278,7 +356,10 @@
       "payout": 500000,
       "sumItems": 75460,
       "profit": 424540,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Unique 03",
+      "slot": 4,
+      "rarityNum": 5
     },
     {
       "id": "unique_4",
@@ -288,7 +369,10 @@
       "payout": 500000,
       "sumItems": 77660,
       "profit": 422340,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Unique 04",
+      "slot": 4,
+      "rarityNum": 5
     },
     {
       "id": "unique_5",
@@ -298,7 +382,10 @@
       "payout": 500000,
       "sumItems": 79762,
       "profit": 420238,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Unique 05",
+      "slot": 4,
+      "rarityNum": 5
     },
     {
       "id": "unique_6",
@@ -308,7 +395,10 @@
       "payout": 500000,
       "sumItems": 82806,
       "profit": 417194,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Unique 06",
+      "slot": 4,
+      "rarityNum": 5
     },
     {
       "id": "unique_7",
@@ -318,7 +408,10 @@
       "payout": 500000,
       "sumItems": 77390,
       "profit": 422610,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Unique 07",
+      "slot": 4,
+      "rarityNum": 5
     },
     {
       "id": "unique_8",
@@ -328,7 +421,10 @@
       "payout": 500000,
       "sumItems": 91282,
       "profit": 408718,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Unique 08",
+      "slot": 4,
+      "rarityNum": 5
     },
     {
       "id": "unique_9",
@@ -338,7 +434,10 @@
       "payout": 500000,
       "sumItems": 87464,
       "profit": 412536,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Unique 09",
+      "slot": 4,
+      "rarityNum": 5
     },
     {
       "id": "unique_10",
@@ -348,7 +447,10 @@
       "payout": 500000,
       "sumItems": 77732,
       "profit": 422268,
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owName": "Unique 10",
+      "slot": 4,
+      "rarityNum": 5
     }
   ],
   "items": [
@@ -365,7 +467,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/alcohol_1.png",
       "slug": "alcohol_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Booze for those who have nothing to lose."
     },
     {
       "id": "common_1_2",
@@ -380,7 +484,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/alcohol_8.png",
       "slug": "alcohol_8",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Harsh rotgut for the poor. The fence will only give loose change for it."
     },
     {
       "id": "common_1_3",
@@ -395,7 +501,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/alcohol_2.png",
       "slug": "alcohol_4",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Tastes like water, but the price is high."
     },
     {
       "id": "common_1_4",
@@ -410,7 +518,9 @@
       "rarityColor": "#9aa7b8",
       "img": "assets/items/alcohol_box_1.png",
       "slug": "alcohol_box_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 1,
+      "desc": "Cheap booze from a regular grocery store."
     },
     {
       "id": "common_2_1",
@@ -470,7 +580,9 @@
       "rarityColor": "#9aa7b8",
       "img": "assets/items/car_spare_parts_1.png",
       "slug": "car_spare_parts_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 1,
+      "desc": "A pile of oily metal. Weighs a ton but is worth very little."
     },
     {
       "id": "common_3_1",
@@ -485,7 +597,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/equipment_4.png",
       "slug": "equipment_4",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Food wrapped in plastic. Tastes like cardboard but doesn't spoil for years."
     },
     {
       "id": "common_3_2",
@@ -500,7 +614,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/equipment_1.png",
       "slug": "equipment_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Measures distance with a laser. I won't even bother figuring out how to use it and just sell it."
     },
     {
       "id": "common_3_3",
@@ -515,7 +631,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/equipment_2.png",
       "slug": "equipment_2",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Optics for seeing far away. But I rely on my own eyesight and intuition."
     },
     {
       "id": "common_3_4",
@@ -530,7 +648,9 @@
       "rarityColor": "#9aa7b8",
       "img": "assets/items/equip_carbine_1.png",
       "slug": "equip_carbine_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 1,
+      "desc": "Made of cheap aluminum. I wouldn't go climbing with these for sure. Might make an okay keychain, though."
     },
     {
       "id": "common_4_1",
@@ -545,7 +665,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/weapon_cleaning_1.png",
       "slug": "weapon_cleaning_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "A cleaning rod and some gun grease. Cleaning the barrel is tedious, but life is more important than being lazy."
     },
     {
       "id": "common_4_2",
@@ -560,7 +682,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/gun_grease_1.png",
       "slug": "gun_grease_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Keep the barrel well-oiled, or it'll jam at the worst possible moment. That's the law of the streets."
     },
     {
       "id": "common_4_3",
@@ -575,7 +699,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/gunpowder_1.png",
       "slug": "gunpowder_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Gets damp if you look at it wrong and fouls the barrel. Cheap gunpowder for those who couldn't care less if their gun misfires or not."
     },
     {
       "id": "common_4_4",
@@ -590,7 +716,9 @@
       "rarityColor": "#9aa7b8",
       "img": "assets/items/weaponparts_box_1.png",
       "slug": "weaponparts_box_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 1,
+      "desc": "Pins and springs. Small parts that are always getting lost."
     },
     {
       "id": "common_5_1",
@@ -605,7 +733,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/earrings_3.png",
       "slug": "earrings_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Sharp angles and geometry. Fashionable, and most importantly, the gold is of good quality."
     },
     {
       "id": "common_5_2",
@@ -620,7 +750,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/watch_1.png",
       "slug": "watch_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Simple strap, reliable mechanism. Swiss precision for those who value their time."
     },
     {
       "id": "common_5_3",
@@ -635,7 +767,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/necklace_5.png",
       "slug": "necklace_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "A blue noose. It has so many sapphires it will weigh down your neck."
     },
     {
       "id": "common_5_4",
@@ -650,7 +784,9 @@
       "rarityColor": "#9aa7b8",
       "img": "assets/items/jewelry_pouch_1.png",
       "slug": "jewelry_pouch_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 1,
+      "desc": "Shiny glass bits. Seem like the real deal at first glance, but turn out to be a cheap imitation if you look closer."
     },
     {
       "id": "common_6_1",
@@ -665,7 +801,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/vial_1.png",
       "slug": "vial_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Watered-down syrup. Looks like colored tap water."
     },
     {
       "id": "common_6_2",
@@ -680,7 +818,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/vial_3.png",
       "slug": "vial_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Liquid immunity. People will kill for this vial if an epidemic breaks out."
     },
     {
       "id": "common_6_3",
@@ -695,7 +835,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/pharma_tools_6.png",
       "slug": "pharma_tools_6",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Some kind of medical device. It probably isn't cheap if it looks so professional."
     },
     {
       "id": "common_6_4",
@@ -710,7 +852,9 @@
       "rarityColor": "#9aa7b8",
       "img": "assets/items/pharma_pack_1.png",
       "slug": "pharma_pack_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 1,
+      "desc": "Just some ordinary medications."
     },
     {
       "id": "common_7_1",
@@ -725,7 +869,9 @@
       "rarityColor": "#9aa7b8",
       "img": "assets/items/electronics_box_1.png",
       "slug": "electronics_box_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 1,
+      "desc": "Just a bundle of wires and circuitry. I could scrap it for copper when I'm in a real pinch."
     },
     {
       "id": "common_7_2",
@@ -740,7 +886,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/laptop_1.png",
       "slug": "laptop_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Thin and lightweight. The most popular laptop in coffee shops. Will be easy to sell."
     },
     {
       "id": "common_7_3",
@@ -755,7 +903,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/phone_1.png",
       "slug": "phone_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "A trendy brick phone for so-called creatives. The camera's good, but the battery's a piece of junk."
     },
     {
       "id": "common_7_4",
@@ -770,7 +920,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/headphones_1.png",
       "slug": "headphones_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Earbuds from a popular brand. The sound isn't great, but the logo is visible from a distance."
     },
     {
       "id": "extra_1_1",
@@ -785,7 +937,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/alcohol_7.png",
       "slug": "alcohol_7",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "The wine is cheap, but the label feigns luxury."
     },
     {
       "id": "extra_1_2",
@@ -800,7 +954,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/alcohol_3.png",
       "slug": "alcohol_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "The bottle looks more expensive than its contents."
     },
     {
       "id": "extra_1_3",
@@ -815,7 +971,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/alcohol_9.png",
       "slug": "alcohol_9",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Cheap rotgut. I take it only if there's space left in my bag."
     },
     {
       "id": "extra_1_4",
@@ -830,7 +988,9 @@
       "rarityColor": "#9aa7b8",
       "img": "assets/items/alcohol_box_1.png",
       "slug": "alcohol_box_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 1,
+      "desc": "Cheap booze from a regular grocery store."
     },
     {
       "id": "extra_2_1",
@@ -845,7 +1005,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/car_device_4.png",
       "slug": "car_device_2",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "A pretty good car stereo. A popular model like this is always in demand."
     },
     {
       "id": "extra_2_2",
@@ -860,7 +1022,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/car_device_1.png",
       "slug": "car_device_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "A simple dashcam. It's not the best, but it's definitely worth the money."
     },
     {
       "id": "extra_2_3",
@@ -875,7 +1039,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/car_trinket_1.png",
       "slug": "car_trinket_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "A common car accessory. It doesn't cost much, but it does have character."
     },
     {
       "id": "extra_2_4",
@@ -890,7 +1056,9 @@
       "rarityColor": "#9aa7b8",
       "img": "assets/items/car_spare_parts_1.png",
       "slug": "car_spare_parts_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 1,
+      "desc": "A pile of oily metal. Weighs a ton but is worth very little."
     },
     {
       "id": "extra_3_1",
@@ -905,7 +1073,9 @@
       "rarityColor": "#9aa7b8",
       "img": "assets/items/equip_carbine_1.png",
       "slug": "equip_carbine_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 1,
+      "desc": "Made of cheap aluminum. I wouldn't go climbing with these for sure. Might make an okay keychain, though."
     },
     {
       "id": "extra_3_2",
@@ -920,7 +1090,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/burner_1.png",
       "slug": "burner_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "It hisses and smokes half of the time. A heavy piece of junk that will bring me some loose change at best."
     },
     {
       "id": "extra_3_3",
@@ -935,7 +1107,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/lighter_1.png",
       "slug": "lighter_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Just a lighter. There's one like this in every pocket."
     },
     {
       "id": "extra_3_4",
@@ -950,7 +1124,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/equip_carbine_2.png",
       "slug": "equip_carbine_2",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Heavy and worn. Not worth much, but always in demand."
     },
     {
       "id": "extra_4_1",
@@ -965,7 +1141,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/weapon_trinket_4.png",
       "slug": "weapon_trinket_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "With something like this, you definitely won't get lost. And I'm sure there'll be a buyer for it."
     },
     {
       "id": "extra_4_2",
@@ -980,7 +1158,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/weapon_trinket_5.png",
       "slug": "weapon_trinket_4",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Looks like military equipment. Things like that are rarely cheap."
     },
     {
       "id": "extra_4_3",
@@ -995,7 +1175,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/blade_1.png",
       "slug": "blade_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "D2 steel. Cuts perfectly. So beautiful I don't even want to use it."
     },
     {
       "id": "extra_4_4",
@@ -1010,7 +1192,9 @@
       "rarityColor": "#9aa7b8",
       "img": "assets/items/weaponparts_box_1.png",
       "slug": "weaponparts_box_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 1,
+      "desc": "Pins and springs. Small parts that are always getting lost."
     },
     {
       "id": "extra_5_1",
@@ -1025,7 +1209,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/earrings_4.png",
       "slug": "earrings_4",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Exquisite craftsmanship. The design makes them expensive to buy at the store, but I will have to sell them by scrap weight. What a shame."
     },
     {
       "id": "extra_5_2",
@@ -1040,7 +1226,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/ring_1.png",
       "slug": "ring_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "A simple silver ring with a green stone. Subtle yet easily turned into cash."
     },
     {
       "id": "extra_5_3",
@@ -1055,7 +1243,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/necklace_1.png",
       "slug": "necklace_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "A silver thread with pearls on it. Fragile. The pearls scratch easily, so handle with care."
     },
     {
       "id": "extra_5_4",
@@ -1070,7 +1260,9 @@
       "rarityColor": "#9aa7b8",
       "img": "assets/items/jewelry_pouch_1.png",
       "slug": "jewelry_pouch_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 1,
+      "desc": "Shiny glass bits. Seem like the real deal at first glance, but turn out to be a cheap imitation if you look closer."
     },
     {
       "id": "extra_6_1",
@@ -1085,7 +1277,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/pharma_tools_1.png",
       "slug": "pharma_tools_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "They used to put mercury in these."
     },
     {
       "id": "extra_6_2",
@@ -1100,7 +1294,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/vial_7.png",
       "slug": "vial_7",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Banned in half of all countries. A rare but dangerous find."
     },
     {
       "id": "extra_6_3",
@@ -1115,7 +1311,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/condoms_1.png",
       "slug": "condoms_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Cheap condoms. Use at your own risk."
     },
     {
       "id": "extra_6_4",
@@ -1130,7 +1328,9 @@
       "rarityColor": "#9aa7b8",
       "img": "assets/items/pharma_pack_1.png",
       "slug": "pharma_pack_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 1,
+      "desc": "Just some ordinary medications."
     },
     {
       "id": "extra_7_1",
@@ -1145,7 +1345,9 @@
       "rarityColor": "#9aa7b8",
       "img": "assets/items/electronics_box_1.png",
       "slug": "electronics_box_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 1,
+      "desc": "Just a bundle of wires and circuitry. I could scrap it for copper when I'm in a real pinch."
     },
     {
       "id": "extra_7_2",
@@ -1160,7 +1362,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/console_1.png",
       "slug": "console_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "A portable time killer. Great for staying awake during a long stakeout."
     },
     {
       "id": "extra_7_3",
@@ -1175,7 +1379,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/headphones_2.png",
       "slug": "headphones_2",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "A microphone, LED, a cheap plastic body. Some people like it."
     },
     {
       "id": "extra_7_4",
@@ -1190,7 +1396,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/phone_2.png",
       "slug": "phone_2",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Every other person has a phone like this. A stolen one would be dirt cheap."
     },
     {
       "id": "special_1_1",
@@ -1205,7 +1413,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/toy_3.png",
       "slug": "toy_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "A black-and-white, \"noir\" version of a toy figure. Looks depressing, costs a lot."
     },
     {
       "id": "special_1_2",
@@ -1220,7 +1430,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/cigar_2.png",
       "slug": "cigar_2",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Greasy, smelly, expensive. They reek of power and corruption."
     },
     {
       "id": "special_1_3",
@@ -1235,7 +1447,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/poker_cards_2.png",
       "slug": "poker_cards_2",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "The card back serves as a distraction. While someone is busy examining the patterns, you're picking their pockets."
     },
     {
       "id": "special_2_1",
@@ -1250,7 +1464,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/alcohol_6.png",
       "slug": "alcohol_6",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Smells like oak and big money."
     },
     {
       "id": "special_2_2",
@@ -1265,7 +1481,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/watch_6.png",
       "slug": "watch_6",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Rose gold. Looks flashy. Weighs a lot, though. Fences love this sort of thing."
     },
     {
       "id": "special_2_3",
@@ -1280,7 +1498,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/necklace_4.png",
       "slug": "necklace_4",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "The stones are actually very small, but if you don't look too closely, it will pass for a treasure."
     },
     {
       "id": "special_3_1",
@@ -1295,7 +1515,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/blade_4.png",
       "slug": "blade_4",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Has a carbon blade. Looks like a prop from a sci-fi movie."
     },
     {
       "id": "special_3_2",
@@ -1310,7 +1532,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/gunpowder_2.png",
       "slug": "gunpowder_2",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Makes for a smooth shot with no surprises. Gunsmiths always pay well for it."
     },
     {
       "id": "special_3_3",
@@ -1325,7 +1549,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/equip_carbine_3.png",
       "slug": "equip_carbine_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Secure hold, great price. Sells faster than the gate snaps shut."
     },
     {
       "id": "special_4_1",
@@ -1355,7 +1581,9 @@
       "rarityColor": "#51cf66",
       "img": "assets/items/car_device_2.png",
       "slug": "car_device_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 2,
+      "desc": "Just a regular car stereo. I'm sure there's someone out there who could use one."
     },
     {
       "id": "special_4_3",
@@ -1370,7 +1598,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/laptop_3.png",
       "slug": "laptop_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Can't tell whether it's a tablet or a laptop. A weird hybrid, but the screen looks nice."
     },
     {
       "id": "special_5_1",
@@ -1385,7 +1615,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/antique_1.png",
       "slug": "antique_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Looks quite friendly. I hope it'll bring me luck in the form of cash."
     },
     {
       "id": "special_5_2",
@@ -1400,7 +1632,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/vial_2.png",
       "slug": "vial_2",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "A medicine for the wealthy. It will save your life if you have money."
     },
     {
       "id": "special_5_3",
@@ -1415,7 +1649,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/pharma_tools_3.png",
       "slug": "pharma_tools_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Prick your finger and check your blood sugar. Simple as."
     },
     {
       "id": "special_6_1",
@@ -1430,7 +1666,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/console_3.png",
       "slug": "console_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "New generation. It's a scarce item, which is why gamers would sell their souls to the devil for it."
     },
     {
       "id": "special_6_2",
@@ -1445,7 +1683,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/headphones_3.png",
       "slug": "headphones_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "A huge headset. Cancels the noise of the police siren. Looks expensive."
     },
     {
       "id": "special_6_3",
@@ -1460,7 +1700,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/ring_5.png",
       "slug": "ring_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "An animalistic grin made of gold. For those who want to appear dangerous."
     },
     {
       "id": "special_7_1",
@@ -1475,7 +1717,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/comics_3.png",
       "slug": "comics_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "A story about robots with souls. Now that I think about it, I've met ATMs more humane than some people."
     },
     {
       "id": "special_7_2",
@@ -1490,7 +1734,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/perfume_4.png",
       "slug": "perfume_4",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Flowery water for people with delicate sensibilities. It's expensive, and the bottle is heavy."
     },
     {
       "id": "special_7_3",
@@ -1505,7 +1751,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/condoms_3.png",
       "slug": "condoms_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "In and out. For those who are always in a rush."
     },
     {
       "id": "special_8_1",
@@ -1520,7 +1768,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/antique_1.png",
       "slug": "antique_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Looks quite friendly. I hope it'll bring me luck in the form of cash."
     },
     {
       "id": "special_8_2",
@@ -1535,7 +1785,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/car_trinket_3.png",
       "slug": "car_trinket_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "It's a small thing, but nice scents are always in demand."
     },
     {
       "id": "special_8_3",
@@ -1550,7 +1802,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/car_trinket_4.png",
       "slug": "car_trinket_4",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Just a trinket, but car enthusiasts have their own opinions on things like this."
     },
     {
       "id": "special_9_1",
@@ -1565,7 +1819,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/alcohol_10.png",
       "slug": "alcohol_10",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Burns your throat, but the fence will like it."
     },
     {
       "id": "special_9_2",
@@ -1580,7 +1836,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/equipment_10.png",
       "slug": "equipment_10",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Perfect build. Too expensive for dirty work, but can be sold at an excellent price."
     },
     {
       "id": "special_9_3",
@@ -1595,7 +1853,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/lighter_3.png",
       "slug": "lighter_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Red and flashy. Losing it is easy, but finding a new owner for it is a piece of cake too."
     },
     {
       "id": "special_10_1",
@@ -1610,7 +1870,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/weapon_cleaning_2.png",
       "slug": "weapon_cleaning_2",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "A whole suitcase full of tools. For those who love their gun more than their mother."
     },
     {
       "id": "special_10_2",
@@ -1625,7 +1887,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/gun_grease_2.png",
       "slug": "gun_grease_2",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "My gun can do without it, and a sealed can is easily turned into cash."
     },
     {
       "id": "special_10_3",
@@ -1640,7 +1904,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/weapon_trinket_2.png",
       "slug": "weapon_trinket_2",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "A toy for professional gunsmiths. I have no use for measuring bullet velocity, but the fence will pay generously for it."
     },
     {
       "id": "unique_1_1",
@@ -1655,7 +1921,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/blade_5.png",
       "slug": "blade_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "It's not just a weapon, but a piece of art. I'll hit the jackpot if I don't ruin the packaging."
     },
     {
       "id": "unique_1_2",
@@ -1670,7 +1938,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/lighter_5.png",
       "slug": "lighter_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "A fire-breathing dragon. Tacky, but rich kids love stuff like this."
     },
     {
       "id": "unique_1_3",
@@ -1685,7 +1955,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/perfume_5.png",
       "slug": "perfume_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "An elegant bottle. Contains alcohol and aromatic compounds on the inside and an aura of luxury on the outside."
     },
     {
       "id": "unique_2_1",
@@ -1700,7 +1972,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/laptop_4.png",
       "slug": "laptop_4",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "Heavy, armored, encrypted. Can be sold, but not hacked."
     },
     {
       "id": "unique_2_2",
@@ -1715,7 +1989,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/car_trinket_5.png",
       "slug": "car_trinket_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "A funny-looking figurine. I'm sure I can find someone who'd want to put it on their dash."
     },
     {
       "id": "unique_2_3",
@@ -1730,7 +2006,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/ring_6.png",
       "slug": "ring_6",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "The stone shimmers with a pink hue like expensive champagne. It costs so much that I'm afraid to hold it in my hands."
     },
     {
       "id": "unique_3_1",
@@ -1745,7 +2023,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/burner_3.png",
       "slug": "burner_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "Fine flame adjustment. Clog the delicate nozzle and you'll lose a ton of money. Better sell it to the experts right away."
     },
     {
       "id": "unique_3_2",
@@ -1760,7 +2040,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/poker_cards_5.png",
       "slug": "poker_cards_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "A collector's dream. If sealed, it's worth more than the pot in a high rollers' game."
     },
     {
       "id": "unique_3_3",
@@ -1775,7 +2057,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/gunpowder_3.png",
       "slug": "gunpowder_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "A chemical wonder in its purest form. Better sell it for a huge score before it gets me into trouble."
     },
     {
       "id": "unique_4_1",
@@ -1805,7 +2089,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/phone_5.png",
       "slug": "phone_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "A fusion of high-quality metal and ambition. A phone for those who only receive calls and don't make them themselves."
     },
     {
       "id": "unique_4_3",
@@ -1820,7 +2106,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/equipment_7.png",
       "slug": "equipment_7",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "Elite tactical optics. Useless in combat, but fences will gladly transform this into cash."
     },
     {
       "id": "unique_5_1",
@@ -1835,7 +2123,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/alcohol_12.png",
       "slug": "alcohol_12",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "A top-shelf bar classic. Sells fast and brings easy money."
     },
     {
       "id": "unique_5_2",
@@ -1850,7 +2140,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/watch_5.png",
       "slug": "watch_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "You can't just buy a watch like this, they are passed down through generations... or stolen from someone too careless."
     },
     {
       "id": "unique_5_3",
@@ -1865,7 +2157,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/condoms_5.png",
       "slug": "condoms_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "The best you can buy. Or steal."
     },
     {
       "id": "unique_6_1",
@@ -1880,7 +2174,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/headphones_5.png",
       "slug": "headphones_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "A premium class device. The leather is softer than our officer’s temper."
     },
     {
       "id": "unique_6_2",
@@ -1895,7 +2191,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/equip_carbine_4.png",
       "slug": "equip_carbine_4",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "Military standard. Can withstand a tank's weight. Gear fences would pay insane money for this."
     },
     {
       "id": "unique_6_3",
@@ -1910,7 +2208,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/weapon_trinket_3.png",
       "slug": "weapon_trinket_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "An encrypted remote control for an elite drone. Useless without the drone itself, but someone will pay a fortune for it."
     },
     {
       "id": "unique_7_1",
@@ -1925,7 +2225,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/comics_5.png",
       "slug": "comics_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "A rare issue. Still sealed. If I open it to read, the price will drop by half."
     },
     {
       "id": "unique_7_2",
@@ -1940,7 +2242,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/necklace_6.png",
       "slug": "necklace_6",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "The diamonds are dazzling. I could buy half the city with a necklace like this."
     },
     {
       "id": "unique_7_3",
@@ -1970,7 +2274,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/journal_5.png",
       "slug": "journal_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "Collectors buy this rare issue just to leave it on the table and make their guests turn green. Easy money."
     },
     {
       "id": "unique_8_2",
@@ -1985,7 +2291,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/earrings_2.png",
       "slug": "earrings_2",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "These stones are worth more than my life. Let's hope I'll make it to the fence alive."
     },
     {
       "id": "unique_8_3",
@@ -2000,7 +2308,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/vial_5.png",
       "slug": "vial_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "Face goop. Costs a fortune, but it's basically just water and grease."
     },
     {
       "id": "unique_9_1",
@@ -2015,7 +2325,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/pharma_tools_5.png",
       "slug": "pharma_tools_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "Optics for dentists. Or for watching store security."
     },
     {
       "id": "unique_9_2",
@@ -2030,7 +2342,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/gun_grease_3.png",
       "slug": "gun_grease_3",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "Top-grade composition. It'd be a crying shame to waste on my own gun. Better sell it to some artisan for a hefty sum."
     },
     {
       "id": "unique_9_3",
@@ -2045,7 +2359,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/equipment_11.png",
       "slug": "equipment_11",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "A custom piece. If I break one part, I'll lose a fortune. Needs to be sold to a connoisseur, and fast."
     },
     {
       "id": "unique_10_1",
@@ -2060,7 +2376,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/toy_5.png",
       "slug": "toy_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "Made in collaboration with a fashion designer. He just slapped his name on it, and the price skyrocketed."
     },
     {
       "id": "unique_10_2",
@@ -2075,7 +2393,9 @@
       "rarityColor": "#b197fc",
       "img": "assets/items/car_device_3.png",
       "slug": "car_device_5",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 4,
+      "desc": "Looks pretty good. Could get a decent amount of money for one like this."
     },
     {
       "id": "unique_10_3",
@@ -2090,7 +2410,9 @@
       "rarityColor": "#ffd43b",
       "img": "assets/items/baseball_card_1.png",
       "slug": "baseball_card_1",
-      "source": "https://rr-wiki.com/collections"
+      "source": "https://rr-wiki.com/collections",
+      "owRarity": 5,
+      "desc": "The Holy Grail. Don't breathe on it and don't bend the corners. This is my retirement plan right here."
     }
   ]
 }

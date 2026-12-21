@@ -1,0 +1,1837 @@
+{
+  "source": {
+    "name": "RobRun Companion (Overwolf)",
+    "author": "Overstudio",
+    "version": "1.2.1",
+    "url": "https://www.overwolf.com/app/overstudio-robrun_companion"
+  },
+  "note": "Локации Лути-Бей: что внутри (сейфы, двери, ящики), что взять с собой, лут, число сейфов. Карты — в src/renderer/assets/locations/*.svg.",
+  "count": 38,
+  "locations": [
+    {
+      "slug": "city-gallery",
+      "name": "Art Gallery",
+      "type": "Large Business",
+      "desc": "The central art gallery in Looty Bay, displaying priceless works of art.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "1 locked door: Keycard (vault, Gallery)",
+          "alarmed": false
+        },
+        {
+          "text": "2 safes: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "1 display case: Glass Cutter, 0 s",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Keycard (vault, Gallery)",
+          "id": "vip_key_6",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 2,
+          "optional": false
+        },
+        {
+          "item": "Glass Cutter",
+          "id": "glass_cutter_1",
+          "why": "Opens the display case",
+          "count": 1,
+          "optional": false
+        }
+      ],
+      "loot": [
+        "antique_1",
+        "antique_2",
+        "antique_4",
+        "picture_tube_3",
+        "antique_set_1",
+        "drugs_bricket_1",
+        "egg_faberge_1",
+        "figurine_1"
+      ],
+      "safes": 2,
+      "boxes": 0,
+      "doors": 1,
+      "vault": false
+    },
+    {
+      "slug": "hubbunker",
+      "name": "Bunker",
+      "type": "Large Business",
+      "desc": "The bunker is a large business location in Looty Bay.",
+      "clan": false,
+      "inside": [],
+      "bring": [],
+      "loot": [],
+      "safes": 0,
+      "boxes": 0,
+      "doors": 0,
+      "vault": false
+    },
+    {
+      "slug": "city-mini-market-east",
+      "name": "Convenience Store",
+      "type": "Small Business",
+      "desc": "A convenience store in the business district of Looty Bay.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 safe: Safe Key (Convenience Store, Central Downtown)",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "4 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Safe Key (Convenience Store, Central Downtown)",
+          "id": "safe_key_8",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 2,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "alcohol_3",
+        "alcohol_1",
+        "alcohol_2",
+        "alcohol_5",
+        "alcohol_box_1",
+        "cash_1"
+      ],
+      "safes": 1,
+      "boxes": 0,
+      "doors": 2,
+      "vault": false
+    },
+    {
+      "slug": "city-mini-market-east-bridge",
+      "name": "Convenience Store",
+      "type": "Small Business",
+      "desc": "A convenience store in the business district of Looty Bay, next to the bridge.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": false
+        },
+        {
+          "text": "1 locked door: Room Key (Convenience Store, Sunny Beach)",
+          "alarmed": false
+        },
+        {
+          "text": "1 safe: Safe Key (Convenience Store, Sunny Beach)",
+          "alarmed": false
+        },
+        {
+          "text": "1 safe: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "6 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Room Key (Convenience Store, Sunny Beach)",
+          "id": "room_key_11",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Safe Key (Convenience Store, Sunny Beach)",
+          "id": "safe_key_9",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 1,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "alcohol_3",
+        "alcohol_1",
+        "alcohol_2",
+        "alcohol_5",
+        "alcohol_box_1",
+        "cash_1"
+      ],
+      "safes": 2,
+      "boxes": 0,
+      "doors": 3,
+      "vault": false
+    },
+    {
+      "slug": "city-mini-market-west",
+      "name": "Convenience Store",
+      "type": "Small Business",
+      "desc": "A convenience store in the resort area of Looty Bay.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": false
+        },
+        {
+          "text": "1 locked door: Room Key (Convenience Store, Downtown)",
+          "alarmed": false
+        },
+        {
+          "text": "1 safe: Safe Key (Convenience Store, Northern Downtown)",
+          "alarmed": false
+        },
+        {
+          "text": "1 safe: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "6 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Room Key (Convenience Store, Downtown)",
+          "id": "room_key_10",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Safe Key (Convenience Store, Northern Downtown)",
+          "id": "safe_key_4",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 1,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "alcohol_3",
+        "alcohol_1",
+        "alcohol_2",
+        "alcohol_5",
+        "alcohol_box_1",
+        "cash_1"
+      ],
+      "safes": 2,
+      "boxes": 0,
+      "doors": 3,
+      "vault": false
+    },
+    {
+      "slug": "city-drug-house",
+      "name": "Cottage",
+      "type": "Building",
+      "desc": "A cottage in an elite neighborhood. Rumor has it that its owner was very fond of all kinds of exotic plants.",
+      "clan": false,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: Keycard (locked room, one of the Cottages, Loraine Hills)",
+          "alarmed": false
+        },
+        {
+          "text": "2 safes: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "9 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Keycard (locked room, one of the Cottages, Loraine Hills)",
+          "id": "vip_key_3",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 2,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 2,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "perfume_2",
+        "comics_2",
+        "drugs_1",
+        "journal_4",
+        "car_spare_parts_1",
+        "cash_1",
+        "drugs_bricket_1"
+      ],
+      "safes": 2,
+      "boxes": 0,
+      "doors": 3,
+      "vault": false
+    },
+    {
+      "slug": "city-house-6",
+      "name": "Cottage",
+      "type": "Building",
+      "desc": "A cottage in an elite neighborhood of Looty Bay.",
+      "clan": false,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: Room Key (one of the Cottages, Loraine Hills)",
+          "alarmed": false
+        },
+        {
+          "text": "1 safe: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "9 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Room Key (one of the Cottages, Loraine Hills)",
+          "id": "room_key_7",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 2,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "perfume_2",
+        "baseball_card_5",
+        "comics_3",
+        "journal_5",
+        "antique_set_1",
+        "drugs_1"
+      ],
+      "safes": 1,
+      "boxes": 0,
+      "doors": 3,
+      "vault": false
+    },
+    {
+      "slug": "city-house-8",
+      "name": "Cottage",
+      "type": "Building",
+      "desc": "A cottage in an elite neighborhood of Looty Bay.",
+      "clan": false,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 safe: Safe Key (one of the Cottages, Loraine Hills)",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "6 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Safe Key (one of the Cottages, Loraine Hills)",
+          "id": "safe_key_14",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 2,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "perfume_2",
+        "baseball_card_5",
+        "comics_3",
+        "journal_5",
+        "car_spare_parts_1"
+      ],
+      "safes": 1,
+      "boxes": 0,
+      "doors": 2,
+      "vault": false
+    },
+    {
+      "slug": "city-electronics-store-east",
+      "name": "Electronics Store",
+      "type": "Small Business",
+      "desc": "The eastern branch of the Emporium store. It sells smartphones, laptops, as well as other electronics and household appliances.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "4 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 2,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "headphones_1",
+        "phone_4",
+        "console_4",
+        "laptop_4",
+        "cash_1",
+        "electronics_box_1"
+      ],
+      "safes": 0,
+      "boxes": 0,
+      "doors": 2,
+      "vault": false
+    },
+    {
+      "slug": "city-electronics-store-west",
+      "name": "Electronics Store",
+      "type": "Medium Business",
+      "desc": "The western branch of the Emporium store. It sells smartphones, laptops, as well as other electronics and household appliances.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "1 safe: Safe Key (Electronics Store, Sunny Beach)",
+          "alarmed": false
+        },
+        {
+          "text": "2 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Safe Key (Electronics Store, Sunny Beach)",
+          "id": "safe_key_13",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        }
+      ],
+      "loot": [
+        "headphones_1",
+        "phone_4",
+        "console_4",
+        "laptop_4",
+        "cash_1",
+        "electronics_box_1"
+      ],
+      "safes": 1,
+      "boxes": 0,
+      "doors": 0,
+      "vault": false
+    },
+    {
+      "slug": "city-luxury-cottage",
+      "name": "Elite Cottage",
+      "type": "Building",
+      "desc": "A house that embodies the highest standard of luxury and respectability.",
+      "clan": false,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 safe: break it open or lockpick",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "5 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 2,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "perfume_2",
+        "baseball_card_5",
+        "comics_3",
+        "journal_5",
+        "car_spare_parts_1",
+        "picture_fake_1"
+      ],
+      "safes": 1,
+      "boxes": 0,
+      "doors": 2,
+      "vault": false
+    },
+    {
+      "slug": "city-equipment-store-east",
+      "name": "Equipment Store: East",
+      "type": "Small Business",
+      "desc": "Here you can purchase munitions and protective gear.",
+      "clan": false,
+      "inside": [
+        {
+          "text": "1 locked door: Room Key (Equipment Store, Downtown)",
+          "alarmed": false
+        },
+        {
+          "text": "2 safes: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "5 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Room Key (Equipment Store, Downtown)",
+          "id": "room_key_4",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 2,
+          "optional": false
+        }
+      ],
+      "loot": [
+        "equipment_2",
+        "burner_2",
+        "equipment_11",
+        "cash_1",
+        "equip_carbine_1"
+      ],
+      "safes": 2,
+      "boxes": 0,
+      "doors": 1,
+      "vault": false
+    },
+    {
+      "slug": "city-equipment-store-west",
+      "name": "Equipment Store: West",
+      "type": "Small Business",
+      "desc": "Here you can purchase munitions and protective gear.",
+      "clan": false,
+      "inside": [
+        {
+          "text": "1 locked door: Room Key (Equipment Store, Sunny Beach)",
+          "alarmed": false
+        },
+        {
+          "text": "2 safes: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "5 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Room Key (Equipment Store, Sunny Beach)",
+          "id": "room_key_2",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 2,
+          "optional": false
+        }
+      ],
+      "loot": [
+        "equipment_2",
+        "burner_2",
+        "equipment_11",
+        "cash_1",
+        "equip_carbine_1"
+      ],
+      "safes": 2,
+      "boxes": 0,
+      "doors": 1,
+      "vault": false
+    },
+    {
+      "slug": "city-gas-station",
+      "name": "Gas Station",
+      "type": "Medium Business",
+      "desc": "This gas station with a repair shop is the officer's favorite hangout spot.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: Room Key (left hidden room, Gas Station, Downtown)",
+          "alarmed": false
+        },
+        {
+          "text": "1 locked door: Room Key (right hidden room, Gas Station, Downtown)",
+          "alarmed": false
+        },
+        {
+          "text": "1 safe: Safe Key (Gas Station, Downtown)",
+          "alarmed": false
+        },
+        {
+          "text": "3 safes: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "9 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Room Key (left hidden room, Gas Station, Downtown)",
+          "id": "room_key_5",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Room Key (right hidden room, Gas Station, Downtown)",
+          "id": "room_key_6",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Safe Key (Gas Station, Downtown)",
+          "id": "safe_key_12",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 3,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 2,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "alcohol_1",
+        "car_device_2",
+        "car_parts_5",
+        "car_parts_8",
+        "alcohol_box_1",
+        "car_spare_parts_1",
+        "cash_1",
+        "drugs_bricket_1"
+      ],
+      "safes": 4,
+      "boxes": 0,
+      "doors": 4,
+      "vault": false
+    },
+    {
+      "slug": "city-hotel-grand",
+      "name": "Grand Hotel",
+      "type": "Large Business",
+      "desc": "The most prestigious hotel in Looty Bay. Accommodates the most influential people.",
+      "clan": false,
+      "inside": [
+        {
+          "text": "1 locked door: Keycard (secret warehouse, Grand Hotel, Sunny Beach)",
+          "alarmed": false
+        },
+        {
+          "text": "2 safes: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "1 display case: Jammer, 0 s",
+          "alarmed": false
+        },
+        {
+          "text": "2 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Keycard (secret warehouse, Grand Hotel, Sunny Beach)",
+          "id": "vip_key_1",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 2,
+          "optional": false
+        },
+        {
+          "item": "Jammer",
+          "id": "auto_flipper_1",
+          "why": "Opens the display case",
+          "count": 1,
+          "optional": false
+        }
+      ],
+      "loot": [
+        "necklace_6",
+        "watch_5",
+        "ring_6",
+        "earrings_2",
+        "alcohol_box_1",
+        "buletti_soltempra",
+        "cash_1",
+        "drugs_1",
+        "jewelry_pouch_1"
+      ],
+      "safes": 2,
+      "boxes": 0,
+      "doors": 1,
+      "vault": false
+    },
+    {
+      "slug": "city-weapon-shop-east",
+      "name": "Gun Shop: East",
+      "type": "Medium Business",
+      "desc": "The eastern branch of the Coastal Eagle gun shop with a large selection of weapons.",
+      "clan": false,
+      "inside": [
+        {
+          "text": "1 locked door: Room Key (Gun Shop, Downtown)",
+          "alarmed": false
+        },
+        {
+          "text": "2 safes: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "6 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Room Key (Gun Shop, Downtown)",
+          "id": "room_key_3",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 2,
+          "optional": false
+        }
+      ],
+      "loot": [
+        "rifle_ammo_1",
+        "weapon_cleaning_2",
+        "rc556_m3",
+        "weapon_trinket_3",
+        "cash_1",
+        "weaponparts_box_1"
+      ],
+      "safes": 2,
+      "boxes": 0,
+      "doors": 1,
+      "vault": false
+    },
+    {
+      "slug": "city-weapon-shop-west",
+      "name": "Gun Shop: West",
+      "type": "Medium Business",
+      "desc": "The western branch of the Coastal Eagle gun shop with a large selection of weapons.",
+      "clan": false,
+      "inside": [
+        {
+          "text": "1 locked door: Room Key (Gun Shop, Sunny Beach)",
+          "alarmed": false
+        },
+        {
+          "text": "2 safes: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "6 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Room Key (Gun Shop, Sunny Beach)",
+          "id": "room_key_1",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 2,
+          "optional": false
+        }
+      ],
+      "loot": [
+        "rifle_ammo_1",
+        "weapon_cleaning_2",
+        "rc556_m3",
+        "weapon_trinket_3",
+        "cash_1",
+        "weaponparts_box_1"
+      ],
+      "safes": 2,
+      "boxes": 0,
+      "doors": 1,
+      "vault": false
+    },
+    {
+      "slug": "settlementhangar",
+      "name": "Hangar",
+      "type": "Building",
+      "desc": "A magnet for criminals and daredevils who stop at nothing. This is where clans establish their control over the district.",
+      "clan": false,
+      "inside": [],
+      "bring": [],
+      "loot": [],
+      "safes": 0,
+      "boxes": 0,
+      "doors": 0,
+      "vault": false
+    },
+    {
+      "slug": "city-hospital",
+      "name": "Hospital",
+      "type": "Building",
+      "desc": "Looty Bay's general hospital.",
+      "clan": false,
+      "inside": [],
+      "bring": [],
+      "loot": [],
+      "safes": 0,
+      "boxes": 0,
+      "doors": 0,
+      "vault": false
+    },
+    {
+      "slug": "city-jewelry-store-east",
+      "name": "Jewelry Store: East",
+      "type": "Medium Business",
+      "desc": "The eastern branch of the Brittany jewelry store selling unique jewelry.",
+      "clan": false,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "4 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 2,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "necklace_2",
+        "watch_4",
+        "ring_5",
+        "earrings_2",
+        "cash_1",
+        "jewelry_pouch_1"
+      ],
+      "safes": 0,
+      "boxes": 0,
+      "doors": 2,
+      "vault": false
+    },
+    {
+      "slug": "city-jewelry-store-west",
+      "name": "Jewelry Store: West",
+      "type": "Medium Business",
+      "desc": "The western branch of the Brittany jewelry store selling unique jewelry.",
+      "clan": false,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "4 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 2,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "necklace_2",
+        "watch_4",
+        "ring_5",
+        "earrings_2",
+        "cash_1",
+        "jewelry_pouch_1"
+      ],
+      "safes": 0,
+      "boxes": 0,
+      "doors": 2,
+      "vault": false
+    },
+    {
+      "slug": "hubbar",
+      "name": "Lair",
+      "type": "Large Business",
+      "desc": "The criminal heart of the state. Bartender Lenny offers plenty of useful services, and the roulette table is a great place to find new allies.",
+      "clan": false,
+      "inside": [],
+      "bring": [],
+      "loot": [],
+      "safes": 0,
+      "boxes": 0,
+      "doors": 0,
+      "vault": false
+    },
+    {
+      "slug": "moveplot",
+      "name": "Land Plot",
+      "type": "Building Spot",
+      "desc": "A land plot suitable for building or relocating a base.",
+      "clan": false,
+      "inside": [],
+      "bring": [],
+      "loot": [],
+      "safes": 0,
+      "boxes": 0,
+      "doors": 0,
+      "vault": false
+    },
+    {
+      "slug": "drugslab",
+      "name": "Lenny's Motel",
+      "type": "Large Business",
+      "desc": "A central attraction for criminals from all over the state.",
+      "clan": false,
+      "inside": [],
+      "bring": [],
+      "loot": [],
+      "safes": 0,
+      "boxes": 0,
+      "doors": 0,
+      "vault": false
+    },
+    {
+      "slug": "city-bank",
+      "name": "Looty Bay Bank",
+      "type": "Large Business",
+      "desc": "The Central Bank of Looty Bay. Behind the doors of the city’s largest bank lies a massive vault. There’s definitely something worth stealing in there.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "1 locked door: ID Card (gold vault, Bank)",
+          "alarmed": false
+        },
+        {
+          "text": "12 deposit boxes: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "3 safes: Mini Drill, hard drill 120 s",
+          "alarmed": true
+        },
+        {
+          "text": "Vault door: Drill, 5 s to set up, then it opens after 60 s",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "ID Card (gold vault, Bank)",
+          "id": "vip_key_5",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 3,
+          "optional": false
+        },
+        {
+          "item": "Drill",
+          "id": "drill_1",
+          "why": "Drills the vault door",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 12,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "cash_1",
+        "gemstone_3",
+        "gold_bar_1"
+      ],
+      "safes": 3,
+      "boxes": 12,
+      "doors": 1,
+      "vault": true
+    },
+    {
+      "slug": "playerplot",
+      "name": "My Base",
+      "type": "Building",
+      "desc": "At your base, you can launder money, open cargo, stock up, and just catch your breath.",
+      "clan": false,
+      "inside": [],
+      "bring": [],
+      "loot": [],
+      "safes": 0,
+      "boxes": 0,
+      "doors": 0,
+      "vault": false
+    },
+    {
+      "slug": "city-mansion",
+      "name": "Noble's Mansion",
+      "type": "Building",
+      "desc": "A luxurious and expensive mansion in an elite neighborhood.",
+      "clan": false,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "2 locked doors: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 safe: Safe Key (Mansion, Loraine Hills)",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "5 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Safe Key (Mansion, Loraine Hills)",
+          "id": "safe_key_7",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 3,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "perfume_2",
+        "baseball_card_5",
+        "comics_3",
+        "journal_5",
+        "car_spare_parts_1",
+        "picture_fake_1"
+      ],
+      "safes": 1,
+      "boxes": 0,
+      "doors": 3,
+      "vault": false
+    },
+    {
+      "slug": "city-cafe-pier",
+      "name": "Ocean Breeze Café",
+      "type": "Small Business",
+      "desc": "A small, cozy café on the pier.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 safe: Safe Key (Café on the pier, Sunny Beach)",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "2 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Safe Key (Café on the pier, Sunny Beach)",
+          "id": "safe_key_6",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 2,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "alcohol_3",
+        "alcohol_1",
+        "alcohol_2",
+        "alcohol_5",
+        "alcohol_box_1",
+        "cash_1"
+      ],
+      "safes": 1,
+      "boxes": 0,
+      "doors": 2,
+      "vault": false
+    },
+    {
+      "slug": "city-parking",
+      "name": "Parking",
+      "type": "Building",
+      "desc": "A large public parking lot. Can be a good hiding place when you're being followed.",
+      "clan": false,
+      "inside": [],
+      "bring": [],
+      "loot": [],
+      "safes": 0,
+      "boxes": 0,
+      "doors": 0,
+      "vault": false
+    },
+    {
+      "slug": "city-parking-east",
+      "name": "Parking",
+      "type": "Building",
+      "desc": "A large public parking lot. Can be a good hiding place when you're being followed.",
+      "clan": false,
+      "inside": [],
+      "bring": [],
+      "loot": [],
+      "safes": 0,
+      "boxes": 0,
+      "doors": 0,
+      "vault": false
+    },
+    {
+      "slug": "city-pharmacy-shop-east",
+      "name": "Pharmacy",
+      "type": "Small Business",
+      "desc": "A branch of the major Looty Bay pharmacy chain in the business district.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: Room Key (Pharmacy, Sunny Beach)",
+          "alarmed": false
+        },
+        {
+          "text": "1 safe: Safe Key (Pharmacy, Sunny Beach)",
+          "alarmed": false
+        },
+        {
+          "text": "1 safe: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "7 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Room Key (Pharmacy, Sunny Beach)",
+          "id": "room_key_9",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Safe Key (Pharmacy, Sunny Beach)",
+          "id": "safe_key_5",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 1,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "painkiller_1",
+        "condoms_3",
+        "pharma_tools_4",
+        "vial_6"
+      ],
+      "safes": 2,
+      "boxes": 0,
+      "doors": 2,
+      "vault": false
+    },
+    {
+      "slug": "city-pharmacy-shop-west",
+      "name": "Pharmacy",
+      "type": "Small Business",
+      "desc": "A branch of the major Looty Bay pharmacy chain in the resort area.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: Room Key (Pharmacy, Sunny Beach)",
+          "alarmed": false
+        },
+        {
+          "text": "1 safe: Safe Key (Pharmacy, Sunny Beach)",
+          "alarmed": false
+        },
+        {
+          "text": "1 safe: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "7 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Room Key (Pharmacy, Sunny Beach)",
+          "id": "room_key_9",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Safe Key (Pharmacy, Sunny Beach)",
+          "id": "safe_key_5",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 1,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "painkiller_1",
+        "condoms_3",
+        "pharma_tools_4",
+        "vial_5",
+        "cash_1",
+        "pharma_pack_1"
+      ],
+      "safes": 2,
+      "boxes": 0,
+      "doors": 2,
+      "vault": false
+    },
+    {
+      "slug": "characterplot",
+      "name": "Plot Plan",
+      "type": "Building",
+      "desc": "Someone else's base. With the right skills, it can be robbed.",
+      "clan": false,
+      "inside": [],
+      "bring": [],
+      "loot": [],
+      "safes": 0,
+      "boxes": 0,
+      "doors": 0,
+      "vault": false
+    },
+    {
+      "slug": "city-police-station",
+      "name": "Police Station",
+      "type": "Building",
+      "desc": "Central Police Department of Looty Bay. A bastion of law and order where you can join the force or pick up a powerful arsenal from the confiscated goods warehouse.",
+      "clan": false,
+      "inside": [
+        {
+          "text": "1 locked door: Keycard (locked room, Police Station)",
+          "alarmed": false
+        },
+        {
+          "text": "1 locked door: ID Card (armory, Police Station)",
+          "alarmed": false
+        },
+        {
+          "text": "3 safes: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "1 unlocked cupboard to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Keycard (locked room, Police Station)",
+          "id": "vip_key_2",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "ID Card (armory, Police Station)",
+          "id": "vip_key_4",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 3,
+          "optional": false
+        }
+      ],
+      "loot": [
+        "cash_1",
+        "drugs_1",
+        "rc556_m3",
+        "drugs_bricket_1",
+        "flash_grenade_1",
+        "frag_grenade_1",
+        "gas_grenade_1",
+        "smoke_grenade_1",
+        "weaponparts_box_1"
+      ],
+      "safes": 3,
+      "boxes": 0,
+      "doors": 2,
+      "vault": false
+    },
+    {
+      "slug": "city-hotel-reef",
+      "name": "Reef Hotel",
+      "type": "Medium Business",
+      "desc": "The blue Reef Hotel overlooking the ocean.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: Room Key (one of the Hotels, Sunny Beach)",
+          "alarmed": false
+        },
+        {
+          "text": "1 safe: Safe Key (Reef Hotel, Sunny Beach)",
+          "alarmed": false
+        },
+        {
+          "text": "2 safes: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "7 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Room Key (one of the Hotels, Sunny Beach)",
+          "id": "room_key_12",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Safe Key (Reef Hotel, Sunny Beach)",
+          "id": "safe_key_2",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 2,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 1,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "toy_2",
+        "lighter_3",
+        "poker_cards_3",
+        "vinyl_1",
+        "alcohol_box_1",
+        "cash_1"
+      ],
+      "safes": 3,
+      "boxes": 0,
+      "doors": 2,
+      "vault": false
+    },
+    {
+      "slug": "city-cafe-east",
+      "name": "Rusty Burgers Café",
+      "type": "Small Business",
+      "desc": "A cozy burger place in the business district of Looty Bay.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 safe: Safe Key (Café, Downtown)",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "4 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Safe Key (Café, Downtown)",
+          "id": "safe_key_11",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 2,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "alcohol_3",
+        "alcohol_1",
+        "alcohol_2",
+        "alcohol_5",
+        "alcohol_box_1",
+        "cash_1"
+      ],
+      "safes": 1,
+      "boxes": 0,
+      "doors": 2,
+      "vault": false
+    },
+    {
+      "slug": "city-hotel-seasons",
+      "name": "Seasons Hotel",
+      "type": "Medium Business",
+      "desc": "The yellow Seasons Hotel overlooking the pier.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "2 locked doors: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 locked door: break it open or lockpick",
+          "alarmed": true
+        },
+        {
+          "text": "1 safe: Safe Key (Seasons Hotel, Sunny Beach)",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "4 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Safe Key (Seasons Hotel, Sunny Beach)",
+          "id": "safe_key_1",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Lockpick",
+          "id": "lockpick_1",
+          "why": "Optional: opens alarmed locks without setting off the alarm",
+          "count": 3,
+          "optional": true
+        }
+      ],
+      "loot": [
+        "toy_2",
+        "lighter_3",
+        "poker_cards_3",
+        "vinyl_1",
+        "alcohol_box_1",
+        "cash_1"
+      ],
+      "safes": 1,
+      "boxes": 0,
+      "doors": 3,
+      "vault": false
+    },
+    {
+      "slug": "city-strip-club",
+      "name": "Strip Club",
+      "type": "Large Business",
+      "desc": "A club where you can relax both your soul and your senses.",
+      "clan": true,
+      "inside": [
+        {
+          "text": "1 locked door: Room Key (VIP room, Strip Club)",
+          "alarmed": false
+        },
+        {
+          "text": "1 safe: Safe Key (Strip Club)",
+          "alarmed": false
+        },
+        {
+          "text": "2 safes: Mini Drill, easy drill 60 s",
+          "alarmed": false
+        },
+        {
+          "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
+          "alarmed": false
+        },
+        {
+          "text": "7 unlocked cupboards to search",
+          "alarmed": false
+        }
+      ],
+      "bring": [
+        {
+          "item": "Room Key (VIP room, Strip Club)",
+          "id": "room_key_13",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Safe Key (Strip Club)",
+          "id": "safe_key_3",
+          "why": "Opens a keyed door or safe here",
+          "count": 1,
+          "optional": false
+        },
+        {
+          "item": "Mini Drill",
+          "id": "mini_drill_1",
+          "why": "Drills the safes",
+          "count": 2,
+          "optional": false
+        }
+      ],
+      "loot": [
+        "cash_1",
+        "poker_cards_2",
+        "condoms_4",
+        "alcohol_5",
+        "alcohol_box_1",
+        "dp9_m2",
+        "drugs_1",
+        "picture_fake_1"
+      ],
+      "safes": 3,
+      "boxes": 0,
+      "doors": 1,
+      "vault": false
+    }
+  ]
+}
