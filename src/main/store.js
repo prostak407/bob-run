@@ -17,7 +17,7 @@ function deepMerge(base, patch) {
  * Простое JSON-хранилище в userData. При первом запуске берёт дефолты из /data.
  */
 class JsonStore {
-  constructor(name, defaultsFile, dir) {
+  constructor(name, defaultsFile, dir, opts = {}) {
     this.name = name;
     this.file = path.join(dir, `${name}.json`);
     let defaults = {};
@@ -29,10 +29,14 @@ class JsonStore {
     this.defaults = defaults;
 
     let saved = null;
-    try {
-      saved = JSON.parse(fs.readFileSync(this.file, 'utf8'));
-    } catch {
-      saved = null;
+    // Справочные данные (fresh: true) всегда берутся из комплекта приложения:
+    // иначе старые копии в userData перекрывали бы обновлённые items/locations после апдейта.
+    if (!opts.fresh) {
+      try {
+        saved = JSON.parse(fs.readFileSync(this.file, 'utf8'));
+      } catch {
+        saved = null;
+      }
     }
     this.data = saved ? deepMerge(defaults, saved) : defaults;
     this.save();

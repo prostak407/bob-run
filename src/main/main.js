@@ -38,21 +38,23 @@ const RESETTABLE = ['settings', 'presets', 'collections', 'items', 'grow', 'raid
 function initStores() {
   const dir = path.join(app.getPath('userData'), 'data');
   const make = (name, file = name) => new JsonStore(name, path.join(DATA_DIR, `${file}.json`), dir);
+  // Справочники, которые пользователь не редактирует: обновляются вместе с приложением.
+  const ref = (name, file = name) => new JsonStore(name, path.join(DATA_DIR, `${file}.json`), dir, { fresh: true });
   stores = {
     settings: make('settings'),
     presets: make('presets'),
     collections: make('collections'),
-    items: make('items'),
+    items: ref('items'),
     grow: make('grow'),
     raid: make('raid'),
-    heists: make('heists'),
+    heists: ref('heists'),
     jail: make('jail'),
     runs: make('runs'),
     inventory: make('inventory'),
     timers: make('timers'),
-    lab: make('lab'),
-    clan: make('clan'),
-    locations: make('locations'),
+    lab: ref('lab'),
+    clan: ref('clan'),
+    locations: ref('locations'),
   };
 }
 
@@ -614,6 +616,34 @@ function runSmokeTest() {
         return { cards, page, backToList: !document.querySelector('#loc-browser').hidden };
       })()`);
       console.log('[smoke:locations]', JSON.stringify(locInfo));
+      const catInfo = await mainWin.webContents.executeJavaScript(`(async () => {
+        document.querySelector('#nav [data-tab="catalog"]').click();
+        const cards = document.querySelectorAll('#cat-list .cat-card').length;
+        const summary = document.querySelector('#cat-summary')?.textContent;
+        const search = document.querySelector('#cat-search');
+        search.value = 'AP Scalar';
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise(r => setTimeout(r, 100));
+        const filtered = document.querySelectorAll('#cat-list .cat-card').length;
+        document.querySelector('#cat-list .cat-card')?.click();
+        await new Promise(r => setTimeout(r, 150));
+        const detail = {
+          open: !!document.querySelector('#cat-detail .cat-page'),
+          prices: document.querySelectorAll('#cat-detail .cat-kpis .kpi').length,
+          weapon: document.querySelectorAll('#cat-detail .cat-page > .card .kpis .kpi').length,
+          wiki: document.querySelectorAll('#cat-detail a[data-external]').length,
+        };
+        window.RRTabs.catalog.showItem('vip_key_6');
+        await new Promise(r => setTimeout(r, 120));
+        const keyIntel = document.querySelectorAll('#cat-detail .keyloc').length;
+        document.querySelector('#cat-detail [data-loc-open]')?.click();
+        await new Promise(r => setTimeout(r, 150));
+        const jumped = document.querySelector('#tab-locations')?.classList.contains('active') && !!document.querySelector('#loc-detail .loc-page');
+        search.value = '';
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+        return { cards, summary, filtered, detail, keyIntel, jumped };
+      })()`);
+      console.log('[smoke:catalog]', JSON.stringify(catInfo));
       const overlayInfo = await overlayWin.webContents.executeJavaScript(
         `(() => ({ panelHidden: document.querySelector('#panel').hidden, panelText: document.querySelector('#panel').innerText.slice(0, 80) }))()`,
       );

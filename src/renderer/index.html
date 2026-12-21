@@ -23,6 +23,7 @@
           <button data-tab="grow"><i>❖</i>Grow Room</button>
           <button data-tab="lab"><i>⚗</i>Лаборатория</button>
           <button data-tab="collections"><i>◈</i>Коллекции</button>
+          <button data-tab="catalog"><i>▤</i>Каталог</button>
           <button data-tab="scanner"><i>⌖</i>Сканер</button>
           <button data-tab="runs"><i>➤</i>Забеги</button>
           <button data-tab="locations"><i>⌂</i>Локации</button>
@@ -432,6 +433,34 @@
           </div>
         </section>
 
+        <!-- ============================== КАТАЛОГ ПРЕДМЕТОВ ============================== -->
+        <section id="tab-catalog" class="tab">
+          <div class="card" id="cat-browser">
+            <div class="card-head">
+              <h2>Каталог предметов</h2>
+              <span class="muted small" id="cat-summary"></span>
+            </div>
+            <div class="row cat-tools">
+              <input id="cat-search" type="search" placeholder="Поиск: название, описание, тип…" />
+              <select id="cat-filter" aria-label="Категория">
+                <option value="all">Все категории</option>
+              </select>
+              <select id="cat-rarity" aria-label="Редкость">
+                <option value="all">Любая редкость</option>
+              </select>
+              <select id="cat-sort" aria-label="Сортировка">
+                <option value="name">По названию</option>
+                <option value="sell">По цене продажи</option>
+                <option value="buy">По цене покупки</option>
+                <option value="rarity">По редкости</option>
+                <option value="unlock">По цене разблокировки</option>
+              </select>
+            </div>
+            <div id="cat-list" class="cat-grid"></div>
+          </div>
+          <div id="cat-detail"></div>
+        </section>
+
         <!-- ============================== СКАНЕР ============================== -->
         <section id="tab-scanner" class="tab">
           <div class="grid two">
@@ -793,6 +822,7 @@
     <script src="tabs/lab.js"></script>
     <script src="tabs/clan.js"></script>
     <script src="tabs/locations.js"></script>
+    <script src="tabs/catalog.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
