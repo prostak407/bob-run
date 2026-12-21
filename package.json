@@ -1,0 +1,25 @@
+{
+  "name": "robrun-companion",
+  "productName": "RobRun Companion",
+  "version": "0.1.0",
+  "description": "Фанатский компаньон для ROB RUN: таймеры, сканер лута (OCR), калькулятор Grow Room, база коллекций, трекер забегов",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test:log": "node scripts/test-logwatcher.js",
+    "test:scanner": "electron scripts/test-scanner.js --no-sandbox",
+    "icon": "node scripts/make-icon.js",
+    "shortcut": "node scripts/create-shortcut.js",
+    "update:wiki": "node scripts/update-wiki-data.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.8.2"
+  },
+  "dependencies": {
+    "tesseract.js": "^7.0.0"
+  }
+}
