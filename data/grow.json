@@ -1,0 +1,128 @@
+{
+  "source": {
+    "name": "ROB RUN Вики",
+    "url": "https://rr-wiki.com/guides/plantaciya-grow-room"
+  },
+  "note": "Плантация (Grow Room): до 6 столов по 6 кустов, базовый цикл 60 мин, улучшения ускоряют рост (бонусы складываются), урожай 2–4 пакета. Цены и проценты — из ROB RUN Вики (гайд «Плантация (Grow Room)»).",
+  "tablesMax": 6,
+  "plantsPerTable": 6,
+  "baseCycleMin": 60,
+  "harvestMin": 2,
+  "harvestMax": 4,
+  "harvestAvg": 3,
+  "harvestFrequencies": [
+    {
+      "sec": 0,
+      "label": "Сразу, как созреет"
+    },
+    {
+      "sec": 3600,
+      "label": "Раз в 1 час"
+    },
+    {
+      "sec": 7200,
+      "label": "Раз в 2 часа"
+    },
+    {
+      "sec": 14400,
+      "label": "Раз в 4 часа"
+    },
+    {
+      "sec": 28800,
+      "label": "Раз в 8 часов"
+    }
+  ],
+  "plantation": {
+    "research": 150000,
+    "buy": 100000,
+    "resale": 40000
+  },
+  "table": {
+    "research": 30000,
+    "buy": 40000,
+    "resale": 16000
+  },
+  "upgrades": [
+    {
+      "id": "fan",
+      "name": "Вентилятор",
+      "speedPct": 12,
+      "research": 100000,
+      "buy": 25000,
+      "resale": 10000,
+      "district": 1
+    },
+    {
+      "id": "pump",
+      "name": "Водяной насос",
+      "speedPct": 14,
+      "research": 200000,
+      "buy": 70000,
+      "resale": 28000,
+      "district": 2
+    },
+    {
+      "id": "uv",
+      "name": "УФ-лампа",
+      "speedPct": 24,
+      "research": 500000,
+      "buy": 250000,
+      "resale": 100000,
+      "district": 3
+    }
+  ],
+  "rarities": [
+    {
+      "id": "uncommon",
+      "name": "Необычный (зелёный)",
+      "packagePrice": 4000,
+      "packageBase": 10000,
+      "growingBush": 20000,
+      "ripeBush": 30000,
+      "color": "#51cf66"
+    },
+    {
+      "id": "epic",
+      "name": "Эпический (фиолетовый)",
+      "packagePrice": 6000,
+      "packageBase": 15000,
+      "growingBush": 30000,
+      "ripeBush": 45000,
+      "color": "#b197fc"
+    },
+    {
+      "id": "legendary",
+      "name": "Легендарный (золотой)",
+      "packagePrice": 8000,
+      "packageBase": 20000,
+      "growingBush": 40000,
+      "ripeBush": 60000,
+      "color": "#ffd43b"
+    }
+  ],
+  "notoriety": [
+    {
+      "level": 1,
+      "bonusPct": 0
+    },
+    {
+      "level": 2,
+      "bonusPct": 10
+    },
+    {
+      "level": 3,
+      "bonusPct": 20
+    },
+    {
+      "level": 4,
+      "bonusPct": 35
+    },
+    {
+      "level": 5,
+      "bonusPct": 50
+    }
+  ],
+  "reservoirChance": 0.5,
+  "reservoirMin": 1,
+  "reservoirMax": 2
+}

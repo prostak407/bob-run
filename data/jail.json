@@ -1,0 +1,108 @@
+{
+  "source": {
+    "name": "ROB RUN Вики",
+    "url": "https://rr-wiki.com/jail-time",
+    "guide": "https://rr-wiki.com/guides/tyurma-srok-i-avtoritet-2"
+  },
+  "note": "Срок — постоянный счётчик (его не отбывают): 1 год за каждые полные 500 000 $ конфискованного имущества, округление вниз. Потолки: 40 лет за штат, 40 лет за 24 часа, 1200 лет всего. +10 лет за первое погашение долга Ленни идут сверх суточного потолка. Данные — из ROB RUN Вики (калькулятор срока и гайд «Тюрьма, срок и авторитет»).",
+  "perYear": 500000,
+  "stateMaxYears": 40,
+  "dailyMaxYears": 40,
+  "totalMaxYears": 1200,
+  "debtBonusYears": 10,
+  "tattoos": [
+    {
+      "years": 1,
+      "name": "Chance"
+    },
+    {
+      "years": 5,
+      "name": "Fearlessness"
+    },
+    {
+      "years": 15,
+      "name": "Joy"
+    },
+    {
+      "years": 40,
+      "name": "Criminality"
+    },
+    {
+      "years": 60,
+      "name": "Eagle"
+    },
+    {
+      "years": 80,
+      "name": "Sorrow"
+    },
+    {
+      "years": 100,
+      "name": "Flame"
+    },
+    {
+      "years": 120,
+      "name": "Eagle"
+    },
+    {
+      "years": 140,
+      "name": "Heart"
+    },
+    {
+      "years": 160,
+      "name": "Trust"
+    },
+    {
+      "years": 180,
+      "name": "Risk"
+    },
+    {
+      "years": 200,
+      "name": "Path"
+    },
+    {
+      "years": 240,
+      "name": "Death"
+    },
+    {
+      "years": 320,
+      "name": "Defiance"
+    },
+    {
+      "years": 360,
+      "name": "Bandit"
+    },
+    {
+      "years": 400,
+      "name": "Vine"
+    },
+    {
+      "years": 440,
+      "name": "Diamond"
+    },
+    {
+      "years": 480,
+      "name": "O.G."
+    },
+    {
+      "years": 520,
+      "name": "Crown"
+    },
+    {
+      "years": 560,
+      "name": "Freedom"
+    },
+    {
+      "years": 600,
+      "name": "Life Is A Game"
+    },
+    {
+      "years": 700,
+      "name": "Power"
+    },
+    {
+      "years": 800,
+      "name": "Revolvers"
+    }
+  ],
+  "tattoosSource": "https://rr-wiki.com/guides/tyurma-srok-i-avtoritet-2"
+}

@@ -1,0 +1,87 @@
+{
+  "source": {
+    "grow": "https://rr-wiki.com/guides/plantaciya-grow-room",
+    "lab": "https://rr-wiki.com/guides/himicheskaya-laboratoriya",
+    "cargo": "https://rr-wiki.com/cargo"
+  },
+  "note": "Время из ROB RUN Вики: цикл куста 60 мин без улучшений и 40 мин со всеми тремя (бонусы складываются: вентилятор +12%, насос +14%, УФ-лампа +24%); реактор I/II/III — цикл 900 / 530 / 337 с; фризер — около 30 мин; вскрытие груза на верстаке — 30 мин, ящика с коллекцией — 15 мин. Свои таймеры можно менять в настройках.",
+  "timers": [
+    {
+      "id": "grow_base",
+      "label": "Куст: без улучшений",
+      "kind": "grow",
+      "group": "grow",
+      "durationSec": 3600
+    },
+    {
+      "id": "grow_fan",
+      "label": "Куст: вентилятор (+12%)",
+      "kind": "grow",
+      "group": "grow",
+      "durationSec": 3214
+    },
+    {
+      "id": "grow_pump",
+      "label": "Куст: водяной насос (+14%)",
+      "kind": "grow",
+      "group": "grow",
+      "durationSec": 3158
+    },
+    {
+      "id": "grow_uv",
+      "label": "Куст: УФ-лампа (+24%)",
+      "kind": "grow",
+      "group": "grow",
+      "durationSec": 2903
+    },
+    {
+      "id": "grow_all",
+      "label": "Куст: все три улучшения (+50%)",
+      "kind": "grow",
+      "group": "grow",
+      "durationSec": 2400
+    },
+    {
+      "id": "lab_r1",
+      "label": "Реактор I: цикл (900 с)",
+      "kind": "lab",
+      "group": "lab",
+      "durationSec": 900
+    },
+    {
+      "id": "lab_r2",
+      "label": "Реактор II: цикл (530 с)",
+      "kind": "lab",
+      "group": "lab",
+      "durationSec": 530
+    },
+    {
+      "id": "lab_r3",
+      "label": "Реактор III: цикл (337 с)",
+      "kind": "lab",
+      "group": "lab",
+      "durationSec": 337
+    },
+    {
+      "id": "lab_freezer",
+      "label": "Фризер: заморозка (~30 мин)",
+      "kind": "lab",
+      "group": "lab",
+      "durationSec": 1800
+    },
+    {
+      "id": "cargo_crate",
+      "label": "Вскрытие ящика с коллекцией (15 мин)",
+      "kind": "cargo",
+      "group": "cargo",
+      "durationSec": 900
+    },
+    {
+      "id": "cargo_bench",
+      "label": "Вскрытие груза на верстаке (30 мин)",
+      "kind": "cargo",
+      "group": "cargo",
+      "durationSec": 1800
+    }
+  ]
+}

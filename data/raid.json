@@ -1,0 +1,210 @@
+{
+  "source": {
+    "name": "ROB RUN Вики",
+    "url": "https://rr-wiki.com/raid-calculator"
+  },
+  "note": "Защита = базовая защита постройки + предохранители в слотах (+3 за бункер в соседнем поселении). Декодер ур. 1/2/3 снимает 1/3/5 очков и ставится 12 с; лишние очки последнего декодера сгорают. Пролом держится 8 мин. Данные — из ROB RUN Вики (калькулятор рейда).",
+  "bunkerBonus": 3,
+  "installSec": 12,
+  "breachSec": 480,
+  "repairSec": 3,
+  "alarmTriggerSec": 10,
+  "alarmSoundSec": 60,
+  "trunkSec": 5,
+  "masterKeyPrice": 55000,
+  "alarmPrices": [
+    30000,
+    60000,
+    200000
+  ],
+  "decoderPriceNote": "Цены декодеров — с калькулятора рейда rr-wiki.com/raid-calculator (1 000 / 5 000 / 40 000 $). На странице rr-wiki.com/base указаны другие цены (2 500 / 12 500 / 100 000 $) — расхождение в самой вики.",
+  "decoders": [
+    {
+      "level": 1,
+      "power": 1,
+      "installSec": 12,
+      "price": 1000,
+      "priceAlt": 2500
+    },
+    {
+      "level": 2,
+      "power": 3,
+      "installSec": 12,
+      "price": 5000,
+      "priceAlt": 12500
+    },
+    {
+      "level": 3,
+      "power": 5,
+      "installSec": 12,
+      "price": 40000,
+      "priceAlt": 100000
+    }
+  ],
+  "fuses": [
+    {
+      "level": 1,
+      "power": 1,
+      "price": 20000,
+      "research": 10000
+    },
+    {
+      "level": 2,
+      "power": 3,
+      "price": 100000,
+      "research": 150000
+    },
+    {
+      "level": 3,
+      "power": 5,
+      "price": 250000,
+      "research": 500000
+    }
+  ],
+  "buildings": [
+    {
+      "id": "trailer",
+      "name": "Трейлер",
+      "baseDefense": 5,
+      "fuseSlots": 9,
+      "price": 0,
+      "dec3Min": 1,
+      "dec3Max": 10,
+      "maxDefense": 50,
+      "group": "Дом",
+      "source": "https://rr-wiki.com/raid-calculator"
+    },
+    {
+      "id": "small_house",
+      "name": "Небольшой дом",
+      "baseDefense": 15,
+      "fuseSlots": 27,
+      "price": 600000,
+      "dec3Min": 3,
+      "dec3Max": 30,
+      "maxDefense": 150,
+      "group": "Дом",
+      "source": "https://rr-wiki.com/raid-calculator"
+    },
+    {
+      "id": "mansion",
+      "name": "Особняк",
+      "baseDefense": 30,
+      "fuseSlots": 42,
+      "price": 1500000,
+      "dec3Min": 6,
+      "dec3Max": 48,
+      "maxDefense": 240,
+      "group": "Дом",
+      "source": "https://rr-wiki.com/raid-calculator"
+    },
+    {
+      "id": "chain_fence",
+      "name": "Сетчатый забор",
+      "baseDefense": 2,
+      "fuseSlots": 3,
+      "price": 15000,
+      "dec3Min": 1,
+      "dec3Max": 4,
+      "maxDefense": 17,
+      "group": "Забор",
+      "source": "https://rr-wiki.com/raid-calculator"
+    },
+    {
+      "id": "metal_fence",
+      "name": "Металлический забор",
+      "baseDefense": 5,
+      "fuseSlots": 6,
+      "price": 50000,
+      "dec3Min": 1,
+      "dec3Max": 7,
+      "maxDefense": 35,
+      "group": "Забор",
+      "source": "https://rr-wiki.com/raid-calculator"
+    },
+    {
+      "id": "concrete_fence",
+      "name": "Бетонный забор",
+      "baseDefense": 10,
+      "fuseSlots": 9,
+      "price": 500000,
+      "dec3Min": 2,
+      "dec3Max": 11,
+      "maxDefense": 55,
+      "group": "Забор",
+      "source": "https://rr-wiki.com/raid-calculator"
+    },
+    {
+      "id": "autogarage",
+      "name": "Автогараж",
+      "baseDefense": 4,
+      "fuseSlots": 6,
+      "price": 25000,
+      "dec3Min": 1,
+      "dec3Max": 7,
+      "maxDefense": 34,
+      "group": "Пристройка",
+      "source": "https://rr-wiki.com/raid-calculator"
+    },
+    {
+      "id": "big_autogarage",
+      "name": "Большой автогараж",
+      "baseDefense": 6,
+      "fuseSlots": 12,
+      "price": 70000,
+      "dec3Min": 2,
+      "dec3Max": 14,
+      "maxDefense": 66,
+      "group": "Пристройка",
+      "source": "https://rr-wiki.com/raid-calculator"
+    },
+    {
+      "id": "chem_lab",
+      "name": "Химическая лаборатория",
+      "baseDefense": 3,
+      "fuseSlots": 6,
+      "price": 110000,
+      "dec3Min": 1,
+      "dec3Max": 7,
+      "maxDefense": 33,
+      "group": "Пристройка",
+      "source": "https://rr-wiki.com/raid-calculator"
+    },
+    {
+      "id": "plantation",
+      "name": "Плантация",
+      "baseDefense": 5,
+      "fuseSlots": 9,
+      "price": 100000,
+      "dec3Min": 1,
+      "dec3Max": 10,
+      "maxDefense": 50,
+      "group": "Пристройка",
+      "source": "https://rr-wiki.com/raid-calculator"
+    },
+    {
+      "id": "warehouse",
+      "name": "Склад",
+      "baseDefense": 10,
+      "fuseSlots": 15,
+      "price": 100000,
+      "dec3Min": 2,
+      "dec3Max": 17,
+      "maxDefense": 85,
+      "group": "Пристройка",
+      "source": "https://rr-wiki.com/raid-calculator"
+    },
+    {
+      "id": "workshop",
+      "name": "Мастерская",
+      "baseDefense": 5,
+      "fuseSlots": 9,
+      "price": 75000,
+      "dec3Min": 1,
+      "dec3Max": 10,
+      "maxDefense": 50,
+      "group": "Пристройка",
+      "source": "https://rr-wiki.com/raid-calculator"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "hotkeys": {
+    "scan": "Alt+F",
+    "overlay": "Alt+G",
+    "clear": "Alt+X"
+  },
+  "overlay": {
+    "timersVisible": true,
+    "scale": 1,
+    "groupTimers": false,
+    "corner": "top-right"
+  },
+  "scanner": {
+    "ttlSec": 12,
+    "minConfidence": 0.82,
+    "record": false,
+    "showPrices": true,
+    "scanAllDisplays": false
+  },
+  "logWatcher": {
+    "enabled": false,
+    "dir": "%LOCALAPPDATA%\\Roblox\\logs",
+    "file": "",
+    "patterns": [
+      {
+        "id": "p-harvest",
+        "name": "Сбор урожая",
+        "type": "timer",
+        "enabled": false,
+        "regex": "harvest(?:ed)?[^\\n]*?(\\d+)\\s*(?:s|sec)",
+        "durationSec": 900,
+        "label": "Грядка",
+        "group": "grow"
+      },
+      {
+        "id": "p-cargo",
+        "name": "Карго загружено",
+        "type": "timer",
+        "enabled": false,
+        "regex": "cargo[^\\n]*?load",
+        "durationSec": 600,
+        "label": "Карго",
+        "group": "cargo"
+      },
+      {
+        "id": "p-run-start",
+        "name": "Вход в город",
+        "type": "runStart",
+        "enabled": false,
+        "regex": "entered the city|joined the city"
+      },
+      {
+        "id": "p-run-end",
+        "name": "Конец забега",
+        "type": "runEnd",
+        "enabled": false,
+        "regex": "you (?:died|extracted|escaped)|wiped out"
+      }
+    ]
+  },
+  "sound": true
+}
