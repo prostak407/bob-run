@@ -144,7 +144,7 @@ function matchItems(lines, items, cap) {
       );
       if (dup) {
         if (best.score > dup.score) {
-          Object.assign(dup, {
+          Object.assign(dup, itemFields(item), {
             score: Number(best.score.toFixed(2)),
             text: best.text,
             nameMatched: best.alias,
@@ -156,16 +156,8 @@ function matchItems(lines, items, cap) {
       }
 
       found.push({
-        itemId: item.id,
-        name: item.name,
-        nameEn: item.nameEn || '',
-        rarity: item.rarity || '',
+        ...itemFields(item),
         nameMatched: best.alias,
-        setId: item.setId,
-        qty: Number(item.qty) || 1,
-        price: item.price,
-        img: item.img || '',
-        colorHint: item.colorHint || '',
         score: Number(best.score.toFixed(2)),
         conf: best.conf,
         text: best.text,
@@ -175,6 +167,40 @@ function matchItems(lines, items, cap) {
   }
 
   return found.sort((a, b) => b.score - a.score).slice(0, 60);
+}
+
+/**
+ * Поля найденного предмета: всё, что нужно карточке хита и таблице учёта
+ * (цены коллекции/каталога, ТТХ оружия, описание, признак снаряжения).
+ */
+function itemFields(item) {
+  return {
+    itemId: item.id,
+    name: item.name,
+    nameEn: item.nameEn || '',
+    rarity: item.rarity || '',
+    setId: item.setId || '',
+    qty: Number(item.qty) || 1,
+    price: item.price,
+    priceSrc: item.priceSrc || '',
+    priceAvg: item.priceAvg != null ? item.priceAvg : null,
+    priceMin: item.priceMin != null ? item.priceMin : null,
+    priceMax: item.priceMax != null ? item.priceMax : null,
+    img: item.img || '',
+    iconOw: item.iconOw || '',
+    colorHint: item.colorHint || '',
+    catalogId: item.catalogId || '',
+    category: item.category || '',
+    buy: item.buy != null ? item.buy : null,
+    sell: item.sell != null ? item.sell : null,
+    unlock: item.unlock != null ? item.unlock : null,
+    desc: item.desc || '',
+    descRu: item.descRu || '',
+    weapon: item.weapon || null,
+    isGear: !!item.isGear,
+    owType: item.owType || '',
+    owGroup: item.owGroup || '',
+  };
 }
 
 class Scanner {
@@ -290,5 +316,6 @@ class Scanner {
 
 module.exports = Scanner;
 module.exports.matchItems = matchItems;
+module.exports.itemFields = itemFields;
 module.exports.norm = norm;
 module.exports.aliasesOf = aliasesOf;

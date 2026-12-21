@@ -1075,24 +1075,85 @@ function updateScanPill() {
   }
 }
 
+/** Снаряжение из каталога: оружие и экипировка — их не продают скупщику, а покупают у торговца. */
+const CATALOG_GEAR_TYPES = new Set(['Armor', 'Armor plate', 'Belt', 'Backpack', 'Grenade', 'Ammunition']);
+const WEAPON_TYPE_RU = {
+  SMG: 'Пистолет-пулемёт',
+  Handgun: 'Пистолет',
+  'Assault rifle': 'Автомат',
+  Shotgun: 'Дробовик',
+};
+
+function catalogIsGear(c) {
+  return !!c && (c.owGroup === 'weapons' || CATALOG_GEAR_TYPES.has(c.owType || ''));
+}
+
+/** Подпись под ценой предмета в Record: откуда взята цена. */
+function recordPrice(it, cat) {
+  if (it) return { price: num(it.price), basis: 'цена коллекции' };
+  if (!cat) return { price: 0, basis: '' };
+  const avg = cat.priceAvg != null ? cat.priceAvg : null;
+  if (catalogIsGear(cat)) {
+    if (cat.buy != null) return { price: num(cat.buy), basis: 'цена покупки у торговца' };
+    if (cat.sell != null) return { price: num(cat.sell), basis: 'цена продажи скупщику' };
+    return { price: num(avg), basis: avg != null ? 'средняя цена на вики' : '' };
+  }
+  if (cat.sell != null) return { price: num(cat.sell), basis: 'цена продажи скупщику' };
+  if (cat.buy != null) return { price: num(cat.buy), basis: 'цена покупки у торговца' };
+  return { price: num(avg), basis: avg != null ? 'средняя цена на вики' : '' };
+}
+
+/** Чипы с ценами, ТТХ оружия и признаком снаряжения для найденного предмета. */
+function scanChips(h) {
+  const out = [];
+  if (h.isGear) out.push({ cls: 'gear', text: 'Снаряжение — не продавать' });
+  if (h.sell != null) out.push({ cls: 'sell', text: `прод. $${money(h.sell)}` });
+  if (h.buy != null) out.push({ cls: 'buy', text: `куп. $${money(h.buy)}` });
+  if (h.unlock != null) out.push({ cls: 'unlock', text: `открытие $${money(h.unlock)}` });
+  const w = h.weapon;
+  if (w && typeof w === 'object') {
+    const type = WEAPON_TYPE_RU[w.type] || w.type || '';
+    if (type) out.push({ cls: 'weapon', text: type });
+    if (w.dmg != null) {
+      out.push({ cls: 'weapon', text: `урон ${num(w.dmg)}${w.head != null ? ` (в голову ${num(w.head)})` : ''}` });
+    }
+    if (w.rpm != null) out.push({ cls: 'weapon', text: `${num(w.rpm)} в/мин` });
+    if (w.mag != null) out.push({ cls: 'weapon', text: `маг. ${num(w.mag)}` });
+  }
+  return out;
+}
+
 function renderScannerOutputs() {
   const scan = S.scan;
   const hits = (scan && scan.hits) || [];
 
   $('#scan-hits').innerHTML =
     hits
-      .map(
-        h => `<div class="hit" style="--c:${esc(h.color || '#ff9f1c')}">
+      .map(h => {
+        const img = h.img || h.iconOw || '';
+        const desc = h.descRu && /[А-Яа-яЁё]/.test(h.descRu) ? h.descRu : h.desc || '';
+        const chips = scanChips(h)
+          .map(c => `<span class="h-chip${c.cls ? ' ' + c.cls : ''}">${esc(c.text)}</span>`)
+          .join('');
+        const priceNote = h.priceSrc === 'col' ? 'цена коллекции' : h.priceSrc === 'wiki' ? 'средняя на вики' : '';
+        return `<div class="hit" style="--c:${esc(h.color || '#ff9f1c')}">
           <div class="swatch"></div>
-          ${h.img ? `<img class="hit-ic" src="${esc(h.img)}" alt="" loading="lazy">` : ''}
-          <div><div class="h-name">${esc(h.name)}</div><div class="h-meta">${esc(
-            h.setName || 'каталог (вне коллекций)',
-          )}${h.rarity ? ` · ${esc(h.rarity)}` : ''} · ${Math.round(h.score * 100)}%${
-            h.text ? ` · «${esc(h.text)}»` : ''
-          }</div></div>
-          <div class="h-price">$${money(h.price)}</div>
-        </div>`,
-      )
+          ${img ? `<img class="hit-ic" src="${esc(img)}" alt="" loading="lazy">` : ''}
+          <div class="h-body">
+            <div class="h-name">${esc(h.name)}</div>
+            <div class="h-meta">${esc(
+              h.setName || 'каталог (вне коллекций)',
+            )}${h.rarity ? ` · ${esc(h.rarity)}` : ''} · ${Math.round(h.score * 100)}%${
+              h.text ? ` · «${esc(h.text)}»` : ''
+            }</div>
+            ${chips ? `<div class="h-chips">${chips}</div>` : ''}
+            ${desc ? `<div class="h-desc">${esc(desc)}</div>` : ''}
+          </div>
+          <div class="h-price">${num(h.price) > 0 ? '$' + money(h.price) : '—'}${
+            num(h.price) > 0 && priceNote ? `<small>${priceNote}</small>` : ''
+          }</div>
+        </div>`;
+      })
       .join('') ||
     `<div class="empty">${
       scan && scan.error ? 'Скан не удался: ' + esc(scan.error) : scan ? 'Совпадений нет. Проверьте EN-названия предметов в базе или снизьте мин. уверенность.' : 'Здесь появятся найденные предметы.'
@@ -1105,23 +1166,37 @@ function renderScannerOutputs() {
   const total = entries.reduce((a, [, n]) => a + n, 0);
   const colItems = (S.collections && S.collections.items) || [];
   const catalog = (S.items && S.items.items) || [];
-  $('#rec-summary').textContent = `Уникальных предметов: ${entries.length} · всего насчитано: ${total} шт.`;
 
-  $('#rec-table').innerHTML = entries.length
-    ? `<thead><tr><th></th><th>Предмет</th><th>Сет</th><th class="num">Цена</th><th class="num">Штук</th><th class="num">Сумма</th></tr></thead><tbody>${entries
-        .map(([name, n]) => {
-          const it = colItems.find(i => i.name === name);
-          const cat = it ? null : catalog.find(c => c.nameRu === name);
-          const set = it ? setOf(it.setId) : { name: 'каталог' };
-          const price = it ? num(it.price) : cat ? num(cat.priceAvg) : 0;
-          const img = it ? it.img || '' : cat ? cat.icon || '' : '';
-          const icon = img
-            ? `<img class="rec-ic" src="${esc(img)}" alt="" loading="lazy">`
-            : '<span class="rec-ic no-ic"></span>';
-          return `<tr><td>${icon}</td><td>${esc(name)}</td><td>${esc(set.name)}</td><td class="num">$${money(price)}</td><td class="num"><b>${n}</b></td><td class="num">$${money(
-            price * n,
-          )}</td></tr>`;
-        })
+  const rows = entries.map(([name, n]) => {
+    const it = colItems.find(i => i.name === name) || null;
+    const cat = it
+      ? catalog.find(c => c.id === it.catalogId) || catalog.find(c => c.nameRu === name || c.nameEn === name) || null
+      : catalog.find(c => c.nameRu === name || c.nameEn === name) || null;
+    const gear = !it && catalogIsGear(cat);
+    const set = it ? setOf(it.setId) : { name: gear ? 'снаряжение' : 'каталог' };
+    const { price, basis } = recordPrice(it, cat);
+    const img = it ? it.img || '' : cat ? itemIcon(cat) : '';
+    const icon = img
+      ? `<img class="rec-ic" src="${esc(img)}" alt="" loading="lazy">`
+      : '<span class="rec-ic no-ic"></span>';
+    return {
+      html: `<tr><td>${icon}</td><td>${esc(name)}${gear ? ' <span class="tag mini">снаряжение</span>' : ''}</td><td>${esc(
+        set.name,
+      )}</td><td class="num"${basis ? ` title="${esc(basis)}"` : ''}>$${money(price)}</td><td class="num"><b>${n}</b></td><td class="num"><b>$${money(
+        price * n,
+      )}</b></td></tr>`,
+      sum: price * n,
+    };
+  });
+  const totalValue = rows.reduce((a, r) => a + r.sum, 0);
+
+  $('#rec-summary').textContent =
+    `Уникальных предметов: ${entries.length} · всего насчитано: ${total} шт.` +
+    (totalValue > 0 ? ` · оценка: $${money(totalValue)}` : '');
+
+  $('#rec-table').innerHTML = rows.length
+    ? `<thead><tr><th></th><th>Предмет</th><th>Сет</th><th class="num">Цена</th><th class="num">Штук</th><th class="num">Сумма</th></tr></thead><tbody>${rows
+        .map(r => r.html)
         .join('')}</tbody>`
     : '<tbody><tr><td class="empty">Счётчики пусты. Включите «Режим Record» и сканируйте сундуки по очереди.</td></tr></tbody>';
 }

@@ -290,13 +290,45 @@ async function runScan() {
   }
 }
 
+/** Снаряжение из каталога: оружие и экипировка — их не продают скупщику, а покупают у торговца. */
+const SCANNER_GEAR_TYPES = new Set(['Armor', 'Armor plate', 'Belt', 'Backpack', 'Grenade', 'Ammunition']);
+
+function catalogIsGear(c) {
+  return !!c && (c.owGroup === 'weapons' || SCANNER_GEAR_TYPES.has(c.owType || ''));
+}
+
+/** Поля каталога, которые переносим в базу сканера (цены, ТТХ, описание, тип). */
+function catalogScanExtra(c) {
+  if (!c) return {};
+  return {
+    catalogId: c.id || '',
+    category: c.category || '',
+    buy: c.buy != null ? Number(c.buy) : null,
+    sell: c.sell != null ? Number(c.sell) : null,
+    unlock: c.unlock != null ? Number(c.unlock) : null,
+    priceAvg: c.priceAvg != null ? Number(c.priceAvg) : null,
+    priceMin: c.priceMin != null ? Number(c.priceMin) : null,
+    priceMax: c.priceMax != null ? Number(c.priceMax) : null,
+    desc: c.desc || '',
+    descRu: c.descRu || '',
+    weapon: c.weapon || null,
+    isGear: catalogIsGear(c),
+    owType: c.owType || '',
+    owGroup: c.owGroup || '',
+    iconOw: c.iconOw || '',
+  };
+}
+
 /**
  * База для сканера: позиции коллекций (цвет и имя сета, цена коллекции) +
  * остальные предметы из каталога ROB RUN Wiki (английские названия для OCR, средняя цена скупщика).
+ * Каждая запись обогащается полями каталога по catalogId: цены торговца/скупщика, открытие,
+ * описание, ТТХ оружия и признак снаряжения.
  */
 function buildScannerItems() {
   const cols = stores.collections.get();
   const catalog = stores.items.get().items || [];
+  const catById = new Map(catalog.map(c => [c.id, c]));
   const out = [];
   const seen = new Set();
 
@@ -311,6 +343,7 @@ function buildScannerItems() {
   }
   for (const it of colByName.values()) {
     const nameEn = it.nameEn || '';
+    const cat = catById.get(it.catalogId) || null;
     seen.add(it.name.trim().toLowerCase());
     out.push({
       id: it.id,
@@ -318,11 +351,13 @@ function buildScannerItems() {
       nameEn,
       aliases: [...new Set([it.name, nameEn].filter(Boolean))],
       price: Number(it.price) || 0,
+      priceSrc: 'col',
       setId: it.setId || '',
       qty: Number(it.qty) || 1,
       img: it.img || '',
       rarity: it.rarity || '',
       colorHint: it.rarityColor || '',
+      ...catalogScanExtra(cat),
     });
   }
 
@@ -338,11 +373,13 @@ function buildScannerItems() {
       nameEn: c.nameEn,
       aliases: [...new Set([c.nameRu, c.nameEn].filter(Boolean))],
       price: Number(c.priceAvg) || 0,
+      priceSrc: 'wiki',
       setId: '',
       qty: 1,
       img: c.icon || '',
       rarity: c.rarity || '',
       colorHint: c.rarityColor || '',
+      ...catalogScanExtra(c),
     });
   }
   return out;
@@ -723,6 +760,51 @@ function runSmokeTest() {
         return stats;
       })()`);
       console.log('[smoke:stats]', JSON.stringify(statsInfo));
+      // Сканер: синтетический результат с обогащёнными данными каталога + Record.
+      const scBase = buildScannerItems();
+      const scCol = scBase.find(x => x.priceSrc === 'col' && x.catalogId && x.sell != null);
+      const scGear = scBase.find(x => x.isGear && x.weapon);
+      const scGoods = scBase.find(
+        x => !x.isGear && x.priceSrc === 'wiki' && x.sell != null && x.catalogId && (!scGear || x.catalogId !== scGear.catalogId),
+      );
+      const scPicked = [scCol, scGear, scGoods].filter(Boolean);
+      const scHits = scPicked.map((it, i) => ({
+        ...Scanner.itemFields(it),
+        setName: it.setId ? 'Тестовый сет' : '',
+        color: it.colorHint || '#ff9f1c',
+        score: 0.95 - i * 0.05,
+        conf: 91,
+        text: it.nameEn || it.name,
+        nameMatched: it.nameEn || it.name,
+        bbox: { x: 10, y: 10 + i * 30, w: 100, h: 20 },
+      }));
+      const scCounts = {};
+      for (const it of scPicked) scCounts[it.name] = (scCounts[it.name] || 0) + 1;
+      if (scCol) scCounts[scCol.name] = 2;
+      if (scGoods) scCounts[scGoods.name] = 3;
+      mainWin.webContents.send('scan:result', { hits: scHits, ms: 120, text: 'TEST SCAN TEXT', size: { width: 1920, height: 1080 } });
+      mainWin.webContents.send('record:update', { active: true, counts: scCounts });
+      const scannerInfo = await mainWin.webContents.executeJavaScript(`(async () => {
+        const wait = ms => new Promise(r => setTimeout(r, ms));
+        document.querySelector('#nav [data-tab="scanner"]').click();
+        await wait(250);
+        const hits = [...document.querySelectorAll('#scan-hits .hit')];
+        return {
+          hits: hits.length,
+          chips: hits.map(h => h.querySelectorAll('.h-chip').length),
+          descs: hits.map(h => (h.querySelector('.h-desc')?.textContent || '').slice(0, 40)),
+          priceNotes: hits.map(h => h.querySelector('.h-price small')?.textContent || ''),
+          prices: hits.map(h => h.querySelector('.h-price')?.firstChild?.textContent || ''),
+          hitTexts: hits.map(h => h.querySelector('.h-chip')?.textContent || ''),
+          recRows: [...document.querySelectorAll('#rec-table tbody tr')].map(tr =>
+            [...tr.children].slice(1).map(td => td.innerText.trim().replace(/\\s+/g, ' ')).join(' | ')),
+          recTitles: [...document.querySelectorAll('#rec-table td.num[title]')].map(td => td.title),
+          recGearTags: document.querySelectorAll('#rec-table .tag.mini').length,
+          recSummary: document.querySelector('#rec-summary')?.textContent || '',
+          text: document.querySelector('#scan-text')?.textContent || '',
+        };
+      })()`);
+      console.log('[smoke:scanner]', JSON.stringify({ picked: scPicked.map(x => x.id), ...scannerInfo }));
       const overlayInfo = await overlayWin.webContents.executeJavaScript(
         `(() => ({ panelHidden: document.querySelector('#panel').hidden, panelText: document.querySelector('#panel').innerText.slice(0, 80) }))()`,
       );
