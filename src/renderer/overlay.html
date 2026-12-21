@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    />
+    <title>Overlay</title>
+    <link rel="stylesheet" href="overlay.css" />
+  </head>
+  <body>
+    <div id="highlights"></div>
+
+    <div id="panel" class="panel corner-top-right" hidden>
+      <div class="panel-head">
+        <span class="dot"></span>
+        <span class="title">ТАЙМЕРЫ</span>
+        <span class="hint">Alt+G</span>
+      </div>
+      <div id="timer-list"></div>
+    </div>
+
+    <div id="toast" hidden></div>
+
+    <script src="overlay.js"></script>
+  </body>
+</html>

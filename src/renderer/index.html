@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'"
+    />
+    <title>RobRun Companion</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo">RR</div>
+          <div class="brand-text"><b>ROBRUN</b><span>COMPANION</span></div>
+        </div>
+
+        <nav id="nav">
+          <button data-tab="overview" class="active"><i>◉</i>Обзор</button>
+          <button data-tab="timers"><i>⏱</i>Таймеры</button>
+          <button data-tab="grow"><i>❖</i>Grow Room</button>
+          <button data-tab="collections"><i>◈</i>Коллекции</button>
+          <button data-tab="scanner"><i>⌖</i>Сканер</button>
+          <button data-tab="runs"><i>➤</i>Забеги</button>
+          <button data-tab="raid"><i>⚿</i>Рейд и тюрьма</button>
+          <button data-tab="settings"><i>⚙</i>Настройки</button>
+        </nav>
+
+        <div class="side-foot">
+          <div id="hotkey-mini" class="mini"></div>
+          <button id="btn-overlay" class="btn ghost small">Панель таймеров: вкл</button>
+          <div class="fan-note">
+            Фанатский компаньон, не связан с разработчиками ROB RUN. Данные и иконки:
+            <a href="https://robrunwiki.com/" data-external>ROB RUN Wiki</a> и
+            <a href="https://rr-wiki.com/" data-external>ROB RUN Вики</a>.
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <h1 id="page-title">Обзор</h1>
+          <div class="top-actions">
+            <span id="scan-pill" class="pill">Сканер готов</span>
+            <button id="btn-scan" class="btn primary">Сканировать <kbd id="kb-scan">Alt+F</kbd></button>
+          </div>
+        </header>
+
+        <!-- ============================== ОБЗОР ============================== -->
+        <section id="tab-overview" class="tab active">
+          <div class="grid cards4" id="ov-cards"></div>
+          <div class="grid two">
+            <div class="card">
+              <h2>Активные таймеры</h2>
+              <div id="ov-timers" class="list"></div>
+            </div>
+            <div class="card">
+              <h2>Забеги</h2>
+              <div id="ov-runs"></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Быстрый старт</h2>
+            <div class="grid quick" id="ov-quick"></div>
+          </div>
+        </section>
+
+        <!-- ============================== ТАЙМЕРЫ ============================== -->
+        <section id="tab-timers" class="tab">
+          <div class="card">
+            <h2>Пресеты</h2>
+            <p class="muted">
+              Клик — запустить таймер. Время и названия меняются в «Настройки → Пресеты таймеров».
+            </p>
+            <div class="grid presets" id="timer-presets"></div>
+          </div>
+
+          <div class="grid two">
+            <div class="card">
+              <h2>Свой таймер</h2>
+              <form id="custom-timer-form" class="form-row">
+                <label class="grow"
+                  >Название
+                  <input id="ct-label" type="text" placeholder="Например, Готовка" maxlength="40"
+                /></label>
+                <label
+                  >Минуты
+                  <input id="ct-min" type="number" min="0.1" step="0.5" value="5"
+                /></label>
+                <label
+                  >Группа
+                  <select id="ct-group">
+                    <option value="custom">Свои</option>
+                    <option value="grow">Grow</option>
+                    <option value="cargo">Карго</option>
+                    <option value="cook">Готовка</option>
+                    <option value="lab">Лаборатория</option>
+                  </select>
+                </label>
+                <button class="btn primary" type="submit">Запустить</button>
+              </form>
+            </div>
+            <div class="card">
+              <h2>Оверлей</h2>
+              <label class="switch"
+                ><input type="checkbox" id="opt-group" /><span></span> Один таймер на группу (Grow,
+                Карго…)</label
+              >
+              <p class="muted">
+                В оверлее таймеры одной группы схлопываются в один с ближайшим окончанием и счётчиком
+                «×N».
+              </p>
+              <label class="switch"
+                ><input type="checkbox" id="opt-sound" /><span></span> Звук и всплывашка при
+                готовности</label
+              >
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Сейчас идут</h2>
+              <button id="btn-clear-done" class="btn ghost small">Убрать завершённые</button>
+            </div>
+            <div id="timer-active" class="list"></div>
+          </div>
+        </section>
+
+        <!-- ============================== GROW ROOM ============================== -->
+        <section id="tab-grow" class="tab">
+          <div class="grid two">
+            <div class="card">
+              <h2>Параметры плантации</h2>
+              <div class="form-grid">
+                <label>Столов (макс. 6) <input id="g-tables" type="number" min="1" max="6" step="1" value="6" /></label>
+                <label
+                  >Кустов на столе (макс. 6)
+                  <input id="g-per" type="number" min="1" max="6" step="1" value="6"
+                /></label>
+                <label>Редкость кустов <select id="g-rarity"></select></label>
+                <label
+                  >Пакетов с куста
+                  <select id="g-packs">
+                    <option value="2">2 — минимум</option>
+                    <option value="3" selected>3 — в среднем</option>
+                    <option value="4">4 — максимум</option>
+                  </select></label
+                >
+                <label>Известность (скупщик) <select id="g-notoriety"></select></label>
+                <label>Сбор урожая <select id="g-freq"></select></label>
+                <label
+                  >Часов до вайпа
+                  <input id="g-hours" type="number" min="1" max="720" step="1" value="24"
+                /></label>
+                <label
+                  >Кусты у контрабандиста
+                  <select id="g-buybush">
+                    <option value="no">Не учитывать (найдены в игре)</option>
+                    <option value="growing">Купить растущие</option>
+                    <option value="ripe">Купить созревшие</option>
+                  </select></label
+                >
+              </div>
+              <div class="upgrade-checks" id="g-upgrades"></div>
+              <label class="switch"
+                ><input type="checkbox" id="g-reservoir" /><span></span> Водохранилище рядом: 50% шанс
+                получить +1–2 пакета при сборе</label
+              >
+              <label class="switch"
+                ><input type="checkbox" id="g-bought" /><span></span> Оборудование уже куплено (не
+                считать вложения)</label
+              >
+              <p class="muted" id="g-note"></p>
+            </div>
+            <div class="card result">
+              <h2>Прогноз дохода</h2>
+              <div class="kpis" id="g-kpis"></div>
+            </div>
+          </div>
+
+          <div class="grid two">
+            <div class="card">
+              <h2>
+                Сравнение редкостей
+                <span class="muted small">(текущие столы, улучшения и известность)</span>
+              </h2>
+              <table class="tbl" id="g-compare"></table>
+            </div>
+            <div class="card">
+              <h2>
+                Наборы улучшений
+                <span class="muted small">(при текущих цене пакета и известности)</span>
+              </h2>
+              <table class="tbl" id="g-upcompare"></table>
+            </div>
+          </div>
+
+          <div class="card" id="g-reference">
+            <div class="card-head">
+              <h2>Справочник цен</h2>
+              <button id="g-save" class="btn primary small">Сохранить справочник</button>
+            </div>
+            <p class="muted">
+              Цены и проценты — из ROB RUN Вики (гайд «Плантация (Grow Room)»). Если игра обновит
+              баланс — поправьте значения здесь и нажмите «Сохранить справочник».
+            </p>
+            <div class="form-row">
+              <label
+                >Открытие плантации, $
+                <input id="g-plant-research" type="number" min="0" step="1000"
+              /></label>
+              <label>Плантация, $ <input id="g-plant-buy" type="number" min="0" step="1000" /></label>
+              <label
+                >Открытие стола, $ <input id="g-table-research" type="number" min="0" step="1000"
+              /></label>
+              <label>Стол, $ <input id="g-table-buy" type="number" min="0" step="1000" /></label>
+              <label
+                >Базовый цикл, мин <input id="g-base-cycle" type="number" min="1" step="1"
+              /></label>
+            </div>
+            <div class="grid two">
+              <div>
+                <h3>Редкости кустов</h3>
+                <div id="g-rarity-edit"></div>
+              </div>
+              <div>
+                <h3>Улучшения</h3>
+                <div id="g-up-edit"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================== КОЛЛЕКЦИИ ============================== -->
+        <section id="tab-collections" class="tab">
+          <div class="card">
+            <div class="card-head">
+              <h2>Сеты и ящики</h2>
+              <div class="row">
+                <input id="col-search" type="search" placeholder="Поиск предмета…" />
+                <button id="col-add-set" class="btn ghost small">+ сет</button>
+                <button id="col-add-item" class="btn ghost small">+ предмет</button>
+                <button id="col-bulk" class="btn ghost small">Массовый ввод</button>
+                <button id="col-export" class="btn ghost small">Экспорт JSON</button>
+                <button id="col-import" class="btn ghost small">Импорт JSON</button>
+                <button id="col-reset-owned" class="btn ghost small">Сбросить «есть»</button>
+                <button id="col-clear" class="btn ghost small danger">Очистить базу</button>
+              </div>
+            </div>
+            <p class="muted">
+              Реальные коллекции ROB RUN: 34 сета в 4 категориях, 116 позиций. Отмечайте предметы,
+              которые у вас есть. Для каждого сета видно, сколько не хватает (с учётом количества), и
+              что выгоднее — продать по частям или собрать ящик. Названия (RU/EN), количество, цены и
+              сеты редактируются прямо в таблице; EN-название нужно сканеру для OCR.
+            </p>
+            <div id="col-summary" class="col-summary"></div>
+            <div id="col-bulk-box" class="bulk-box" hidden>
+              <p class="muted">
+                По строке на предмет: <code>Название | Цена | Сет | Кол-во | English</code>
+                (разделитель — <code>|</code>, табуляция, <code>;</code> или запятая). Кол-во и English
+                необязательны. Несуществующие сеты создадутся сами, цена может быть вида
+                <code>$4,300</code>. Строки, чьё название уже есть в базе, пропускаются.
+              </p>
+              <textarea
+                id="col-bulk-text"
+                rows="7"
+                spellcheck="false"
+                placeholder="Бутылка Severka | 344 | Обычные № 1 | 1 | Severka Bottle&#10;Алкоголь | 50 | Обычные № 1 | 1 | Alcohol&#10;Мой предмет | 1500 | Мой сет | 3"
+              ></textarea>
+              <div class="row">
+                <button id="col-bulk-apply" class="btn primary small">Добавить в базу</button>
+                <button id="col-bulk-cancel" class="btn ghost small">Отмена</button>
+              </div>
+            </div>
+            <div class="grid sets" id="col-sets"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Предметы</h2>
+              <span class="muted small" id="col-count"></span>
+            </div>
+            <div class="tbl-wrap"><table class="tbl edit col-tbl" id="col-table"></table></div>
+          </div>
+        </section>
+
+        <!-- ============================== СКАНЕР ============================== -->
+        <section id="tab-scanner" class="tab">
+          <div class="grid two">
+            <div class="card">
+              <h2>Сканер предметов</h2>
+              <p>
+                <b>Alt+F</b> — снимок экрана, OCR и подсветка найденных предметов. База — все позиции
+                коллекций (цвет сета и цена коллекции) и остальной каталог ROB RUN Wiki (цвет
+                редкости и средняя цена скупщика); распознаются русские и английские названия.
+                Пока окно сканирует, оверлей прячется на долю секунды, чтобы не попасть в кадр.
+              </p>
+              <div class="row">
+                <button id="btn-scan2" class="btn primary">Сканировать сейчас</button>
+                <button id="btn-scan-clear" class="btn ghost">Убрать подсветку (Alt+X)</button>
+              </div>
+              <div id="scan-status" class="status"></div>
+              <label class="switch"
+                ><input type="checkbox" id="sc-record" /><span></span> Режим Record — суммировать
+                находки по нескольким сундукам</label
+              >
+              <label class="switch"
+                ><input type="checkbox" id="sc-prices" /><span></span> Показывать цену на
+                подсветке</label
+              >
+              <div class="form-row">
+                <label
+                  >Скрыть подсветку через, сек
+                  <input id="sc-ttl" type="number" min="2" max="120" step="1" />
+                </label>
+                <label
+                  >Мин. уверенность OCR
+                  <input id="sc-conf" type="number" min="0.5" max="0.99" step="0.01" />
+                </label>
+              </div>
+              <p class="muted">
+                Сканер читает только то, что уже видно на экране. Если предмет не распознался —
+                проверьте, что в базе коллекций у него заполнено поле «English» (OCR обучен на
+                английском), или снизьте мин. уверенность.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Учёт (Record)</h2>
+                <button id="rec-reset" class="btn ghost small">Сбросить счётчики</button>
+              </div>
+              <div class="muted small" id="rec-summary">Сканов в режиме учёта: 0</div>
+              <table class="tbl" id="rec-table"></table>
+            </div>
+          </div>
+
+          <div class="grid two">
+            <div class="card">
+              <h2>Найдено при последнем скане</h2>
+              <div id="scan-hits" class="list"></div>
+            </div>
+            <div class="card">
+              <h2>Распознанный текст</h2>
+              <pre id="scan-text" class="pre"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================== ЗАБЕГИ ============================== -->
+        <section id="tab-runs" class="tab">
+          <div class="grid two">
+            <div class="card">
+              <h2>Текущий забег</h2>
+              <div id="run-active"></div>
+              <div class="row" id="run-buttons"></div>
+              <p class="muted">
+                Автостарт и автофиниш по логу игры настраиваются в «Настройки → Автотаймеры из лога».
+              </p>
+            </div>
+            <div class="card">
+              <h2>Статистика</h2>
+              <div class="kpis" id="run-stats"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>История</h2>
+              <button id="run-clear" class="btn ghost small danger">Очистить историю</button>
+            </div>
+            <table class="tbl" id="run-table"></table>
+          </div>
+        </section>
+
+        <!-- ============================== РЕЙД И ТЮРЬМА ============================== -->
+        <section id="tab-raid" class="tab">
+          <div class="grid two">
+            <div class="card">
+              <h2>Планировщик рейда</h2>
+              <div class="form-grid">
+                <label
+                  >Постройка <select id="raid-building"></select
+                ></label>
+                <label
+                  >Предохранители: уровень
+                  <select id="raid-fuse-level"></select>
+                </label>
+                <label
+                  >Установлено предохранителей
+                  <input id="raid-fuses" type="number" min="0" step="1" value="0"
+                /></label>
+                <label
+                  >Слотов под предохранители
+                  <input id="raid-fuse-slots" type="text" readonly tabindex="-1"
+                /></label>
+              </div>
+              <label class="switch"
+                ><input type="checkbox" id="raid-bunker" /><span></span> Бункер в соседнем поселении
+                (+3 к защите каждой панели)</label
+              >
+              <h3>Ваши декодеры с собой</h3>
+              <div class="form-row">
+                <label
+                  >Ур. 1 (1 очко)
+                  <input id="raid-have-1" type="number" min="0" step="1" value="0"
+                /></label>
+                <label
+                  >Ур. 2 (3 очка)
+                  <input id="raid-have-2" type="number" min="0" step="1" value="0"
+                /></label>
+                <label
+                  >Ур. 3 (5 очков)
+                  <input id="raid-have-3" type="number" min="0" step="1" value="0"
+                /></label>
+              </div>
+              <p class="muted" id="raid-note"></p>
+              <div class="kpis" id="raid-result"></div>
+            </div>
+            <div class="card">
+              <h2>Взлом панели</h2>
+              <div id="raid-plan" class="list"></div>
+              <h3>Тайминги и цены рейда</h3>
+              <div class="kpis" id="raid-timings"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Цели ограблений Лути-Бей</h2>
+              <div class="row">
+                <select id="heist-cat" style="width: auto"></select>
+                <input id="heist-search" type="search" placeholder="Поиск цели или снаряжения…" />
+              </div>
+            </div>
+            <p class="muted" id="heist-note"></p>
+            <div class="tbl-wrap"><table class="tbl" id="heist-table"></table></div>
+          </div>
+
+          <div class="grid two">
+            <div class="card">
+              <h2>Тюрьма: калькулятор срока</h2>
+              <div class="form-grid">
+                <label
+                  >Конфисковано имущества в штате, $
+                  <input id="jail-money" type="number" min="0" step="100000" value="1000000"
+                /></label>
+                <label
+                  >Лет уже накоплено всего
+                  <input id="jail-have" type="number" min="0" step="1" value="0"
+                /></label>
+              </div>
+              <label class="switch"
+                ><input type="checkbox" id="jail-debt" /><span></span> Погашен долг Ленни (один раз,
+                +10 лет сверх потолка штата)</label
+              >
+              <div class="kpis" id="jail-result"></div>
+              <p class="muted" id="jail-note"></p>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Наколки за срок</h2>
+                <span class="muted small" id="jail-next"></span>
+              </div>
+              <p class="muted small">
+                Порог — сколько всего лет нужно накопить. Срок — постоянный счётчик, его не отбывают.
+              </p>
+              <div class="tbl-wrap tall-scroll"><table class="tbl" id="jail-tattoos"></table></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================== НАСТРОЙКИ ============================== -->
+        <section id="tab-settings" class="tab">
+          <div class="grid two">
+            <div class="card">
+              <h2>Хоткеи</h2>
+              <div class="form-grid">
+                <label>Сканировать <input id="hk-scan" type="text" placeholder="Alt+F" /></label>
+                <label
+                  >Показать/скрыть таймеры
+                  <input id="hk-overlay" type="text" placeholder="Alt+G"
+                /></label>
+                <label
+                  >Убрать подсветку <input id="hk-clear" type="text" placeholder="Alt+X"
+                /></label>
+              </div>
+              <button id="hk-save" class="btn primary">Сохранить хоткеи</button>
+              <div id="hk-status" class="list"></div>
+              <p class="muted">
+                Формат: <code>Alt+F</code>, <code>Ctrl+Shift+R</code>, <code>F8</code> и т.п. Если
+                хоткей занят другой программой — попробуйте другой.
+              </p>
+            </div>
+
+            <div class="card">
+              <h2>Оверлей</h2>
+              <div class="form-row">
+                <label
+                  >Угол
+                  <select id="ov-corner">
+                    <option value="top-right">Сверху справа</option>
+                    <option value="top-left">Сверху слева</option>
+                    <option value="bottom-right">Снизу справа</option>
+                    <option value="bottom-left">Снизу слева</option>
+                  </select>
+                </label>
+                <label
+                  >Масштаб <input id="ov-scale" type="number" min="0.6" max="2" step="0.05"
+                /></label>
+              </div>
+              <button id="ov-save" class="btn primary">Сохранить</button>
+              <p class="muted">
+                Панель таймеров прозрачна для кликов: когда курсор не над ней, клики и мышь уходят в
+                игру. Над панелью появляются кнопки: +1 мин, перезапуск, стоп.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Автотаймеры из лога игры</h2>
+            <label class="switch"
+              ><input type="checkbox" id="lw-enabled" /><span></span> Читать лог и запускать
+              таймеры/забеги автоматически</label
+            >
+            <div class="form-row">
+              <label class="grow"
+                >Папка с логами (берётся самый свежий *.log)
+                <input id="lw-dir" type="text" placeholder="%LOCALAPPDATA%\Roblox\logs"
+              /></label>
+              <button id="lw-dir-pick" class="btn ghost">Выбрать папку</button>
+            </div>
+            <div class="form-row">
+              <label class="grow"
+                >Конкретный файл (необязательно, важнее папки)
+                <input id="lw-file" type="text" placeholder="пусто — следить за папкой"
+              /></label>
+              <button id="lw-file-pick" class="btn ghost">Выбрать файл</button>
+            </div>
+            <div id="lw-status" class="status"></div>
+
+            <div class="card-head">
+              <h3>Шаблоны строк лога</h3>
+              <div class="row">
+                <button id="lw-test" class="btn ghost small">Проверить на строке</button>
+                <button id="lw-add" class="btn ghost small">+ шаблон</button>
+              </div>
+            </div>
+            <p class="muted">
+              Регулярное выражение (без учёта регистра) ищется в каждой новой строке лога. Для
+              таймера длительность берётся из именованной группы <code>(?&lt;dur&gt;\d+)</code> в
+              секундах, иначе — из поля «Сек». Для конца забега итог берётся из
+              <code>(?&lt;outcome&gt;…)</code>. Включайте только проверенные шаблоны.
+            </p>
+            <table class="tbl edit" id="lw-table"></table>
+            <div class="form-row">
+              <label class="grow"
+                >Тестовая строка <input id="lw-test-line" type="text" placeholder="Вставьте строку из лога"
+              /></label>
+            </div>
+            <pre id="lw-result" class="pre" hidden></pre>
+
+            <div class="card-head">
+              <h3>Хвост лога</h3>
+              <button id="lw-tail-refresh" class="btn ghost small">Обновить</button>
+            </div>
+            <pre id="lw-tail" class="pre tall"></pre>
+          </div>
+
+          <div class="grid two">
+            <div class="card">
+              <div class="card-head">
+                <h2>Пресеты таймеров</h2>
+                <div class="row">
+                  <button id="presets-add" class="btn ghost small">+ пресет</button>
+                  <button id="presets-save" class="btn primary small">Сохранить</button>
+                </div>
+              </div>
+              <table class="tbl edit" id="presets-table"></table>
+            </div>
+
+            <div class="card">
+              <h2>Данные и источники</h2>
+              <p class="muted">
+                Всё хранится локально в JSON. При первом запуске база из комплекта копируется в вашу
+                папку данных, дальше правки живут там. Данные и иконки взяты с сайтов:
+                <a href="https://robrunwiki.com/" data-external>ROB RUN Wiki</a> —
+                <a href="https://robrunwiki.com/data/" data-external>каталог предметов и иконки</a>,
+                и <a href="https://rr-wiki.com/" data-external>ROB RUN Вики</a> —
+                <a href="https://rr-wiki.com/collections" data-external>коллекции</a>,
+                <a href="https://rr-wiki.com/guides/plantaciya-grow-room" data-external>Grow Room</a>,
+                <a href="https://rr-wiki.com/raid-calculator" data-external>рейд</a>,
+                <a href="https://rr-wiki.com/heists" data-external>ограбления</a>,
+                <a href="https://rr-wiki.com/jail-time" data-external>тюрьма</a>.
+                Проекты не связаны с разработчиками ROB RUN.
+              </p>
+              <div class="paths" id="paths"></div>
+              <div class="row wrap">
+                <button id="btn-open-data" class="btn ghost">Открыть папку данных</button>
+              </div>
+              <div class="row wrap" style="margin-top: 8px">
+                <button id="btn-reset-collections" class="btn ghost danger">
+                  Сбросить коллекции к данным с вики
+                </button>
+                <button id="btn-reset-grow" class="btn ghost danger">Сбросить Grow-справочник</button>
+                <button id="btn-reset-raid" class="btn ghost danger">Сбросить рейд и ограбления</button>
+                <button id="btn-reset-jail" class="btn ghost danger">Сбросить тюрьму</button>
+                <button id="btn-reset-presets" class="btn ghost danger">Сбросить пресеты</button>
+                <button id="btn-reset-settings" class="btn ghost danger">Сбросить настройки</button>
+              </div>
+              <p class="muted small" id="about-line"></p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <script src="app.js"></script>
+  </body>
+</html>
