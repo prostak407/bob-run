@@ -21,9 +21,11 @@
           <button data-tab="overview" class="active"><i>◉</i>Обзор</button>
           <button data-tab="timers"><i>⏱</i>Таймеры</button>
           <button data-tab="grow"><i>❖</i>Grow Room</button>
+          <button data-tab="lab"><i>⚗</i>Лаборатория</button>
           <button data-tab="collections"><i>◈</i>Коллекции</button>
           <button data-tab="scanner"><i>⌖</i>Сканер</button>
           <button data-tab="runs"><i>➤</i>Забеги</button>
+          <button data-tab="clan"><i>⚑</i>Клан</button>
           <button data-tab="raid"><i>⚿</i>Рейд и тюрьма</button>
           <button data-tab="settings"><i>⚙</i>Настройки</button>
         </nav>
@@ -229,6 +231,149 @@
                 <h3>Улучшения</h3>
                 <div id="g-up-edit"></div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================== ЛАБОРАТОРИЯ ============================== -->
+        <section id="tab-lab" class="tab">
+          <div class="hero-card" id="lab-hero-card">
+            <img src="assets/items-ow/meth_lab_1.webp" alt="" />
+            <div class="hero-txt">
+              <h2>Химическая лаборатория</h2>
+              <p>Реагенты на входе — кристаллы на выходе. Дым выдаёт работающую лабораторию.</p>
+            </div>
+            <div class="hero-stat"><b id="lab-hero">$0</b><span>за партию</span></div>
+          </div>
+
+          <div class="grid two">
+            <div class="card">
+              <h2>Что варим</h2>
+              <div class="picks two">
+                <div class="pick-card" data-r="2">
+                  <img src="assets/items-ow/reagents_1.webp" alt="" />
+                  <div class="pick-info"><b>Канистра реагентов</b><small>$20 000 скупщику в сыром виде</small></div>
+                  <input id="lab-canisters" type="number" min="0" step="1" aria-label="Канистры реагентов" />
+                </div>
+                <div class="pick-card" data-r="4">
+                  <img src="assets/items-ow/reagents_2.webp" alt="" />
+                  <div class="pick-info"><b>Качественные реагенты</b><small>$30 000, дают кристаллы получше</small></div>
+                  <input id="lab-quality" type="number" min="0" step="1" aria-label="Качественные реагенты" />
+                </div>
+              </div>
+
+              <h3>Что выходит <span class="muted small">доли редкости</span></h3>
+              <div id="lab-mix" class="lab-mix"></div>
+              <div class="form-row lab-odds">
+                <label>Необычные, % <input id="lab-pu" type="number" min="0" max="100" step="1" /></label>
+                <label>Эпические, % <input id="lab-pe" type="number" min="0" max="100" step="1" /></label>
+                <label>Легендарные, % <input id="lab-pl" type="number" min="0" max="100" step="1" /></label>
+              </div>
+            </div>
+
+            <div class="card result">
+              <h2>Результат партии</h2>
+              <div class="kpis" id="lab-kpis"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>
+              Цепочка переработки
+              <span class="muted small">нажмите на продукт, чтобы продать на этом этапе</span>
+            </h2>
+            <div id="lab-flow" class="lab-flow"></div>
+          </div>
+
+          <div class="card">
+            <h2>Улучшения и тонкая настройка</h2>
+            <div class="upgrade-checks" id="lab-upgrades">
+              <label class="up-check"
+                ><input type="checkbox" data-lab="evap" /><span
+                  ><b>Испаритель</b><small>заморозка быстрее на 11.7%</small></span
+                ></label
+              >
+              <label class="up-check"
+                ><input type="checkbox" data-lab="refr" /><span
+                  ><b>Хладагент</b><small>заморозка быстрее на 13%</small></span
+                ></label
+              >
+              <label class="up-check"
+                ><input type="checkbox" data-lab="building" /><span
+                  ><b>Здание лаборатории</b><small>цикл реактора и фризера быстрее на 20%</small></span
+                ></label
+              >
+              <label class="up-check"
+                ><input type="checkbox" data-lab="owned" /><span
+                  ><b>Лаборатория уже куплена</b><small>не считать стоимость оснащения</small></span
+                ></label
+              >
+            </div>
+            <details class="lab-fine">
+              <summary>Тонкая настройка</summary>
+              <div class="form-grid">
+                <label
+                  >Концентрата с реагента
+                  <input id="lab-per" type="number" min="1" step="0.5"
+                /></label>
+                <label
+                  >Порошка с кристалла
+                  <input id="lab-powder" type="number" min="0" step="1"
+                /></label>
+                <label>Реактор <select id="lab-cycle"></select></label>
+                <label
+                  >Заморозка, мин на загрузку
+                  <input id="lab-freeze" type="number" min="1" step="1"
+                /></label>
+                <label>Фризер <select id="lab-slots"></select></label>
+                <label>Уровень известности <select id="lab-fame"></select></label>
+              </div>
+              <p class="muted">
+                Тир реактора задаёт базовый выход концентрата с реагента. Доли редкости и выход
+                порошка можно подстроить под свои наблюдения. Время партии считается так, будто
+                каждый концентрат сразу убирают в свободный слот фризера.
+              </p>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============================== БИЗНЕСЫ КЛАНА ============================== -->
+        <section id="tab-clan" class="tab">
+          <div class="hero-card" id="clan-hero-card">
+            <img src="assets/items-ow/clan_alarm_1.webp" alt="" />
+            <div class="hero-txt">
+              <h2>Бизнесы клана</h2>
+              <p>Ставка на сходке, победа в бою — и бизнес под контролем клана.</p>
+            </div>
+            <div class="hero-stat"><b id="clan-hero">$0</b><span>на участника</span></div>
+          </div>
+
+          <div id="clan-cards" class="clan-cards"></div>
+
+          <div class="grid two">
+            <div class="card">
+              <h2>Общие параметры</h2>
+              <div class="form-grid">
+                <label
+                  >Доход с бизнеса за выплату, $
+                  <input id="clan-income" type="number" min="0" step="1000" /></label
+                >
+                <label>Выплат в день <input id="clan-payouts" type="number" min="0" step="1" /></label>
+                <label
+                  >Участников делят деньги
+                  <input id="clan-members" type="number" min="1" step="1"
+                /></label>
+                <label>Дней <input id="clan-days" type="number" min="0" step="0.5" /></label>
+              </div>
+              <label class="switch"
+                ><input type="checkbox" id="clan-refund" /><span></span> Победивший клан получает
+                ставку обратно</label
+              >
+              <p class="muted" id="clan-note"></p>
+            </div>
+            <div class="card result">
+              <h2>Итог</h2>
+              <div class="kpis" id="clan-kpis"></div>
             </div>
           </div>
         </section>
@@ -617,6 +762,8 @@
     </div>
 
     <div id="toast" class="toast" hidden></div>
+    <script src="tabs/lab.js"></script>
+    <script src="tabs/clan.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

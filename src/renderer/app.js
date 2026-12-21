@@ -107,6 +107,11 @@ const S = {
   jail: null,
   runs: null,
   inventory: null,
+  lab: null,
+  clan: null,
+  locations: null,
+  tracker: null,
+  trackerStatus: {},
   hotkeys: {},
   timers: [],
   scan: null,
@@ -144,6 +149,37 @@ async function updateSettings(patch) {
   await bridge.saveStore('settings', S.settings);
 }
 
+/* ================================================================ tabs api (src/renderer/tabs/*.js) */
+
+window.RRTabs = window.RRTabs || {};
+
+function itemIcon(it) {
+  if (!it) return '';
+  return it.icon || it.iconOw || it.img || '';
+}
+
+function catalogItemById(id) {
+  const list = (S.items && S.items.items) || [];
+  return list.find(x => x.id === id || x.owId === id || x.catalogId === id) || null;
+}
+
+function tabsEach(fn, ...args) {
+  for (const t of Object.values(window.RRTabs || {})) {
+    if (t && typeof t[fn] === 'function') {
+      try {
+        t[fn](...args);
+      } catch (err) {
+        console.error(`[tab:${fn}]`, err);
+      }
+    }
+  }
+}
+
+window.RR = {
+  bridge, S, $, $$, esc, num, clamp, money, clock, hm, fmtDate, mergeDeep, loadCalc, saveCalc, toast, updateSettings,
+  switchTab, renderAll, itemIcon, catalogItemById, tabsEach,
+};
+
 /* ================================================================ init */
 
 async function init() {
@@ -156,12 +192,18 @@ async function init() {
   S.heists = S.heists || { targets: [], categories: [] };
   S.runs = S.runs || { active: null, items: [] };
   S.presets = S.presets || { timers: [] };
+  S.lab = S.lab || {};
+  S.clan = S.clan || {};
+  S.locations = S.locations || { locations: [] };
+  S.tracker = S.tracker || null;
+  S.trackerStatus = S.trackerStatus || {};
 
   const snap = await bridge.timersSnapshot();
   S.timers = (snap && snap.timers) || [];
 
   initStaticInputs();
   bindEvents();
+  tabsEach('init');
   renderAll();
 }
 
@@ -202,6 +244,7 @@ function renderAll() {
   renderHeists();
   renderJail();
   if (S.activeTab === 'settings') renderSettings();
+  tabsEach('render');
 }
 
 /* ================================================================ tabs */
@@ -218,12 +261,18 @@ function switchTab(tab) {
     scanner: 'Сканер',
     runs: 'Забеги',
     raid: 'Рейд и тюрьма',
+    lab: 'Лаборатория',
+    clan: 'Бизнесы клана',
+    locations: 'Локации',
+    catalog: 'Каталог предметов',
+    stats: 'Статистика',
     settings: 'Настройки',
   };
   $('#page-title').textContent = titles[tab] || '';
   if (tab === 'settings') renderSettings();
   if (tab === 'scanner') renderScannerOutputs();
   if (tab === 'collections') renderCollections();
+  tabsEach('onShow', tab);
 }
 
 /* ================================================================ hotkeys / settings sync */

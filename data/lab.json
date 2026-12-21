@@ -1,0 +1,62 @@
+{
+  "source": {
+    "name": "RobRun Companion (Overwolf)",
+    "author": "Overstudio",
+    "version": "1.2.1",
+    "url": "https://www.overwolf.com/app/overstudio-robrun_companion"
+  },
+  "note": "Химическая лаборатория: цены скупщика/контрабандиста по редкости и известности, тиры реактора/фризера, стоимость оборудования и бонусы улучшений (как в RobRun Companion).",
+  "prices": {
+    "concentrate": [10000, 15000, 25000],
+    "crystal": [30000, 45000, 75000],
+    "powder": [1000, 2000, 4000],
+    "raw": {
+      "canister": 20000,
+      "quality": 30000
+    },
+    "smuggler": [0, 0.05, 0.1, 0.15, 0.25],
+    "fence": [0, 0.1, 0.2, 0.35, 0.5],
+    "base": 390000,
+    "freezer": {
+      "4": 0,
+      "6": 120000,
+      "8": 350000
+    },
+    "evap": 140000,
+    "refr": 350000
+  },
+  "reactors": [
+    { "preset": "15", "seconds": 900, "count": 4, "label": "Тир I — 15 мин на концентрат" },
+    { "preset": "8.833", "seconds": 530, "count": 6, "label": "Тир II — 8 мин 50 с на концентрат" },
+    { "preset": "5.617", "seconds": 337, "count": 8, "label": "Тир III — 5 мин 37 с на концентрат" }
+  ],
+  "freezeMinutes": 60,
+  "upgrades": {
+    "building": 0.2,
+    "evap": 0.117,
+    "refr": 0.13
+  },
+  "formNames": {
+    "concentrate": "Концентрат",
+    "crystal": "Кристаллы",
+    "powder": "Порошок"
+  },
+  "defaults": {
+    "canisters": 4,
+    "quality": 0,
+    "pu": 70,
+    "pe": 25,
+    "pl": 5,
+    "perReagent": null,
+    "powderPer": 10,
+    "cycleMin": "15",
+    "freezeMin": 60,
+    "slots": 4,
+    "fame": 1,
+    "form": "crystal",
+    "evap": false,
+    "refr": false,
+    "building": false,
+    "owned": false
+  }
+}

@@ -31,7 +31,7 @@ let record = { counts: {} };
 let lastLogCfg = null;
 
 const SAVEABLE = ['settings', 'presets', 'collections', 'grow', 'raid', 'jail', 'inventory', 'runs', 'timers'];
-const RESETTABLE = ['settings', 'presets', 'collections', 'items', 'grow', 'raid', 'heists', 'jail', 'inventory'];
+const RESETTABLE = ['settings', 'presets', 'collections', 'items', 'grow', 'raid', 'heists', 'jail', 'inventory', 'lab', 'clan'];
 
 /* ---------------------------------------------------------------- utils */
 
@@ -50,6 +50,8 @@ function initStores() {
     runs: make('runs'),
     inventory: make('inventory'),
     timers: make('timers'),
+    lab: make('lab'),
+    clan: make('clan'),
   };
 }
 
@@ -393,6 +395,8 @@ function registerIpc() {
     jail: stores.jail.get(),
     runs: stores.runs.get(),
     inventory: stores.inventory.get(),
+    lab: stores.lab.get(),
+    clan: stores.clan.get(),
     hotkeys: hotkeyStatus,
     record: { active: !!stores.settings.get().scanner.record, counts: record.counts },
     paths: {
