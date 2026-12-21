@@ -104,5 +104,174 @@
       "name": "Revolvers"
     }
   ],
-  "tattoosSource": "https://rr-wiki.com/guides/tyurma-srok-i-avtoritet-2"
+  "tattoosSource": "https://rr-wiki.com/guides/tyurma-srok-i-avtoritet-2",
+  "unlocksNote": "Что открывается в магазине поставок (Shipments) за накопленные годы. Список подтверждён игроками 9 декабря 2026 года (RobRun Companion, Overwolf).",
+  "unlocksSource": {
+    "name": "RobRun Companion (Overwolf)",
+    "author": "Overstudio",
+    "version": "1.2.1",
+    "file": "js/calculators.js"
+  },
+  "unlocks": [
+    {
+      "name": "AFAK",
+      "nameRu": "AFAK",
+      "years": 5,
+      "itemId": "afak_1",
+      "rarity": "Необычный",
+      "confirmed": true
+    },
+    {
+      "name": "CB45 Mk1",
+      "nameRu": "CB45 Mk1",
+      "years": 15,
+      "itemId": "cb45_m1",
+      "rarity": "Необычный",
+      "confirmed": true
+    },
+    {
+      "name": "CB45 Mk2",
+      "nameRu": "CB45 Mk2",
+      "years": 25,
+      "itemId": "cb45_m2",
+      "rarity": "Необычный",
+      "confirmed": true
+    },
+    {
+      "name": "Small Security Cabinet",
+      "nameRu": "Малый стеллаж-клетка",
+      "years": 30,
+      "itemId": "shelving_4",
+      "rarity": "Необычный",
+      "confirmed": true
+    },
+    {
+      "name": "CB45 Mk3",
+      "nameRu": "CB45 Mk3",
+      "years": 35,
+      "itemId": "cb45_m3",
+      "rarity": "Необычный",
+      "confirmed": true
+    },
+    {
+      "name": "Police Radio",
+      "nameRu": "Полицейская рация",
+      "years": 60,
+      "itemId": "police_radio_1",
+      "rarity": "Эпический",
+      "confirmed": true
+    },
+    {
+      "name": "Racing Rotor",
+      "nameRu": "Гоночный диск",
+      "years": 75,
+      "itemId": "car_suspension_2",
+      "rarity": "Эпический",
+      "confirmed": true
+    },
+    {
+      "name": "Alarm System",
+      "nameRu": "Система охраны",
+      "years": 105,
+      "itemId": "location_alarm_1",
+      "rarity": "Необычный",
+      "confirmed": true
+    },
+    {
+      "name": "Medium Security Cabinet",
+      "nameRu": "Средний стеллаж-клетка",
+      "years": 140,
+      "itemId": "shelving_5",
+      "rarity": "Эпический",
+      "confirmed": true
+    },
+    {
+      "name": "STAR-H Mk1",
+      "nameRu": "STAR-H Mk1",
+      "years": 180,
+      "itemId": "starh_m1",
+      "rarity": "Эпический",
+      "confirmed": true
+    },
+    {
+      "name": "STAR-H Mk2",
+      "nameRu": "STAR-H Mk2",
+      "years": 190,
+      "itemId": "starh_m2",
+      "rarity": "Эпический",
+      "confirmed": true
+    },
+    {
+      "name": "STAR-H Mk3",
+      "nameRu": "STAR-H Mk3",
+      "years": 200,
+      "itemId": "starh_m3",
+      "rarity": "Эпический",
+      "confirmed": true
+    },
+    {
+      "name": "Steel Plate Legendary",
+      "nameRu": "Стальная пластина (легендарная)",
+      "years": 225,
+      "itemId": "armor_plate_2",
+      "rarity": "Легендарный",
+      "confirmed": true
+    },
+    {
+      "name": "Police Radio Car Module",
+      "nameRu": "Полицейская рация в машину",
+      "years": 275,
+      "itemId": "car_police_radio_1",
+      "rarity": "Легендарный",
+      "confirmed": true
+    },
+    {
+      "name": "Laboratory Scales",
+      "nameRu": "Лабораторные весы",
+      "years": 335,
+      "itemId": "cargo_open_workbench_upgrade_additional_slot_2",
+      "rarity": "",
+      "confirmed": true
+    },
+    {
+      "name": "Cargo Sheet",
+      "nameRu": "Cargo Sheet",
+      "years": 410,
+      "itemId": "cargo_manifest_2_cumulative",
+      "rarity": "Эпический",
+      "confirmed": true
+    },
+    {
+      "name": "Large Security Cabinet",
+      "nameRu": "Большой стеллаж-клетка",
+      "years": 500,
+      "itemId": "shelving_6",
+      "rarity": "Легендарный",
+      "confirmed": true
+    },
+    {
+      "name": "DRM-14 Mk1",
+      "nameRu": "DRM-14 Mk1",
+      "years": 950,
+      "itemId": "drm14_m1",
+      "rarity": "Легендарный",
+      "confirmed": true
+    },
+    {
+      "name": "DRM-14 Mk2",
+      "nameRu": "DRM-14 Mk2",
+      "years": 975,
+      "itemId": "drm14_m2",
+      "rarity": "",
+      "confirmed": true
+    },
+    {
+      "name": "DRM-14 Mk3",
+      "nameRu": "DRM-14 Mk3",
+      "years": 1000,
+      "itemId": "drm14_m3",
+      "rarity": "",
+      "confirmed": true
+    }
+  ]
 }

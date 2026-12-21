@@ -6,6 +6,7 @@
  *  - сохраняет data/locations.json (38 локаций: что внутри, что взять, лут, число сейфов)
  *  - копирует иконки (webp) в src/renderer/assets/items-ow/
  *  - копирует карты локаций (svg) в src/renderer/assets/locations/
+ *  - обновляет data/jail.json: список открытий за срок (Shipments) из js/calculators.js
  *
  * Запуск: node scripts/import-overwolf.js [путь к папке версии расширения Overwolf]
  * По умолчанию берётся %LOCALAPPDATA%\Overwolf\Extensions\<id>\<версия>.
@@ -456,6 +457,41 @@ function main() {
   fs.writeFileSync(path.join(ROOT, 'data', 'locations.json'), JSON.stringify(locs, null, 2), 'utf8');
   console.log(`Локаций сохранено: ${locsRu.length}; переводов: описаний ${ruDesc}, «внутри» ${ruInside}, «взять с собой» ${ruBring}`);
   if (untranslated.length) console.log('Без перевода:', JSON.stringify(untranslated));
+
+  // ---- jail unlocks: что открывается в магазине поставок за накопленные годы ----
+  try {
+    const calcSrc = fs.readFileSync(path.join(src, 'js', 'calculators.js'), 'utf8');
+    const m = calcSrc.match(/const UNLOCKS = \[([\s\S]*?)\];/);
+    if (!m) throw new Error('в js/calculators.js не найден список UNLOCKS');
+    const UNLOCK_RU = {
+      'Steel Plate Legendary': 'Стальная пластина (легендарная)',
+      'Police Radio Car Module': 'Полицейская рация в машину',
+      'Laboratory Scales': 'Лабораторные весы',
+      'Cargo Sheet': 'Cargo Sheet',
+    };
+    const catById = new Map((ours.items || []).map(x => [x.id, x]));
+    const jailPath = path.join(ROOT, 'data', 'jail.json');
+    const jail = JSON.parse(fs.readFileSync(jailPath, 'utf8'));
+    jail.unlocksNote =
+      'Что открывается в магазине поставок (Shipments) за накопленные годы. Список подтверждён игроками 9 декабря 2026 года (RobRun Companion, Overwolf).';
+    jail.unlocksSource = { name: 'RobRun Companion (Overwolf)', author: 'Overstudio', version: '1.2.1', file: 'js/calculators.js' };
+    jail.unlocks = [...m[1].matchAll(/\['([^']+)',\s*(\d+),\s*'([^']+)'\]/g)].map(x => {
+      const item = catById.get(x[3]);
+      const catRu = item && /[А-Яа-яЁё]/.test(item.nameRu || '') ? item.nameRu : '';
+      return {
+        name: x[1],
+        nameRu: UNLOCK_RU[x[1]] || catRu || x[1],
+        years: Number(x[2]),
+        itemId: x[3],
+        rarity: (item && item.rarity) || '',
+        confirmed: true,
+      };
+    });
+    fs.writeFileSync(jailPath, JSON.stringify(jail, null, 2) + '\n', 'utf8');
+    console.log(`Открытий за срок сохранено: ${jail.unlocks.length}`);
+  } catch (e) {
+    console.warn('Не удалось прочитать открытия за срок из js/calculators.js:', e.message);
+  }
 }
 
 main();

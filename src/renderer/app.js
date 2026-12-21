@@ -133,6 +133,7 @@ const GROUP_NAME = {
   cargo: 'Карго',
   cook: 'Готовка',
   lab: 'Лаборатория',
+  city: 'Город',
   auto: 'Авто из лога',
   custom: 'Свои таймеры',
 };
@@ -1657,6 +1658,56 @@ function renderJail() {
             .join('')
         : '<tr><td colspan="3" class="empty">Нет данных о наколках — запустите scripts/update-wiki-data.js</td></tr>'
     }</tbody>`;
+
+  // Что открывается за накопленные годы (список из RobRun Companion, Overwolf).
+  const unlocks = [...(j.unlocks || [])].sort((a, b) => num(a.years) - num(b.years));
+  const uDone = unlocks.filter(u => num(u.years) <= c.total);
+  const uNext = unlocks.find(u => num(u.years) > c.total) || null;
+  const uNoteEl = $('#jail-unlocks-note');
+  if (uNoteEl) uNoteEl.textContent = j.unlocksNote || '';
+  const uNextEl = $('#jail-unlocks-next');
+  if (uNextEl) {
+    const uName = uNext ? uNext.nameRu || uNext.name : '';
+    const uLeft = uNext ? num(uNext.years) - c.total : 0;
+    uNextEl.textContent = unlocks.length
+      ? uNext
+        ? `Открыто ${uDone.length} из ${unlocks.length} · следующее «${uName}» на ${num(uNext.years)} г. — через ${uLeft} ${pluralYears(uLeft)}`
+        : `Всё открыто (${unlocks.length})`
+      : '';
+  }
+  const uTable = $('#jail-unlocks');
+  if (uTable) {
+    uTable.innerHTML = `
+      <thead><tr><th class="num" style="width:90px">Порог, лет</th><th>Предмет</th><th style="width:190px">Статус</th></tr></thead>
+      <tbody>${
+        unlocks.length
+          ? unlocks
+              .map(u => {
+                const y = num(u.years);
+                const done = c.total >= y;
+                const isNext = uNext && u === uNext;
+                const item = catalogItemById(u.itemId);
+                const icon = item ? itemIcon(item) : '';
+                const title = u.nameRu || u.name;
+                const en = u.name && u.name !== title ? `<small class="muted">${esc(u.name)}</small>` : '';
+                return `<tr class="${isNext ? 'cur' : done ? '' : 'dim'}" data-unlock-years="${y}">
+                  <td class="num"><b>${y}</b></td>
+                  <td><span class="jail-unlock">${
+                    icon ? `<img src="${esc(icon)}" alt="" loading="lazy">` : ''
+                  }<span><b>${esc(title)}</b>${en}${
+                    u.rarity ? ` <span class="tag mini">${esc(u.rarity)}</span>` : ''
+                  }</span></span></td>
+                  <td>${
+                    done
+                      ? '<span class="ok-text">✓ открыто</span>'
+                      : `<span class="muted">ещё ${y - c.total} ${pluralYears(y - c.total)}</span>`
+                  }${isNext ? ' <span class="badge-chip">следующее</span>' : ''}</td>
+                </tr>`;
+              })
+              .join('')
+          : '<tr><td colspan="3" class="empty">Нет данных — запустите npm run import:overwolf</td></tr>'
+      }</tbody>`;
+  }
 }
 
 /* ================================================================ settings */
@@ -1724,6 +1775,7 @@ function renderPresetsEditor() {
     ['cargo', 'Карго'],
     ['cook', 'Готовка'],
     ['lab', 'Лаборатория'],
+    ['city', 'Город'],
     ['custom', 'Свои'],
   ];
   $('#presets-table').innerHTML = `

@@ -45,7 +45,7 @@ function initStores() {
   const ref = (name, file = name) => new JsonStore(name, path.join(DATA_DIR, `${file}.json`), dir, { fresh: true });
   stores = {
     settings: make('settings'),
-    presets: make('presets'),
+    presets: new JsonStore('presets', path.join(DATA_DIR, 'presets.json'), dir, { syncKey: 'timers' }),
     collections: make('collections'),
     items: ref('items'),
     grow: make('grow'),
@@ -653,6 +653,8 @@ function runSmokeTest() {
         heistRows: document.querySelectorAll('#heist-table tbody tr[data-heist-id]').length,
         jailKpis: document.querySelectorAll('#jail-result .kpi').length,
         jailTattoos: document.querySelectorAll('#jail-tattoos tbody tr[data-tattoo-years]').length,
+        jailUnlocks: document.querySelectorAll('#jail-unlocks tbody tr[data-unlock-years]').length,
+        jailNext: document.querySelector('#jail-unlocks-next')?.textContent || '',
         stateTab: document.querySelector('.tab.active')?.id,
         hotkeyMini: document.querySelector('#hotkey-mini')?.innerText.replace(/\\n/g, ' | '),
       }))()`);

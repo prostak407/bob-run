@@ -9,7 +9,9 @@
     "start": "electron .",
     "dev": "electron . --dev",
     "test:log": "node scripts/test-logwatcher.js",
+    "test:tracker": "node scripts/test-tracker.js",
     "test:scanner": "electron scripts/test-scanner.js --no-sandbox",
+    "import:overwolf": "node scripts/import-overwolf.js",
     "icon": "node scripts/make-icon.js",
     "shortcut": "node scripts/create-shortcut.js",
     "update:wiki": "node scripts/update-wiki-data.js"
