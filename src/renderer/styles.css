@@ -1733,3 +1733,686 @@ input[readonly] {
 .bad {
   color: var(--bad);
 }
+
+/* ------------------------------------------------------------ локации */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line);
+  color: #b9c4d4;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.tag.clan {
+  background: rgba(255, 159, 28, 0.12);
+  border-color: rgba(255, 159, 28, 0.3);
+  color: var(--accent-2);
+}
+.tag.hot {
+  background: rgba(255, 107, 107, 0.13);
+  border-color: rgba(255, 107, 107, 0.32);
+  color: #ff9b9b;
+}
+.tag.alarm {
+  background: rgba(255, 107, 107, 0.14);
+  border-color: rgba(255, 107, 107, 0.35);
+  color: #ff9b9b;
+  margin-left: 4px;
+}
+.tag.sell,
+.tag.good {
+  background: rgba(75, 208, 122, 0.12);
+  border-color: rgba(75, 208, 122, 0.3);
+  color: #8be3a8;
+}
+.tag.blue {
+  background: rgba(90, 169, 255, 0.12);
+  border-color: rgba(90, 169, 255, 0.3);
+  color: #9cc9ff;
+}
+
+.loc-tools {
+  margin-bottom: 12px;
+}
+.loc-tools input[type='search'] {
+  flex: 1;
+  min-width: 200px;
+}
+.loc-tools select {
+  min-width: 170px;
+}
+
+.loc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+  gap: 12px;
+}
+
+.loc-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  padding: 0;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0)) var(--card);
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+  border-left: 3px solid rgba(139, 151, 169, 0.5);
+}
+.loc-card[data-r='3'] {
+  border-left-color: #6fcf6f;
+}
+.loc-card[data-r='4'] {
+  border-left-color: #6f9cff;
+}
+.loc-card[data-r='5'] {
+  border-left-color: var(--accent);
+}
+.loc-card:hover {
+  border-color: rgba(255, 159, 28, 0.55);
+  border-left-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.8);
+}
+.loc-map {
+  display: block;
+  height: 132px;
+  background:
+    radial-gradient(240px 140px at 50% 100%, rgba(255, 159, 28, 0.14), transparent 70%),
+    linear-gradient(180deg, rgba(90, 169, 255, 0.08), rgba(0, 0, 0, 0.18));
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.loc-map img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  padding: 6px 10px 0;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+  transition: transform 0.25s;
+}
+.loc-card:hover .loc-map img {
+  transform: scale(1.05);
+}
+.loc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px 8px;
+  flex: 1;
+}
+.loc-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.loc-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.loc-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.loc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px dashed var(--line);
+}
+.loc-best {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.loc-best small {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.loc-best b {
+  font-size: 14px;
+  color: var(--accent-2);
+  font-variant-numeric: tabular-nums;
+}
+.loc-mini {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.loc-mini img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2px;
+  border: 1px solid var(--line);
+}
+.loc-mini img[data-r='2'] {
+  border-color: rgba(81, 207, 102, 0.45);
+}
+.loc-mini img[data-r='3'] {
+  border-color: rgba(116, 192, 252, 0.45);
+}
+.loc-mini img[data-r='4'] {
+  border-color: rgba(177, 151, 252, 0.5);
+}
+.loc-mini img[data-r='5'] {
+  border-color: rgba(255, 212, 59, 0.55);
+}
+.loc-mini img[data-r='6'] {
+  border-color: rgba(255, 107, 107, 0.55);
+}
+.loc-mini i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.loc-counts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px 9px;
+  min-height: 22px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.loc-counts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.loc-counts img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+.loc-counts b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.loc-counts .hot b {
+  color: var(--accent-2);
+}
+
+/* страница локации */
+.loc-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.loc-back {
+  align-self: flex-start;
+}
+.loc-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 18px;
+}
+.loc-hero-map {
+  width: 190px;
+  height: 158px;
+  flex: none;
+  object-fit: contain;
+  border-radius: 12px;
+  background:
+    radial-gradient(240px 140px at 50% 100%, rgba(255, 159, 28, 0.14), transparent 70%),
+    rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  padding: 6px;
+}
+.loc-hero-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.loc-hero-txt h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+.loc-hero-txt p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.loc-hero-stat {
+  flex: none;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.loc-hero-stat small {
+  font-size: 10.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.loc-hero-stat b {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--accent-2);
+  font-variant-numeric: tabular-nums;
+}
+.loc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.loc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+  color: #c7d1df;
+}
+.loc-chip img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+.loc-chip b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.loc-chip small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+.loc-chip.hot {
+  background: rgba(255, 159, 28, 0.1);
+  border-color: rgba(255, 159, 28, 0.3);
+}
+.loc-chip.hot b {
+  color: var(--accent-2);
+}
+.loc-chip.dim {
+  color: var(--muted);
+}
+.loc-cols {
+  align-items: start;
+}
+.loc-sub {
+  margin-top: 16px !important;
+}
+.loc-bring {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.loc-bring-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+}
+.loc-bring-row.opt {
+  border-left-color: var(--muted);
+  opacity: 0.85;
+}
+.loc-bring-row img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2px;
+}
+.loc-bring-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.loc-bring-main b {
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+.loc-bring-main b i {
+  font-style: normal;
+  color: var(--accent-2);
+  margin-right: 2px;
+}
+.loc-bring-main small {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.loc-bring-row em {
+  flex: none;
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+.loc-inside {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.inrow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 2px;
+  align-items: baseline;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.inrow.hot {
+  border-color: rgba(255, 159, 28, 0.28);
+  background: rgba(255, 159, 28, 0.06);
+}
+.incount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.inrow.hot .incount {
+  background: var(--accent-dim);
+  color: var(--accent-2);
+}
+.inwhat {
+  font-weight: 700;
+  color: var(--text);
+}
+.inhow {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.inrow:not(:has(.incount)) .inwhat {
+  grid-column: 1 / -1;
+}
+.inrow:not(:has(.incount)) .inhow {
+  grid-column: 1 / -1;
+}
+.inhow img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex: none;
+}
+
+.loc-loot {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.loc-loot-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  padding: 6px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid rgba(139, 151, 169, 0.5);
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.loc-loot-row[data-r='2'] {
+  border-left-color: #51cf66;
+}
+.loc-loot-row[data-r='3'] {
+  border-left-color: #74c0fc;
+}
+.loc-loot-row[data-r='4'] {
+  border-left-color: #b197fc;
+}
+.loc-loot-row[data-r='5'] {
+  border-left-color: #ffd43b;
+}
+.loc-loot-row[data-r='6'] {
+  border-left-color: #ff6b6b;
+}
+.loc-loot-row:hover {
+  border-color: rgba(255, 159, 28, 0.45);
+  background: rgba(255, 159, 28, 0.07);
+}
+.loc-loot-row img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2px;
+}
+.loc-loot-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.loc-loot-name small {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.loc-loot-row > b {
+  flex: none;
+  font-size: 12.5px;
+  color: var(--accent-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* «где найти» / «что открывает ключ» для каталога */
+.keyintel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.keyloc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+.keyloc .lochead {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.keyloc .lochead img.building {
+  width: 96px;
+  height: 80px;
+  object-fit: contain;
+  flex: none;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  padding: 4px;
+}
+.keyloc .locinfo {
+  flex: 1;
+  min-width: 0;
+}
+.keyloc .locinfo h3 {
+  margin: 4px 0 2px;
+  font-size: 14px;
+}
+.keyloc .locinfo .meta {
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.kbox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: #c7d1df;
+  line-height: 1.4;
+}
+.kbox > b {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.kbox.key {
+  background: rgba(255, 159, 28, 0.08);
+  border-color: rgba(255, 159, 28, 0.3);
+}
+.kbox.key > b {
+  color: var(--accent-2);
+}
+.kbox .kitem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-right: 10px;
+}
+.kbox .kitem img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.kbox .kitem b {
+  color: var(--accent-2);
+}
+.kbox .kitem i {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.kbox.lootstrip .lootstrip-imgs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.lootstrip-imgs img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  padding: 2px;
+}
+.lootstrip-imgs img[data-r='2'] {
+  border-color: rgba(81, 207, 102, 0.45);
+}
+.lootstrip-imgs img[data-r='4'] {
+  border-color: rgba(177, 151, 252, 0.5);
+}
+.lootstrip-imgs img[data-r='5'] {
+  border-color: rgba(255, 212, 59, 0.55);
+}
+.lootintel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.lootloc {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.lootloc:hover {
+  border-color: rgba(255, 159, 28, 0.5);
+  background: rgba(255, 159, 28, 0.07);
+}
+.lootloc img {
+  width: 46px;
+  height: 38px;
+  object-fit: contain;
+  flex: none;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  padding: 2px;
+}
+.lootloc span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lootloc b {
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+.lootloc small {
+  font-size: 11px;
+  color: var(--muted);
+}

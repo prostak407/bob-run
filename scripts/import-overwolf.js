@@ -69,6 +69,196 @@ const TYPE_RU = {
 
 const GEAR_TYPES = new Set(['Armor', 'Armor plate', 'Belt', 'Backpack', 'Grenade', 'Ammunition']);
 
+/* ---- русские названия/переводы для локаций (в словаре Overwolf их нет) ---- */
+
+const LOC_NAME_RU = {
+  'city-gallery': 'Художественная галерея',
+  hubbunker: 'Бункер',
+  'city-mini-market-east': 'Мини-маркет (Деловой район)',
+  'city-mini-market-east-bridge': 'Мини-маркет у моста',
+  'city-mini-market-west': 'Мини-маркет (Курортный район)',
+  'city-drug-house': 'Коттедж (экзотические растения)',
+  'city-house-6': 'Коттедж № 6',
+  'city-house-8': 'Коттедж № 8',
+  'city-electronics-store-east': 'Магазин электроники: Восток',
+  'city-electronics-store-west': 'Магазин электроники: Запад',
+  'city-luxury-cottage': 'Элитный коттедж',
+  'city-equipment-store-east': 'Магазин снаряжения: Восток',
+  'city-equipment-store-west': 'Магазин снаряжения: Запад',
+  'city-gas-station': 'Заправка',
+  'city-hotel-grand': 'Гранд-отель',
+  'city-weapon-shop-east': 'Оружейный магазин: Восток',
+  'city-weapon-shop-west': 'Оружейный магазин: Запад',
+  settlementhangar: 'Ангар',
+  'city-hospital': 'Больница',
+  'city-jewelry-store-east': 'Ювелирный магазин: Восток',
+  'city-jewelry-store-west': 'Ювелирный магазин: Запад',
+  hubbar: 'Логово',
+  moveplot: 'Земельный участок',
+  drugslab: 'Мотель Ленни',
+  'city-bank': 'Банк Лути-Бэй',
+  playerplot: 'Моя база',
+  'city-mansion': 'Особняк аристократа',
+  'city-cafe-pier': 'Кафе «Морской бриз»',
+  'city-parking': 'Парковка',
+  'city-parking-east': 'Парковка: Восток',
+  'city-pharmacy-shop-east': 'Аптека: Восток',
+  'city-pharmacy-shop-west': 'Аптека: Запад',
+  characterplot: 'Чужой участок',
+  'city-police-station': 'Полицейский участок',
+  'city-hotel-reef': 'Отель Reef',
+  'city-cafe-east': 'Кафе «Rusty Burgers»',
+  'city-hotel-seasons': 'Отель Seasons',
+  'city-strip-club': 'Стрип-клуб',
+};
+
+const LOC_TYPE_RU = {
+  'Large Business': 'Крупный бизнес',
+  'Medium Business': 'Средний бизнес',
+  'Small Business': 'Малый бизнес',
+  Building: 'Здание',
+  'Building Spot': 'Участок',
+};
+
+// Описания локаций без лута (их нет в ru.js Overwolf).
+const LOC_DESC_RU = {
+  hubbunker: 'Бункер — крупный бизнес-объект в Лути-Бэй.',
+  settlementhangar:
+    'Магнит для преступников и сорвиголов, которым нечего терять. Здесь кланы устанавливают контроль над районом.',
+  'city-hospital': 'Городская больница Лути-Бэй.',
+  hubbar:
+    'Криминальное сердце штата. Бармен Ленни предлагает массу полезных услуг, а за столом рулетки удобно искать новых союзников.',
+  moveplot: 'Земельный участок, подходящий для постройки или переноса базы.',
+  drugslab: 'Центр притяжения преступников со всего штата.',
+  playerplot:
+    'На своей базе можно отмывать деньги, вскрывать груз, пополнять запасы и просто перевести дух.',
+  'city-parking': 'Большая общественная парковка. Хорошее место, чтобы спрятаться от преследования.',
+  'city-parking-east': 'Большая общественная парковка. Хорошее место, чтобы спрятаться от преследования.',
+  characterplot: 'Чужая база. При должных навыках её можно ограбить.',
+};
+
+const KEY_WHY_RU = {
+  'Optional: opens alarmed locks without setting off the alarm':
+    'Необязательно: открывает замки с сигнализацией, не поднимая тревогу',
+};
+
+const PLACE_RU = {
+  vault: 'хранилище',
+  Gallery: 'Галерея',
+  'Convenience Store': 'Мини-маркет',
+  'Central Downtown': 'Центральный Даунтаун',
+  'Northern Downtown': 'Северный Даунтаун',
+  Downtown: 'Даунтаун',
+  'Sunny Beach': 'Санни-Бич',
+  'one of the Cottages': 'один из коттеджей',
+  'Loraine Hills': 'Лорейн-Хиллз',
+  'Electronics Store': 'Магазин электроники',
+  'Equipment Store': 'Магазин снаряжения',
+  'left hidden room': 'левая тайная комната',
+  'right hidden room': 'правая тайная комната',
+  'Gas Station': 'Заправка',
+  'secret warehouse': 'секретный склад',
+  'Grand Hotel': 'Гранд-отель',
+  'Gun Shop': 'Оружейный магазин',
+  'gold vault': 'золотое хранилище',
+  Bank: 'Банк',
+  Mansion: 'Особняк',
+  'Café on the pier': 'Кафе на пирсе',
+  Pharmacy: 'Аптека',
+  'locked room': 'запертая комната',
+  'Police Station': 'Полицейский участок',
+  'one of the Hotels': 'один из отелей',
+  'Reef Hotel': 'Отель Reef',
+  Café: 'Кафе',
+  'Seasons Hotel': 'Отель Seasons',
+  'VIP room': 'VIP-комната',
+  'Strip Club': 'Стрип-клуб',
+  armory: 'оружейная',
+};
+
+function pluralRu(n, one, few, many) {
+  const a = Math.abs(n) % 100;
+  const b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b === 1) return one;
+  if (b >= 2 && b <= 4) return few;
+  return many;
+}
+
+// «Keycard (vault, Gallery)» → «Ключ-карта (хранилище, Галерея)» и т.п.
+function translateRefs(text) {
+  let t = String(text || '').replace(/\(([^)]+)\)/g, (m, inner) => {
+    const parts = inner.split(',').map(x => {
+      const k = x.trim();
+      return PLACE_RU[k] || PLACE_RU[k.toLowerCase()] || k;
+    });
+    return '(' + parts.join(', ') + ')';
+  });
+  t = t.replace(/^Safe Key\b/, 'Ключ от сейфа');
+  t = t.replace(/^Room Key\b/, 'Ключ от комнаты');
+  t = t.replace(/^Keycard\b/, 'Ключ-карта');
+  t = t.replace(/^ID Card\b/, 'ID-карта');
+  t = t.replace(/^Mini Drill\b/, 'Мини-бур');
+  t = t.replace(/^Glass Cutter\b/, 'Стеклорез');
+  t = t.replace(/^Lockpick\b/, 'Отмычка');
+  t = t.replace(/^Jammer\b/, 'Джеммер');
+  t = t.replace(/^Drill\b/, 'Бур');
+  return t;
+}
+
+function translateTail(tail) {
+  if (!tail) return '';
+  const t = String(tail)
+    .replace(/^break it open or lockpick$/, 'взломать или открыть отмычкой')
+    .replace(/^Mini Drill, easy drill (\d+) s$/, 'мини-бур, лёгкое сверление $1 с')
+    .replace(/^Mini Drill, hard drill (\d+) s$/, 'мини-бур, сложное сверление $1 с')
+    .replace(/^Glass Cutter, 0 s$/, 'стеклорез, 0 с')
+    .replace(/^Jammer, 0 s$/, 'джеммер, 0 с')
+    .replace(
+      /^hack in 5 s to turn the alarm off for a while, no item needed$/,
+      'взлом за 5 с временно отключает сигнализацию, предмет не нужен',
+    )
+    .replace(/^Drill, 5 s to set up, then it opens after 60 s$/, 'бур, 5 с на установку, затем откроется через 60 с');
+  return translateRefs(t);
+}
+
+// Строка «что внутри»: «3 safes: Mini Drill, easy drill 60 s» → «3 сейфа: мини-бур, лёгкое сверление 60 с».
+function translateInside(text) {
+  const raw = String(text || '').trim();
+  if (/^Vault door:\s*/i.test(raw)) {
+    return 'Дверь хранилища: ' + translateTail(raw.replace(/^Vault door:\s*/i, ''));
+  }
+  const m = raw.match(/^(\d+)\s+([^:]+?)(?::\s*(.*))?$/);
+  if (!m) return translateRefs(raw);
+  const n = Number(m[1]);
+  const whatRaw = m[2].trim();
+  const tail = m[3] || '';
+  const rest = tail ? ': ' + translateTail(tail) : '';
+  if (/^locked doors?$/i.test(whatRaw)) {
+    return `${n} ${pluralRu(n, 'запертая дверь', 'запертые двери', 'запертых дверей')}${rest}`;
+  }
+  if (/^safes?$/i.test(whatRaw)) {
+    return `${n} ${pluralRu(n, 'сейф', 'сейфа', 'сейфов')}${rest}`;
+  }
+  if (/^display cases?$/i.test(whatRaw)) {
+    return `${n} ${pluralRu(n, 'витрина', 'витрины', 'витрин')}${rest}`;
+  }
+  if (/^unlocked cupboards? to search$/i.test(whatRaw)) {
+    return `${n} ${pluralRu(n, 'незапертый шкаф', 'незапертых шкафа', 'незапертых шкафов')} на обыск`;
+  }
+  if (/^security panels?$/i.test(whatRaw)) {
+    return `${n} ${pluralRu(n, 'панель сигнализации', 'панели сигнализации', 'панелей сигнализации')}${rest}`;
+  }
+  if (/^deposit box(es)?$/i.test(whatRaw)) {
+    return `${n} ${pluralRu(n, 'банковская ячейка', 'банковские ячейки', 'банковских ячеек')}${rest}`;
+  }
+  return translateRefs(raw);
+}
+
+function translateBringItem(text) {
+  return translateRefs(text);
+}
+
 const norm = s =>
   String(s || '')
     .toLowerCase()
@@ -222,14 +412,50 @@ function main() {
   console.log(`Сетов с метаданными Overwolf: ${colMeta}`);
 
   // ---- locations ----
+  let owRu = {};
+  try {
+    owRu = loadWindowVar(path.join(src, 'js', 'i18n', 'ru.js'), 'RRI18N').ru || {};
+  } catch (e) {
+    console.warn('Не удалось загрузить js/i18n/ru.js:', e.message);
+  }
+  const untranslated = [];
+  let ruDesc = 0;
+  let ruInside = 0;
+  let ruBring = 0;
+  const locsRu = owLocations.map(l => {
+    const descRu = owRu[l.desc] || LOC_DESC_RU[l.slug] || l.desc;
+    if (descRu !== l.desc) ruDesc++;
+    else untranslated.push('desc:' + l.slug);
+    const inside = (l.inside || []).map(o => {
+      const textRu = translateInside(o.text);
+      if (textRu !== o.text) ruInside++;
+      else untranslated.push('inside:' + l.slug + ':' + o.text);
+      return Object.assign({}, o, { textRu });
+    });
+    const bring = (l.bring || []).map(b => {
+      const itemRu = translateBringItem(b.item);
+      const whyRu = owRu[b.why] || KEY_WHY_RU[b.why] || b.why;
+      if (itemRu !== b.item) ruBring++;
+      else untranslated.push('bring:' + l.slug + ':' + b.item);
+      return Object.assign({}, b, { itemRu, whyRu });
+    });
+    return Object.assign({}, l, {
+      nameRu: LOC_NAME_RU[l.slug] || l.name,
+      typeRu: LOC_TYPE_RU[l.type] || l.type,
+      descRu,
+      inside,
+      bring,
+    });
+  });
   const locs = {
     source: { name: 'RobRun Companion (Overwolf)', author: 'Overstudio', version: '1.2.1', url: 'https://www.overwolf.com/app/overstudio-robrun_companion' },
-    note: 'Локации Лути-Бей: что внутри (сейфы, двери, ящики), что взять с собой, лут, число сейфов. Карты — в src/renderer/assets/locations/*.svg.',
-    count: owLocations.length,
-    locations: owLocations,
+    note: 'Локации Лути-Бэй (RU/EN): что внутри (сейфы, двери, ящики), что взять с собой, лут, число сейфов, принадлежность к бизнесам клана. Карты — в src/renderer/assets/locations/*.svg.',
+    count: locsRu.length,
+    locations: locsRu,
   };
   fs.writeFileSync(path.join(ROOT, 'data', 'locations.json'), JSON.stringify(locs, null, 2), 'utf8');
-  console.log(`Локаций сохранено: ${owLocations.length}`);
+  console.log(`Локаций сохранено: ${locsRu.length}; переводов: описаний ${ruDesc}, «внутри» ${ruInside}, «взять с собой» ${ruBring}`);
+  if (untranslated.length) console.log('Без перевода:', JSON.stringify(untranslated));
 }
 
 main();

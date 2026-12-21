@@ -25,6 +25,7 @@
           <button data-tab="collections"><i>◈</i>Коллекции</button>
           <button data-tab="scanner"><i>⌖</i>Сканер</button>
           <button data-tab="runs"><i>➤</i>Забеги</button>
+          <button data-tab="locations"><i>⌂</i>Локации</button>
           <button data-tab="clan"><i>⚑</i>Клан</button>
           <button data-tab="raid"><i>⚿</i>Рейд и тюрьма</button>
           <button data-tab="settings"><i>⚙</i>Настройки</button>
@@ -519,6 +520,33 @@
           </div>
         </section>
 
+        <!-- ============================== ЛОКАЦИИ ============================== -->
+        <section id="tab-locations" class="tab">
+          <div class="card" id="loc-browser">
+            <div class="card-head">
+              <h2>Локации Лути-Бэй</h2>
+              <span class="muted small" id="loc-summary"></span>
+            </div>
+            <div class="row loc-tools">
+              <input id="loc-search" type="search" placeholder="Поиск: название, лут, район…" />
+              <select id="loc-filter" aria-label="Фильтр локаций">
+                <option value="all">Все локации</option>
+                <option value="drill">Нужен мини-бур</option>
+                <option value="safes">Есть сейфы</option>
+                <option value="clan">Бизнесы клана</option>
+              </select>
+              <select id="loc-sort" aria-label="Сортировка">
+                <option value="value">По лучшему луту</option>
+                <option value="safes">По числу сейфов</option>
+                <option value="drill">По сейфам под мини-бур</option>
+                <option value="name">По названию</option>
+              </select>
+            </div>
+            <div id="loc-list" class="loc-grid"></div>
+          </div>
+          <div id="loc-detail"></div>
+        </section>
+
         <!-- ============================== РЕЙД И ТЮРЬМА ============================== -->
         <section id="tab-raid" class="tab">
           <div class="grid two">
@@ -764,6 +792,7 @@
     <div id="toast" class="toast" hidden></div>
     <script src="tabs/lab.js"></script>
     <script src="tabs/clan.js"></script>
+    <script src="tabs/locations.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

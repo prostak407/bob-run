@@ -5,7 +5,7 @@
     "version": "1.2.1",
     "url": "https://www.overwolf.com/app/overstudio-robrun_companion"
   },
-  "note": "Локации Лути-Бей: что внутри (сейфы, двери, ящики), что взять с собой, лут, число сейфов. Карты — в src/renderer/assets/locations/*.svg.",
+  "note": "Локации Лути-Бэй (RU/EN): что внутри (сейфы, двери, ящики), что взять с собой, лут, число сейфов, принадлежность к бизнесам клана. Карты — в src/renderer/assets/locations/*.svg.",
   "count": 38,
   "locations": [
     {
@@ -17,15 +17,18 @@
       "inside": [
         {
           "text": "1 locked door: Keycard (vault, Gallery)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ-карта (хранилище, Галерея)"
         },
         {
           "text": "2 safes: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "2 сейфа: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "1 display case: Glass Cutter, 0 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 витрина: стеклорез, 0 с"
         }
       ],
       "bring": [
@@ -34,21 +37,27 @@
           "id": "vip_key_6",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ-карта (хранилище, Галерея)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 2,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         },
         {
           "item": "Glass Cutter",
           "id": "glass_cutter_1",
           "why": "Opens the display case",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Стеклорез",
+          "whyRu": "Открывает витрину"
         }
       ],
       "loot": [
@@ -64,7 +73,10 @@
       "safes": 2,
       "boxes": 0,
       "doors": 1,
-      "vault": false
+      "vault": false,
+      "nameRu": "Художественная галерея",
+      "typeRu": "Крупный бизнес",
+      "descRu": "Центральная галерея Looty Bay с бесценными произведениями искусства."
     },
     {
       "slug": "hubbunker",
@@ -78,7 +90,10 @@
       "safes": 0,
       "boxes": 0,
       "doors": 0,
-      "vault": false
+      "vault": false,
+      "nameRu": "Бункер",
+      "typeRu": "Крупный бизнес",
+      "descRu": "Бункер — крупный бизнес-объект в Лути-Бэй."
     },
     {
       "slug": "city-mini-market-east",
@@ -89,23 +104,28 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 safe: Safe Key (Convenience Store, Central Downtown)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: Ключ от сейфа (Мини-маркет, Центральный Даунтаун)"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "4 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "4 незапертых шкафа на обыск"
         }
       ],
       "bring": [
@@ -114,14 +134,18 @@
           "id": "safe_key_8",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от сейфа (Мини-маркет, Центральный Даунтаун)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 2,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -135,7 +159,10 @@
       "safes": 1,
       "boxes": 0,
       "doors": 2,
-      "vault": false
+      "vault": false,
+      "nameRu": "Мини-маркет (Деловой район)",
+      "typeRu": "Малый бизнес",
+      "descRu": "Магазинчик в деловом районе Looty Bay."
     },
     {
       "slug": "city-mini-market-east-bridge",
@@ -146,31 +173,38 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: Room Key (Convenience Store, Sunny Beach)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ от комнаты (Мини-маркет, Санни-Бич)"
         },
         {
           "text": "1 safe: Safe Key (Convenience Store, Sunny Beach)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: Ключ от сейфа (Мини-маркет, Санни-Бич)"
         },
         {
           "text": "1 safe: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "6 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "6 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -179,28 +213,36 @@
           "id": "room_key_11",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от комнаты (Мини-маркет, Санни-Бич)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Safe Key (Convenience Store, Sunny Beach)",
           "id": "safe_key_9",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от сейфа (Мини-маркет, Санни-Бич)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 1,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -214,7 +256,10 @@
       "safes": 2,
       "boxes": 0,
       "doors": 3,
-      "vault": false
+      "vault": false,
+      "nameRu": "Мини-маркет у моста",
+      "typeRu": "Малый бизнес",
+      "descRu": "Магазинчик в деловом районе Looty Bay, у моста."
     },
     {
       "slug": "city-mini-market-west",
@@ -225,31 +270,38 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: Room Key (Convenience Store, Downtown)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ от комнаты (Мини-маркет, Даунтаун)"
         },
         {
           "text": "1 safe: Safe Key (Convenience Store, Northern Downtown)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: Ключ от сейфа (Мини-маркет, Северный Даунтаун)"
         },
         {
           "text": "1 safe: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "6 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "6 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -258,28 +310,36 @@
           "id": "room_key_10",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от комнаты (Мини-маркет, Даунтаун)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Safe Key (Convenience Store, Northern Downtown)",
           "id": "safe_key_4",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от сейфа (Мини-маркет, Северный Даунтаун)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 1,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -293,7 +353,10 @@
       "safes": 2,
       "boxes": 0,
       "doors": 3,
-      "vault": false
+      "vault": false,
+      "nameRu": "Мини-маркет (Курортный район)",
+      "typeRu": "Малый бизнес",
+      "descRu": "Магазинчик в курортном районе Looty Bay."
     },
     {
       "slug": "city-drug-house",
@@ -304,27 +367,33 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: Keycard (locked room, one of the Cottages, Loraine Hills)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ-карта (запертая комната, один из коттеджей, Лорейн-Хиллз)"
         },
         {
           "text": "2 safes: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "2 сейфа: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "9 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "9 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -333,21 +402,27 @@
           "id": "vip_key_3",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ-карта (запертая комната, один из коттеджей, Лорейн-Хиллз)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 2,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 2,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -362,7 +437,10 @@
       "safes": 2,
       "boxes": 0,
       "doors": 3,
-      "vault": false
+      "vault": false,
+      "nameRu": "Коттедж (экзотические растения)",
+      "typeRu": "Здание",
+      "descRu": "Коттедж в элитном районе. Говорят, его владелец обожал всякие экзотические растения."
     },
     {
       "slug": "city-house-6",
@@ -373,27 +451,33 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: Room Key (one of the Cottages, Loraine Hills)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ от комнаты (один из коттеджей, Лорейн-Хиллз)"
         },
         {
           "text": "1 safe: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "9 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "9 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -402,21 +486,27 @@
           "id": "room_key_7",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от комнаты (один из коттеджей, Лорейн-Хиллз)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 2,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -430,7 +520,10 @@
       "safes": 1,
       "boxes": 0,
       "doors": 3,
-      "vault": false
+      "vault": false,
+      "nameRu": "Коттедж № 6",
+      "typeRu": "Здание",
+      "descRu": "Коттедж в элитном районе Looty Bay."
     },
     {
       "slug": "city-house-8",
@@ -441,23 +534,28 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 safe: Safe Key (one of the Cottages, Loraine Hills)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: Ключ от сейфа (один из коттеджей, Лорейн-Хиллз)"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "6 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "6 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -466,14 +564,18 @@
           "id": "safe_key_14",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от сейфа (один из коттеджей, Лорейн-Хиллз)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 2,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -486,7 +588,10 @@
       "safes": 1,
       "boxes": 0,
       "doors": 2,
-      "vault": false
+      "vault": false,
+      "nameRu": "Коттедж № 8",
+      "typeRu": "Здание",
+      "descRu": "Коттедж в элитном районе Looty Bay."
     },
     {
       "slug": "city-electronics-store-east",
@@ -497,19 +602,23 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "4 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "4 незапертых шкафа на обыск"
         }
       ],
       "bring": [
@@ -518,7 +627,9 @@
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 2,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -532,7 +643,10 @@
       "safes": 0,
       "boxes": 0,
       "doors": 2,
-      "vault": false
+      "vault": false,
+      "nameRu": "Магазин электроники: Восток",
+      "typeRu": "Малый бизнес",
+      "descRu": "Восточный филиал магазина Emporium. Здесь продают смартфоны, ноутбуки и другую электронику и бытовую технику."
     },
     {
       "slug": "city-electronics-store-west",
@@ -543,11 +657,13 @@
       "inside": [
         {
           "text": "1 safe: Safe Key (Electronics Store, Sunny Beach)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: Ключ от сейфа (Магазин электроники, Санни-Бич)"
         },
         {
           "text": "2 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "2 незапертых шкафа на обыск"
         }
       ],
       "bring": [
@@ -556,7 +672,9 @@
           "id": "safe_key_13",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от сейфа (Магазин электроники, Санни-Бич)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         }
       ],
       "loot": [
@@ -570,7 +688,10 @@
       "safes": 1,
       "boxes": 0,
       "doors": 0,
-      "vault": false
+      "vault": false,
+      "nameRu": "Магазин электроники: Запад",
+      "typeRu": "Средний бизнес",
+      "descRu": "Западный филиал магазина Emporium. Здесь продают смартфоны, ноутбуки и другую электронику и бытовую технику."
     },
     {
       "slug": "city-luxury-cottage",
@@ -581,23 +702,28 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 safe: break it open or lockpick",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: взломать или открыть отмычкой"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "5 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "5 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -606,7 +732,9 @@
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 2,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -620,7 +748,10 @@
       "safes": 1,
       "boxes": 0,
       "doors": 2,
-      "vault": false
+      "vault": false,
+      "nameRu": "Элитный коттедж",
+      "typeRu": "Здание",
+      "descRu": "Дом — воплощение роскоши и респектабельности."
     },
     {
       "slug": "city-equipment-store-east",
@@ -631,15 +762,18 @@
       "inside": [
         {
           "text": "1 locked door: Room Key (Equipment Store, Downtown)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ от комнаты (Магазин снаряжения, Даунтаун)"
         },
         {
           "text": "2 safes: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "2 сейфа: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "5 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "5 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -648,14 +782,18 @@
           "id": "room_key_4",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от комнаты (Магазин снаряжения, Даунтаун)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 2,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         }
       ],
       "loot": [
@@ -668,7 +806,10 @@
       "safes": 2,
       "boxes": 0,
       "doors": 1,
-      "vault": false
+      "vault": false,
+      "nameRu": "Магазин снаряжения: Восток",
+      "typeRu": "Малый бизнес",
+      "descRu": "Здесь можно купить боеприпасы и защитное снаряжение."
     },
     {
       "slug": "city-equipment-store-west",
@@ -679,15 +820,18 @@
       "inside": [
         {
           "text": "1 locked door: Room Key (Equipment Store, Sunny Beach)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ от комнаты (Магазин снаряжения, Санни-Бич)"
         },
         {
           "text": "2 safes: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "2 сейфа: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "5 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "5 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -696,14 +840,18 @@
           "id": "room_key_2",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от комнаты (Магазин снаряжения, Санни-Бич)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 2,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         }
       ],
       "loot": [
@@ -716,7 +864,10 @@
       "safes": 2,
       "boxes": 0,
       "doors": 1,
-      "vault": false
+      "vault": false,
+      "nameRu": "Магазин снаряжения: Запад",
+      "typeRu": "Малый бизнес",
+      "descRu": "Здесь можно купить боеприпасы и защитное снаряжение."
     },
     {
       "slug": "city-gas-station",
@@ -727,35 +878,43 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: Room Key (left hidden room, Gas Station, Downtown)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ от комнаты (левая тайная комната, Заправка, Даунтаун)"
         },
         {
           "text": "1 locked door: Room Key (right hidden room, Gas Station, Downtown)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ от комнаты (правая тайная комната, Заправка, Даунтаун)"
         },
         {
           "text": "1 safe: Safe Key (Gas Station, Downtown)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: Ключ от сейфа (Заправка, Даунтаун)"
         },
         {
           "text": "3 safes: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "3 сейфа: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "9 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "9 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -764,35 +923,45 @@
           "id": "room_key_5",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от комнаты (левая тайная комната, Заправка, Даунтаун)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Room Key (right hidden room, Gas Station, Downtown)",
           "id": "room_key_6",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от комнаты (правая тайная комната, Заправка, Даунтаун)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Safe Key (Gas Station, Downtown)",
           "id": "safe_key_12",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от сейфа (Заправка, Даунтаун)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 3,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 2,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -808,7 +977,10 @@
       "safes": 4,
       "boxes": 0,
       "doors": 4,
-      "vault": false
+      "vault": false,
+      "nameRu": "Заправка",
+      "typeRu": "Средний бизнес",
+      "descRu": "Заправка с автосервисом — любимое место копов."
     },
     {
       "slug": "city-hotel-grand",
@@ -819,19 +991,23 @@
       "inside": [
         {
           "text": "1 locked door: Keycard (secret warehouse, Grand Hotel, Sunny Beach)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ-карта (секретный склад, Гранд-отель, Санни-Бич)"
         },
         {
           "text": "2 safes: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "2 сейфа: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "1 display case: Jammer, 0 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 витрина: джеммер, 0 с"
         },
         {
           "text": "2 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "2 незапертых шкафа на обыск"
         }
       ],
       "bring": [
@@ -840,21 +1016,27 @@
           "id": "vip_key_1",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ-карта (секретный склад, Гранд-отель, Санни-Бич)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 2,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         },
         {
           "item": "Jammer",
           "id": "auto_flipper_1",
           "why": "Opens the display case",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Джеммер",
+          "whyRu": "Открывает витрину"
         }
       ],
       "loot": [
@@ -871,7 +1053,10 @@
       "safes": 2,
       "boxes": 0,
       "doors": 1,
-      "vault": false
+      "vault": false,
+      "nameRu": "Гранд-отель",
+      "typeRu": "Крупный бизнес",
+      "descRu": "Самый престижный отель Looty Bay. Здесь живут самые влиятельные люди."
     },
     {
       "slug": "city-weapon-shop-east",
@@ -882,15 +1067,18 @@
       "inside": [
         {
           "text": "1 locked door: Room Key (Gun Shop, Downtown)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ от комнаты (Оружейный магазин, Даунтаун)"
         },
         {
           "text": "2 safes: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "2 сейфа: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "6 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "6 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -899,14 +1087,18 @@
           "id": "room_key_3",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от комнаты (Оружейный магазин, Даунтаун)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 2,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         }
       ],
       "loot": [
@@ -920,7 +1112,10 @@
       "safes": 2,
       "boxes": 0,
       "doors": 1,
-      "vault": false
+      "vault": false,
+      "nameRu": "Оружейный магазин: Восток",
+      "typeRu": "Средний бизнес",
+      "descRu": "Восточный филиал оружейного Coastal Eagle с большим выбором оружия."
     },
     {
       "slug": "city-weapon-shop-west",
@@ -931,15 +1126,18 @@
       "inside": [
         {
           "text": "1 locked door: Room Key (Gun Shop, Sunny Beach)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ от комнаты (Оружейный магазин, Санни-Бич)"
         },
         {
           "text": "2 safes: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "2 сейфа: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "6 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "6 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -948,14 +1146,18 @@
           "id": "room_key_1",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от комнаты (Оружейный магазин, Санни-Бич)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 2,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         }
       ],
       "loot": [
@@ -969,7 +1171,10 @@
       "safes": 2,
       "boxes": 0,
       "doors": 1,
-      "vault": false
+      "vault": false,
+      "nameRu": "Оружейный магазин: Запад",
+      "typeRu": "Средний бизнес",
+      "descRu": "Западный филиал оружейного Coastal Eagle с большим выбором оружия."
     },
     {
       "slug": "settlementhangar",
@@ -983,7 +1188,10 @@
       "safes": 0,
       "boxes": 0,
       "doors": 0,
-      "vault": false
+      "vault": false,
+      "nameRu": "Ангар",
+      "typeRu": "Здание",
+      "descRu": "Магнит для преступников и сорвиголов, которым нечего терять. Здесь кланы устанавливают контроль над районом."
     },
     {
       "slug": "city-hospital",
@@ -997,7 +1205,10 @@
       "safes": 0,
       "boxes": 0,
       "doors": 0,
-      "vault": false
+      "vault": false,
+      "nameRu": "Больница",
+      "typeRu": "Здание",
+      "descRu": "Городская больница Лути-Бэй."
     },
     {
       "slug": "city-jewelry-store-east",
@@ -1008,19 +1219,23 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "4 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "4 незапертых шкафа на обыск"
         }
       ],
       "bring": [
@@ -1029,7 +1244,9 @@
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 2,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -1043,7 +1260,10 @@
       "safes": 0,
       "boxes": 0,
       "doors": 2,
-      "vault": false
+      "vault": false,
+      "nameRu": "Ювелирный магазин: Восток",
+      "typeRu": "Средний бизнес",
+      "descRu": "Восточный филиал ювелирного Brittany с уникальными украшениями."
     },
     {
       "slug": "city-jewelry-store-west",
@@ -1054,19 +1274,23 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "4 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "4 незапертых шкафа на обыск"
         }
       ],
       "bring": [
@@ -1075,7 +1299,9 @@
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 2,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -1089,7 +1315,10 @@
       "safes": 0,
       "boxes": 0,
       "doors": 2,
-      "vault": false
+      "vault": false,
+      "nameRu": "Ювелирный магазин: Запад",
+      "typeRu": "Средний бизнес",
+      "descRu": "Западный филиал ювелирного Brittany с уникальными украшениями."
     },
     {
       "slug": "hubbar",
@@ -1103,7 +1332,10 @@
       "safes": 0,
       "boxes": 0,
       "doors": 0,
-      "vault": false
+      "vault": false,
+      "nameRu": "Логово",
+      "typeRu": "Крупный бизнес",
+      "descRu": "Криминальное сердце штата. Бармен Ленни предлагает массу полезных услуг, а за столом рулетки удобно искать новых союзников."
     },
     {
       "slug": "moveplot",
@@ -1117,7 +1349,10 @@
       "safes": 0,
       "boxes": 0,
       "doors": 0,
-      "vault": false
+      "vault": false,
+      "nameRu": "Земельный участок",
+      "typeRu": "Участок",
+      "descRu": "Земельный участок, подходящий для постройки или переноса базы."
     },
     {
       "slug": "drugslab",
@@ -1131,7 +1366,10 @@
       "safes": 0,
       "boxes": 0,
       "doors": 0,
-      "vault": false
+      "vault": false,
+      "nameRu": "Мотель Ленни",
+      "typeRu": "Крупный бизнес",
+      "descRu": "Центр притяжения преступников со всего штата."
     },
     {
       "slug": "city-bank",
@@ -1142,19 +1380,23 @@
       "inside": [
         {
           "text": "1 locked door: ID Card (gold vault, Bank)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: ID-карта (золотое хранилище, Банк)"
         },
         {
           "text": "12 deposit boxes: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "12 банковских ячеек: взломать или открыть отмычкой"
         },
         {
           "text": "3 safes: Mini Drill, hard drill 120 s",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "3 сейфа: мини-бур, сложное сверление 120 с"
         },
         {
           "text": "Vault door: Drill, 5 s to set up, then it opens after 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "Дверь хранилища: бур, 5 с на установку, затем откроется через 60 с"
         }
       ],
       "bring": [
@@ -1163,28 +1405,36 @@
           "id": "vip_key_5",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "ID-карта (золотое хранилище, Банк)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 3,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         },
         {
           "item": "Drill",
           "id": "drill_1",
           "why": "Drills the vault door",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Бур",
+          "whyRu": "Сверлит дверь хранилища"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 12,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -1195,7 +1445,10 @@
       "safes": 3,
       "boxes": 12,
       "doors": 1,
-      "vault": true
+      "vault": true,
+      "nameRu": "Банк Лути-Бэй",
+      "typeRu": "Крупный бизнес",
+      "descRu": "Центральный банк Looty Bay. За дверями крупнейшего банка города — огромное хранилище. Там точно есть что украсть."
     },
     {
       "slug": "playerplot",
@@ -1209,7 +1462,10 @@
       "safes": 0,
       "boxes": 0,
       "doors": 0,
-      "vault": false
+      "vault": false,
+      "nameRu": "Моя база",
+      "typeRu": "Здание",
+      "descRu": "На своей базе можно отмывать деньги, вскрывать груз, пополнять запасы и просто перевести дух."
     },
     {
       "slug": "city-mansion",
@@ -1220,23 +1476,28 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "2 locked doors: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "2 запертые двери: взломать или открыть отмычкой"
         },
         {
           "text": "1 safe: Safe Key (Mansion, Loraine Hills)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: Ключ от сейфа (Особняк, Лорейн-Хиллз)"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "5 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "5 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -1245,14 +1506,18 @@
           "id": "safe_key_7",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от сейфа (Особняк, Лорейн-Хиллз)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 3,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -1266,7 +1531,10 @@
       "safes": 1,
       "boxes": 0,
       "doors": 3,
-      "vault": false
+      "vault": false,
+      "nameRu": "Особняк аристократа",
+      "typeRu": "Здание",
+      "descRu": "Роскошный дорогой особняк в элитном районе."
     },
     {
       "slug": "city-cafe-pier",
@@ -1277,23 +1545,28 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 safe: Safe Key (Café on the pier, Sunny Beach)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: Ключ от сейфа (Кафе на пирсе, Санни-Бич)"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "2 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "2 незапертых шкафа на обыск"
         }
       ],
       "bring": [
@@ -1302,14 +1575,18 @@
           "id": "safe_key_6",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от сейфа (Кафе на пирсе, Санни-Бич)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 2,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -1323,7 +1600,10 @@
       "safes": 1,
       "boxes": 0,
       "doors": 2,
-      "vault": false
+      "vault": false,
+      "nameRu": "Кафе «Морской бриз»",
+      "typeRu": "Малый бизнес",
+      "descRu": "Маленькое уютное кафе на пирсе."
     },
     {
       "slug": "city-parking",
@@ -1337,7 +1617,10 @@
       "safes": 0,
       "boxes": 0,
       "doors": 0,
-      "vault": false
+      "vault": false,
+      "nameRu": "Парковка",
+      "typeRu": "Здание",
+      "descRu": "Большая общественная парковка. Хорошее место, чтобы спрятаться от преследования."
     },
     {
       "slug": "city-parking-east",
@@ -1351,7 +1634,10 @@
       "safes": 0,
       "boxes": 0,
       "doors": 0,
-      "vault": false
+      "vault": false,
+      "nameRu": "Парковка: Восток",
+      "typeRu": "Здание",
+      "descRu": "Большая общественная парковка. Хорошее место, чтобы спрятаться от преследования."
     },
     {
       "slug": "city-pharmacy-shop-east",
@@ -1362,27 +1648,33 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: Room Key (Pharmacy, Sunny Beach)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ от комнаты (Аптека, Санни-Бич)"
         },
         {
           "text": "1 safe: Safe Key (Pharmacy, Sunny Beach)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: Ключ от сейфа (Аптека, Санни-Бич)"
         },
         {
           "text": "1 safe: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "7 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "7 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -1391,28 +1683,36 @@
           "id": "room_key_9",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от комнаты (Аптека, Санни-Бич)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Safe Key (Pharmacy, Sunny Beach)",
           "id": "safe_key_5",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от сейфа (Аптека, Санни-Бич)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 1,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -1424,7 +1724,10 @@
       "safes": 2,
       "boxes": 0,
       "doors": 2,
-      "vault": false
+      "vault": false,
+      "nameRu": "Аптека: Восток",
+      "typeRu": "Малый бизнес",
+      "descRu": "Филиал крупной аптечной сети Looty Bay в деловом районе."
     },
     {
       "slug": "city-pharmacy-shop-west",
@@ -1435,27 +1738,33 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: Room Key (Pharmacy, Sunny Beach)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ от комнаты (Аптека, Санни-Бич)"
         },
         {
           "text": "1 safe: Safe Key (Pharmacy, Sunny Beach)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: Ключ от сейфа (Аптека, Санни-Бич)"
         },
         {
           "text": "1 safe: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "7 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "7 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -1464,28 +1773,36 @@
           "id": "room_key_9",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от комнаты (Аптека, Санни-Бич)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Safe Key (Pharmacy, Sunny Beach)",
           "id": "safe_key_5",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от сейфа (Аптека, Санни-Бич)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 1,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -1499,7 +1816,10 @@
       "safes": 2,
       "boxes": 0,
       "doors": 2,
-      "vault": false
+      "vault": false,
+      "nameRu": "Аптека: Запад",
+      "typeRu": "Малый бизнес",
+      "descRu": "Филиал крупной аптечной сети Looty Bay в курортном районе."
     },
     {
       "slug": "characterplot",
@@ -1513,7 +1833,10 @@
       "safes": 0,
       "boxes": 0,
       "doors": 0,
-      "vault": false
+      "vault": false,
+      "nameRu": "Чужой участок",
+      "typeRu": "Здание",
+      "descRu": "Чужая база. При должных навыках её можно ограбить."
     },
     {
       "slug": "city-police-station",
@@ -1524,19 +1847,23 @@
       "inside": [
         {
           "text": "1 locked door: Keycard (locked room, Police Station)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ-карта (запертая комната, Полицейский участок)"
         },
         {
           "text": "1 locked door: ID Card (armory, Police Station)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: ID-карта (оружейная, Полицейский участок)"
         },
         {
           "text": "3 safes: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "3 сейфа: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "1 unlocked cupboard to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 незапертый шкаф на обыск"
         }
       ],
       "bring": [
@@ -1545,21 +1872,27 @@
           "id": "vip_key_2",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ-карта (запертая комната, Полицейский участок)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "ID Card (armory, Police Station)",
           "id": "vip_key_4",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "ID-карта (оружейная, Полицейский участок)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 3,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         }
       ],
       "loot": [
@@ -1576,7 +1909,10 @@
       "safes": 3,
       "boxes": 0,
       "doors": 2,
-      "vault": false
+      "vault": false,
+      "nameRu": "Полицейский участок",
+      "typeRu": "Здание",
+      "descRu": "Центральное управление полиции Looty Bay. Оплот закона и порядка, где можно поступить на службу или взять мощный арсенал со склада конфиската."
     },
     {
       "slug": "city-hotel-reef",
@@ -1587,27 +1923,33 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: Room Key (one of the Hotels, Sunny Beach)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ от комнаты (один из отелей, Санни-Бич)"
         },
         {
           "text": "1 safe: Safe Key (Reef Hotel, Sunny Beach)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: Ключ от сейфа (Отель Reef, Санни-Бич)"
         },
         {
           "text": "2 safes: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "2 сейфа: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "7 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "7 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -1616,28 +1958,36 @@
           "id": "room_key_12",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от комнаты (один из отелей, Санни-Бич)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Safe Key (Reef Hotel, Sunny Beach)",
           "id": "safe_key_2",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от сейфа (Отель Reef, Санни-Бич)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 2,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 1,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -1651,7 +2001,10 @@
       "safes": 3,
       "boxes": 0,
       "doors": 2,
-      "vault": false
+      "vault": false,
+      "nameRu": "Отель Reef",
+      "typeRu": "Средний бизнес",
+      "descRu": "Синий Reef Hotel с видом на океан."
     },
     {
       "slug": "city-cafe-east",
@@ -1662,23 +2015,28 @@
       "inside": [
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 safe: Safe Key (Café, Downtown)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: Ключ от сейфа (Кафе, Даунтаун)"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "4 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "4 незапертых шкафа на обыск"
         }
       ],
       "bring": [
@@ -1687,14 +2045,18 @@
           "id": "safe_key_11",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от сейфа (Кафе, Даунтаун)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 2,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -1708,7 +2070,10 @@
       "safes": 1,
       "boxes": 0,
       "doors": 2,
-      "vault": false
+      "vault": false,
+      "nameRu": "Кафе «Rusty Burgers»",
+      "typeRu": "Малый бизнес",
+      "descRu": "Уютная бургерная в деловом районе Looty Bay."
     },
     {
       "slug": "city-hotel-seasons",
@@ -1719,23 +2084,28 @@
       "inside": [
         {
           "text": "2 locked doors: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "2 запертые двери: взломать или открыть отмычкой"
         },
         {
           "text": "1 locked door: break it open or lockpick",
-          "alarmed": true
+          "alarmed": true,
+          "textRu": "1 запертая дверь: взломать или открыть отмычкой"
         },
         {
           "text": "1 safe: Safe Key (Seasons Hotel, Sunny Beach)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: Ключ от сейфа (Отель Seasons, Санни-Бич)"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "4 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "4 незапертых шкафа на обыск"
         }
       ],
       "bring": [
@@ -1744,14 +2114,18 @@
           "id": "safe_key_1",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от сейфа (Отель Seasons, Санни-Бич)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Lockpick",
           "id": "lockpick_1",
           "why": "Optional: opens alarmed locks without setting off the alarm",
           "count": 3,
-          "optional": true
+          "optional": true,
+          "itemRu": "Отмычка",
+          "whyRu": "Необязательно: открывает замки с сигнализацией, не поднимая тревогу"
         }
       ],
       "loot": [
@@ -1765,7 +2139,10 @@
       "safes": 1,
       "boxes": 0,
       "doors": 3,
-      "vault": false
+      "vault": false,
+      "nameRu": "Отель Seasons",
+      "typeRu": "Средний бизнес",
+      "descRu": "Жёлтый Seasons Hotel с видом на пирс."
     },
     {
       "slug": "city-strip-club",
@@ -1776,23 +2153,28 @@
       "inside": [
         {
           "text": "1 locked door: Room Key (VIP room, Strip Club)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 запертая дверь: Ключ от комнаты (VIP-комната, Стрип-клуб)"
         },
         {
           "text": "1 safe: Safe Key (Strip Club)",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 сейф: Ключ от сейфа (Стрип-клуб)"
         },
         {
           "text": "2 safes: Mini Drill, easy drill 60 s",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "2 сейфа: мини-бур, лёгкое сверление 60 с"
         },
         {
           "text": "1 security panel: hack in 5 s to turn the alarm off for a while, no item needed",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "1 панель сигнализации: взлом за 5 с временно отключает сигнализацию, предмет не нужен"
         },
         {
           "text": "7 unlocked cupboards to search",
-          "alarmed": false
+          "alarmed": false,
+          "textRu": "7 незапертых шкафов на обыск"
         }
       ],
       "bring": [
@@ -1801,21 +2183,27 @@
           "id": "room_key_13",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от комнаты (VIP-комната, Стрип-клуб)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Safe Key (Strip Club)",
           "id": "safe_key_3",
           "why": "Opens a keyed door or safe here",
           "count": 1,
-          "optional": false
+          "optional": false,
+          "itemRu": "Ключ от сейфа (Стрип-клуб)",
+          "whyRu": "Открывает здесь дверь или сейф с замком"
         },
         {
           "item": "Mini Drill",
           "id": "mini_drill_1",
           "why": "Drills the safes",
           "count": 2,
-          "optional": false
+          "optional": false,
+          "itemRu": "Мини-бур",
+          "whyRu": "Сверлит сейфы"
         }
       ],
       "loot": [
@@ -1831,7 +2219,10 @@
       "safes": 3,
       "boxes": 0,
       "doors": 1,
-      "vault": false
+      "vault": false,
+      "nameRu": "Стрип-клуб",
+      "typeRu": "Крупный бизнес",
+      "descRu": "Клуб, где можно отдохнуть душой и телом."
     }
   ]
 }

@@ -52,6 +52,7 @@ function initStores() {
     timers: make('timers'),
     lab: make('lab'),
     clan: make('clan'),
+    locations: make('locations'),
   };
 }
 
@@ -397,6 +398,7 @@ function registerIpc() {
     inventory: stores.inventory.get(),
     lab: stores.lab.get(),
     clan: stores.clan.get(),
+    locations: stores.locations.get(),
     hotkeys: hotkeyStatus,
     record: { active: !!stores.settings.get().scanner.record, counts: record.counts },
     paths: {
@@ -595,6 +597,23 @@ function runSmokeTest() {
         hotkeyMini: document.querySelector('#hotkey-mini')?.innerText.replace(/\\n/g, ' | '),
       }))()`);
       console.log('[smoke:dashboard]', JSON.stringify(info));
+      const locInfo = await mainWin.webContents.executeJavaScript(`(async () => {
+        document.querySelector('#nav [data-tab="locations"]').click();
+        const cards = document.querySelectorAll('#loc-list .loc-card').length;
+        document.querySelector('#loc-list .loc-card')?.click();
+        await new Promise(r => setTimeout(r, 150));
+        const page = {
+          open: !!document.querySelector('#loc-detail .loc-page'),
+          bring: document.querySelectorAll('#loc-detail .loc-bring-row').length,
+          inside: document.querySelectorAll('#loc-detail .inrow').length,
+          loot: document.querySelectorAll('#loc-detail .loc-loot-row').length,
+          chips: document.querySelectorAll('#loc-detail .loc-chip').length,
+        };
+        document.querySelector('#loc-detail [data-back]')?.click();
+        await new Promise(r => setTimeout(r, 100));
+        return { cards, page, backToList: !document.querySelector('#loc-browser').hidden };
+      })()`);
+      console.log('[smoke:locations]', JSON.stringify(locInfo));
       const overlayInfo = await overlayWin.webContents.executeJavaScript(
         `(() => ({ panelHidden: document.querySelector('#panel').hidden, panelText: document.querySelector('#panel').innerText.slice(0, 80) }))()`,
       );
