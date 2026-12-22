@@ -6,11 +6,13 @@
  *   2. раз в ~300 мс снимает кадр экрана через getUserMedia({chromeMediaSource:'desktop'})
  *      и отправляет его воркеру — тот находит плитки инвентаря и узнаёт предметы по иконкам;
  *   3. рисует неоновые рамки (#highlights .neon) и при наведении курсора на плитку
- *      запрашивает готовую карточку (loot:card) и показывает её через renderIntel из overlay.js.
+ *      запрашивает готовую карточку (loot:card) и показывает её через renderIntel из overlay.js
+ *      (владелец 'loot'); карточка OCR с владельцем 'intel' имеет приоритет и не перетирается.
  *
- * Дополняет OCR-подсказки у курсора (intelTick в main.js): те работают по тексту под
- * курсором и не требуют захвата экрана, а этот слой ловит предметы по картинке.
- * Использует глобальные функции overlay.js (renderIntel, hideIntelCard, showToast).
+ * Дополняет OCR-подсказки у курсора (intel-hover.js + intelTick в main.js): те работают
+ * по тексту под курсором, а этот слой ловит предметы по картинке и не мигает карточкой
+ * от неполных кадров — воркер присылает полный список плиток один раз за кадр.
+ * Использует глобальные функции overlay.js (renderIntel, hideIntelCard, showToast, intelCardOwnerNow).
  */
 (() => {
   const root = document.getElementById('highlights');
@@ -22,6 +24,8 @@
   let busy = false; // воркер ещё обрабатывает предыдущий кадр
   let boxes = []; // найденные плитки в координатах окна
   let shown = null; // id предмета, для которого уже показана карточка
+  let shownBox = null; // плитка, над которой показана карточка (для допуска при мигании распознавания)
+  let cardSeq = 0; // поколение запроса карточки: устаревшие ответы loot:card игнорируются
   let stream = null;
   let starting = false;
 
@@ -88,20 +92,74 @@
     stream?.getTracks().forEach(t => t.stop());
     boxes = [];
     shown = null;
+    shownBox = null;
+    cardSeq++;
     root.innerHTML = '';
-    hideIntelCard();
+    hideIntelCard('loot'); // если карточку сейчас держит OCR-подсказка, её не трогаем
   }
 
-  /** Курсор главного процесса (loot:cursor): показать/скрыть карточку предмета под курсором. */
+  /**
+   * Курсор главного процесса (loot:cursor, ~60 раз в секунду): показать/скрыть карточку
+   * предмета под курсором. Карточка OCR (владелец 'intel') приоритетнее: пока она на
+   * экране, слой подсветки не перетирает её и не гасит; как только OCR её скроет,
+   * подсветка снова покажет свою карточку на следующем тике.
+   */
   async function hover({ x, y }) {
     const b = boxes.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
     const id = b ? b.id : null;
-    if (id === shown) return; // курсор всё ещё над тем же предметом — карточку не перерисовываем
+
+    if (!id) {
+      if (intelCardOwnerNow() === 'intel') {
+        // Карточку показывает OCR — своё состояние сбрасываем, чужую карточку не прячем.
+        shown = null;
+        shownBox = null;
+        return;
+      }
+      // Кадр мог на мгновение не распознать ту же плитку (анимация, перекрытие):
+      // пока курсор в пределах её рамки (с запасом 8px), карточку не прячем.
+      if (
+        shown &&
+        shownBox &&
+        x >= shownBox.x - 8 &&
+        x <= shownBox.x + shownBox.w + 8 &&
+        y >= shownBox.y - 8 &&
+        y <= shownBox.y + shownBox.h + 8
+      ) {
+        return;
+      }
+      if (shown != null) {
+        shown = null;
+        shownBox = null;
+        cardSeq++;
+        hideIntelCard('loot'); // скроет, только если карточка принадлежит подсветке
+      }
+      return;
+    }
+
+    if (id === shown) {
+      shownBox = b; // курсор всё ещё над той же плиткой — карточку не перерисовываем
+      return;
+    }
+    if (intelCardOwnerNow() === 'intel') {
+      shown = null;
+      shownBox = null;
+      return;
+    }
+
     shown = id;
-    if (!id) return hideIntelCard();
+    shownBox = b;
+    const seq = ++cardSeq;
     const card = await window.overlayApi.lootCard(id);
-    if (shown !== id || !card) return; // пока ждали ответ, курсор уже ушёл или карточка не собралась
-    renderIntel({ card, x, y });
+    if (seq !== cardSeq || shown !== id || !card) return; // пока ждали ответ, курсор уже ушёл или карточка не собралась
+    const ok = renderIntel({ card, x, y }, 'loot');
+    if (!ok) {
+      // Карточку перехватил OCR — освобождаем состояние, чтобы позже показать свою.
+      if (intelCardOwnerNow() === 'intel') {
+        shown = null;
+        shownBox = null;
+      }
+      return;
+    }
     // Игровая подсказка стоит слева от ячейки и занимает ~19% ширины экрана: нашу ставим ещё левее.
     const el = document.getElementById('intel-card');
     const W = window.innerWidth;

@@ -10,6 +10,7 @@ const LogWatcher = require('./logwatcher');
 const Scanner = require('./scanner');
 const TrackerService = require('./tracker-service');
 const RRIntel = require('../renderer/intel-core');
+const { IntelHover } = require('./intel-hover');
 const { GAME_LOG_DIR, isLegacyLogDir } = require('./game-log');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -51,18 +52,9 @@ let record = { counts: {} };
 let lastLogCfg = null;
 let lastTrackerCfg = null;
 
-// Режим подсказок при наведении (OCR области у курсора).
-let intelTimer = null;
-let intelIntervalMs = 0;
-let intelBusy = false;
-let intelSeq = 0;
-let intelCardOn = false;
-let intelSentShown = false;
-let intelCardUntil = 0;
-let intelLastCursor = null;
-let intelStillSince = 0;
-let intelMissUntil = 0;
-let intelMissCount = 0;
+// Режим подсказок при наведении: OCR области у курсора (планировщик src/main/intel-hover.js)
+// и живая подсветка предметов по иконкам в оверлее (loot.js).
+let intelHover = null;
 
 const SAVEABLE = ['settings', 'presets', 'collections', 'grow', 'raid', 'jail', 'inventory', 'runs', 'timers'];
 const RESETTABLE = ['settings', 'presets', 'collections', 'items', 'grow', 'raid', 'heists', 'jail', 'inventory', 'lab', 'clan'];
@@ -202,6 +194,7 @@ function createOverlayWindow() {
       overlayWin.showInactive();
       pushOverlayConfig();
       setLoot(intelConfig().hover);
+      if (intelConfig().hover) startIntelLoop(intelConfig().intervalMs);
     }
   });
   overlayWin.on('closed', () => {
@@ -260,8 +253,11 @@ function applySettings() {
   registerHotkeys(s.hotkeys);
   pushOverlayConfig();
 
-  // Режим подсказок при наведении: интервальный опрос курсора/области вокруг него.
+  // Режим подсказок при наведении: OCR-подсказки у курсора + подсветка предметов по иконкам.
+  // Оба слоя включаются и выключаются вместе (Alt+V или галочка в настройках).
   const ic = intelConfig();
+  if (ic.hover) startIntelLoop(ic.intervalMs);
+  else stopIntelLoop();
   setLoot(ic.hover);
 
   const cfgStr = JSON.stringify(s.logWatcher || {});
@@ -333,136 +329,69 @@ function intelOwned() {
   return inv.owned || {};
 }
 
-function hideIntelCard() {
-  intelCardOn = false;
-  intelCardUntil = 0;
-  if (intelSentShown && overlayWin && !overlayWin.isDestroyed() && !overlayWin.webContents.isDestroyed()) {
-    overlayWin.webContents.send('intel:update', { card: null });
-  }
-  intelSentShown = false;
+/**
+ * Создаёт планировщик OCR-подсказок (src/main/intel-hover.js).
+ *
+ * Сканирование области вокруг курсора запускается только когда курсор постоял
+ * delayMs; мелкое дрожание мыши (movePx) и небольшой увод во время OCR (scanPx)
+ * не отменяют подсказку. Показанная карточка держится, пока курсор не уйдёт
+ * дальше keepPx от места показа, — поэтому она не «испаряется» при микродвижениях.
+ */
+function createIntelHover() {
+  const canSend = () =>
+    !!(overlayReady && overlayWin && !overlayWin.isDestroyed() && !overlayWin.webContents.isDestroyed());
+
+  return new IntelHover({
+    getConfig: () => {
+      const c = intelConfig();
+      const canScan = !!(canSend() && !scanning);
+      return { ...c, enabled: !!(c.hover && canScan) };
+    },
+    getCursor: () => screen.getCursorScreenPoint(),
+    getBounds: () => screen.getPrimaryDisplay().bounds,
+    // Вырезает область вокруг точки курсора (с учётом ширины/высоты/смещений из настроек) и читает текст.
+    scan: async (point, cfg) => {
+      const b = screen.getPrimaryDisplay().bounds;
+      const width = Math.min(cfg.width, b.width);
+      const height = Math.min(cfg.height, b.height);
+      const clip = (v, max) => Math.min(max, Math.max(0, v));
+      const rx = clip(point.x - b.x + cfg.offsetX, Math.max(0, b.width - width));
+      const ry = clip(point.y - b.y + cfg.offsetY, Math.max(0, b.height - height));
+      const cap = await scanner.captureRegion({ x: rx, y: ry, width, height });
+      const rec = await scanner.recognizeText(cap.buffer);
+      return (rec && rec.text) || '';
+    },
+    resolve: text => {
+      try {
+        return RRIntel.resolve(text, { data: intelData(), owned: intelOwned() });
+      } catch {
+        return null;
+      }
+    },
+    onShow: payload => {
+      if (canSend()) overlayWin.webContents.send('intel:update', payload);
+    },
+    // Планировщик зовёт onHide только если карточка была показана им же,
+    // поэтому событие не собьёт карточку подсветки по иконкам (loot.js).
+    onHide: () => {
+      if (canSend()) overlayWin.webContents.send('intel:update', { card: null });
+    },
+    ready: () => !!(canSend() && !scanning),
+    now: () => Date.now(),
+  });
 }
 
 function resetIntelTracking() {
-  intelSeq++;
-  intelBusy = false;
-  intelLastCursor = null;
-  intelStillSince = 0;
-  intelMissUntil = 0;
-  intelMissCount = 0;
-  hideIntelCard();
+  if (intelHover) intelHover.reset();
 }
 
 function stopIntelLoop() {
-  if (intelTimer) {
-    clearInterval(intelTimer);
-    intelTimer = null;
-  }
-  intelIntervalMs = 0;
-  resetIntelTracking();
+  if (intelHover) intelHover.stop();
 }
 
 function startIntelLoop(ms) {
-  ms = Math.max(40, Math.min(1000, Number(ms) || 90));
-  if (intelTimer && intelIntervalMs === ms) return;
-  if (intelTimer) clearInterval(intelTimer);
-  intelIntervalMs = ms;
-  intelTimer = setInterval(intelTick, ms);
-}
-
-function intelTick() {
-  if (!overlayReady || !overlayWin || overlayWin.isDestroyed()) return;
-  const cfg = intelConfig();
-  if (!cfg.hover) {
-    if (intelCardOn || intelSentShown || intelLastCursor) resetIntelTracking();
-    return;
-  }
-  const now = Date.now();
-  const cur = screen.getCursorScreenPoint();
-  const display = screen.getPrimaryDisplay();
-  const b = display.bounds;
-  const inPrimary = cur.x >= b.x && cur.x < b.x + b.width && cur.y >= b.y && cur.y < b.y + b.height;
-  if (!inPrimary) {
-    if (intelLastCursor || intelCardOn || intelSentShown) resetIntelTracking();
-    return;
-  }
-
-  // Сдвиг курсора: прячем карточку и ждём, пока курсор остановится.
-  if (!intelLastCursor || Math.abs(cur.x - intelLastCursor.x) > 4 || Math.abs(cur.y - intelLastCursor.y) > 4) {
-    intelLastCursor = { x: cur.x, y: cur.y };
-    intelStillSince = now;
-    intelMissUntil = 0;
-    intelMissCount = 0;
-    intelSeq++;
-    intelBusy = false;
-    hideIntelCard();
-    return;
-  }
-
-  if (intelCardOn) {
-    if (intelCardUntil && now >= intelCardUntil) {
-      hideIntelCard();
-      intelMissCount++;
-      intelMissUntil = intelMissCount >= cfg.maxMisses ? Infinity : now + cfg.missMs;
-    }
-    return;
-  }
-  if (intelBusy || scanning) return;
-  if (now - intelStillSince < cfg.delayMs) return;
-  if (now < intelMissUntil) return;
-
-  const width = Math.min(cfg.width, b.width);
-  const height = Math.min(cfg.height, b.height);
-  const clip = (v, max) => Math.min(max, Math.max(0, v));
-  const rx = clip(cur.x - b.x + cfg.offsetX, Math.max(0, b.width - width));
-  const ry = clip(cur.y - b.y + cfg.offsetY, Math.max(0, b.height - height));
-  const seq = ++intelSeq;
-  intelBusy = true;
-
-  (async () => {
-    let text = '';
-    try {
-      const cap = await scanner.captureRegion({ x: rx, y: ry, width, height });
-      const rec = await scanner.recognizeText(cap.buffer);
-      text = rec.text;
-    } catch {
-      text = '';
-    }
-    if (seq !== intelSeq) return; // курсор сдвинулся / режим выключили / начался скан
-    intelBusy = false;
-    const s = stores.settings.get();
-    if (!s.intel || !s.intel.hover) return;
-    if (!overlayReady || !overlayWin || overlayWin.isDestroyed()) return;
-    const cur2 = screen.getCursorScreenPoint();
-    const moved = Math.abs(cur2.x - cur.x) > 4 || Math.abs(cur2.y - cur.y) > 4;
-    const in2 = cur2.x >= b.x && cur2.x < b.x + b.width && cur2.y >= b.y && cur2.y < b.y + b.height;
-    if (moved || !in2) return;
-
-    let card = null;
-    try {
-      card = RRIntel.resolve(text, { data: intelData(), owned: intelOwned() });
-    } catch {
-      card = null;
-    }
-    if (!card) {
-      intelMissCount++;
-      intelMissUntil = intelMissCount >= cfg.maxMisses ? Infinity : Date.now() + cfg.missMs;
-      return;
-    }
-
-    const ttlSec = cfg.ttlSec;
-    intelCardOn = true;
-    intelCardUntil = ttlSec > 0 ? Date.now() + ttlSec * 1000 : 0;
-    intelSentShown = true;
-    intelMissUntil = 0;
-    overlayWin.webContents.send('intel:update', {
-      card,
-      x: cur2.x - b.x,
-      y: cur2.y - b.y,
-      ttlSec,
-    });
-  })().catch(() => {
-    if (seq === intelSeq) intelBusy = false;
-  });
+  if (!intelHover) intelHover = createIntelHover();
+  intelHover.start(Math.max(40, Math.min(1000, Number(ms) || 90)));
 }
 
 let lootTimer = null;
@@ -773,7 +702,8 @@ function registerIpc() {
       hover: c.hover,
       hotkey: (stores.settings.get().hotkeys && stores.settings.get().hotkeys.intel) || '',
       intervalMs: c.intervalMs,
-      loop: !!intelTimer,
+      loop: !!(intelHover && intelHover.timer),
+      keepPx: intelHover ? intelHover.cfg().keepPx : 0,
     };
   });
 
@@ -1145,6 +1075,22 @@ function runSmokeTest() {
       await sleep(500);
       const intelKeyInfo = await overlayWin.webContents.executeJavaScript(intelQuery);
 
+      // Слои подсказок не должны гасить друг друга: пока карточку показывает OCR ('intel'),
+      // подсветка по иконкам ('loot') не может её перетереть или скрыть.
+      const intelLootCard = RRIntel.card('room_key_1', { data: intelData(), owned: intelOwned() });
+      const intelLayers = await overlayWin.webContents.executeJavaScript(`(() => {
+        const el = document.querySelector('#intel-card');
+        const before = el.innerHTML;
+        const lootShown = renderIntel({ card: ${JSON.stringify(intelLootCard)}, x: 760, y: 560 }, 'loot');
+        const lootHid = hideIntelCard('loot');
+        return {
+          lootShown,
+          lootHid,
+          owner: intelCardOwnerNow(),
+          stillKey: el.innerHTML === before && !el.hidden,
+        };
+      })()`);
+
       const intelSet = RRIntel.resolve('Бутылка Black Pirate', {
         data: intelData(),
         owned: { common_1_1: 1, common_1_4: 1 },
@@ -1163,10 +1109,21 @@ function runSmokeTest() {
       const intelHidden = await overlayWin.webContents.executeJavaScript(
         `(() => { const c = document.querySelector('#intel-card'); return !!c && c.hidden; })()`,
       );
+      // После скрытия OCR-карточки слой подсветки снова может показать и скрыть свою.
+      const intelLootOwn = await overlayWin.webContents.executeJavaScript(`(() => {
+        const el = document.querySelector('#intel-card');
+        const shown = renderIntel({ card: ${JSON.stringify(intelLootCard)}, x: 760, y: 560 }, 'loot');
+        const owner = intelCardOwnerNow();
+        const visible = !el.hidden && el.innerHTML.length > 0;
+        const hid = hideIntelCard('loot');
+        return { shown, owner, visible, hid, ownerAfter: intelCardOwnerNow(), hiddenAfter: el.hidden };
+      })()`);
       console.log(
         '[smoke:intel]',
         JSON.stringify({
           key: intelKeyInfo,
+          layers: intelLayers,
+          lootOwn: intelLootOwn,
           set: intelSetInfo,
           group: intelGroupInfo,
           hiddenAfterNull: intelHidden,
@@ -1424,6 +1381,7 @@ if (!gotLock) {
       cacheDir: path.join(app.getPath('userData'), 'tesseract'),
       onProgress: p => sendAll('scan:progress', p),
     });
+    intelHover = createIntelHover();
 
     timers = new TimerEngine({
       store: stores.timers,
@@ -1464,10 +1422,7 @@ if (!gotLock) {
   });
 
   app.on('will-quit', () => {
-    if (intelTimer) {
-      clearInterval(intelTimer);
-      intelTimer = null;
-    }
+    if (intelHover) intelHover.stop();
     globalShortcut.unregisterAll();
     if (logWatcher) logWatcher.stop();
     if (scanner) scanner.terminate();

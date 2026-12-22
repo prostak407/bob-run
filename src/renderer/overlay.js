@@ -335,6 +335,15 @@ function renderHighlights(payload) {
 const intelCard = $('intel-card');
 let intelHideTimer = null;
 let intelCfgSeen = null;
+// Кто сейчас показывает карточку: 'intel' — OCR-подсказка из main (ключи/события Alt+V),
+// 'loot' — живая подсветка предметов по иконкам (loot.js). Нужен, чтобы слои не гасили
+// и не перетирали карточку друг друга при каждом тике курсора.
+let intelCardOwner = null;
+
+/** Текущий владелец карточки подсказки (читает loot.js перед своей отрисовкой). */
+function intelCardOwnerNow() {
+  return intelCardOwner;
+}
 
 /** Экранирование пользовательских/вики-строк перед вставкой в innerHTML карточки. */
 function escHtml(s) {
@@ -622,32 +631,47 @@ function intelCardHTML(c) {
   return itemHtml(c);
 }
 
-/** Скрывает карточку подсказки и очищает её DOM (вызывается при сдвиге курсора и выключении режима). */
-function hideIntelCard() {
+/**
+ * Скрывает карточку подсказки и очищает её DOM.
+ * source ограничивает скрытие владельцем: 'loot' не трогает карточку OCR, 'intel' —
+ * карточку подсветки. Без source (или при выключении режима) карточка скрывается всегда.
+ * Возвращает true, если карточка действительно была скрыта.
+ */
+function hideIntelCard(source) {
+  if (source && intelCardOwner !== source) return false;
   clearTimeout(intelHideTimer);
   intelHideTimer = null;
   intelCard.hidden = true;
   intelCard.innerHTML = '';
+  intelCardOwner = null;
+  return true;
 }
 
 /**
  * Показ карточки подсказки по событию intel:update { card, x, y, ttlSec }.
+ * source: 'intel' (по умолчанию, OCR из main) или 'loot' (подсветка по иконкам).
+ * Карточка OCR приоритетнее: попытка слоя подсветки перерисовать её игнорируется.
  * Карточка ставится справа-снизу от курсора; если не влезает — слева/сверху от него,
  * затем прижимается к краям экрана с отступом 12px. При ttlSec > 0 скрывается по таймеру.
- * Пустой payload или выключенный intel.hover сразу прячут карточку.
+ * Пустой payload или выключенный intel.hover сразу прячут карточку своего владельца.
+ * Возвращает true, если карточка показана/обновлена.
  */
-function renderIntel(payload) {
-  clearTimeout(intelHideTimer);
-  intelHideTimer = null;
+function renderIntel(payload, source) {
+  const owner = source || 'intel';
+  // Пока на экране карточка OCR, слой подсветки по иконкам её не перетирает.
+  if (owner === 'loot' && intelCardOwner === 'intel' && !intelCard.hidden) return false;
   if (!payload || !payload.card) {
-    hideIntelCard();
-    return;
+    hideIntelCard(owner);
+    return false;
   }
   const c = payload.card;
   if (!cfg.intel || !cfg.intel.hover) {
-    hideIntelCard();
-    return;
+    hideIntelCard(); // режим выключен — прячем карточку любого слоя
+    return false;
   }
+  clearTimeout(intelHideTimer);
+  intelHideTimer = null;
+  intelCardOwner = owner;
   intelCard.style.setProperty('--c', c.color || '#ff9f1c');
   intelCard.innerHTML = intelCardHTML(c);
   intelCard.hidden = false;
@@ -674,9 +698,10 @@ function renderIntel(payload) {
   const ttl = Number(payload.ttlSec) || 0;
   if (ttl > 0) {
     intelHideTimer = setTimeout(() => {
-      intelCard.hidden = true;
+      hideIntelCard(owner);
     }, ttl * 1000);
   }
+  return true;
 }
 
 /** Индикатор режима подсказок в углу: виден, только когда intel.hover включён (с хоткеем Alt+V). */
@@ -748,7 +773,7 @@ api.on('timers:done', doneList => {
 });
 
 api.on('overlay:highlights', renderHighlights);
-api.on('intel:update', renderIntel);
+api.on('intel:update', payload => renderIntel(payload, 'intel'));
 
 /* ------------------------------------------------------------- mouse passthrough */
 
