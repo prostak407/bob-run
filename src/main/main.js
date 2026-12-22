@@ -8,6 +8,7 @@ const TimerEngine = require('./timers');
 const LogWatcher = require('./logwatcher');
 const Scanner = require('./scanner');
 const TrackerService = require('./tracker-service');
+const RRIntel = require('../renderer/intel-core');
 
 const ROOT = path.join(__dirname, '..', '..');
 const DATA_DIR = path.join(ROOT, 'data');
@@ -22,6 +23,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let mainWin = null;
 let overlayWin = null;
+let overlayReady = false;
 let stores = {};
 let timers = null;
 let logWatcher = null;
@@ -32,6 +34,19 @@ let scanning = false;
 let record = { counts: {} };
 let lastLogCfg = null;
 let lastTrackerCfg = null;
+
+// Режим подсказок при наведении (OCR области у курсора).
+let intelTimer = null;
+let intelIntervalMs = 0;
+let intelBusy = false;
+let intelSeq = 0;
+let intelCardOn = false;
+let intelSentShown = false;
+let intelCardUntil = 0;
+let intelLastCursor = null;
+let intelStillSince = 0;
+let intelMissUntil = 0;
+let intelMissCount = 0;
 
 const SAVEABLE = ['settings', 'presets', 'collections', 'grow', 'raid', 'jail', 'inventory', 'runs', 'timers'];
 const RESETTABLE = ['settings', 'presets', 'collections', 'items', 'grow', 'raid', 'heists', 'jail', 'inventory', 'lab', 'clan'];
@@ -150,11 +165,13 @@ function createOverlayWindow() {
   overlayWin.loadFile(path.join(RENDERER_DIR, 'overlay.html'));
   overlayWin.once('ready-to-show', () => {
     if (overlayWin) {
+      overlayReady = true;
       overlayWin.showInactive();
       pushOverlayConfig();
     }
   });
   overlayWin.on('closed', () => {
+    overlayReady = false;
     overlayWin = null;
   });
 }
@@ -165,6 +182,10 @@ function pushOverlayConfig() {
   overlayWin.webContents.send('overlay:config', {
     overlay: s.overlay,
     scanner: { showPrices: !!s.scanner.showPrices, ttlSec: Number(s.scanner.ttlSec) || 12 },
+    intel: {
+      hover: !!(s.intel && s.intel.hover),
+      hotkey: (s.hotkeys && s.hotkeys.intel) || 'Alt+V',
+    },
     sound: !!s.sound,
   });
 }
@@ -178,6 +199,7 @@ function registerHotkeys(hotkeys) {
     scan: () => runScan(),
     overlay: () => toggleOverlayPanel(),
     clear: () => clearHighlights(),
+    intel: () => toggleIntelHover(),
   };
   for (const [key, fn] of Object.entries(actions)) {
     const acc = (hotkeys || {})[key];
@@ -203,6 +225,11 @@ function applySettings() {
   const s = stores.settings.get();
   registerHotkeys(s.hotkeys);
   pushOverlayConfig();
+
+  // Режим подсказок при наведении: интервальный опрос курсора/области вокруг него.
+  const ic = intelConfig();
+  if (ic.hover) startIntelLoop(ic.intervalMs);
+  else stopIntelLoop();
 
   const cfgStr = JSON.stringify(s.logWatcher || {});
   if (cfgStr !== lastLogCfg) {
@@ -236,9 +263,188 @@ function clearHighlights() {
   }
 }
 
+/* ---------------------------------------------------------------- intel (подсказки при наведении) */
+
+function intelConfig() {
+  const s = stores.settings.get();
+  const i = (s && s.intel) || {};
+  const n = (v, d) => {
+    const x = Number(v);
+    return Number.isFinite(x) ? x : d;
+  };
+  const clampN = (v, lo, hi, d) => Math.min(hi, Math.max(lo, n(v, d)));
+  return {
+    hover: !!i.hover,
+    delayMs: clampN(i.delayMs, 80, 3000, 260),
+    ttlSec: clampN(i.ttlSec, 0, 120, 0),
+    width: clampN(i.width, 200, 1600, 620),
+    height: clampN(i.height, 140, 1200, 420),
+    offsetX: clampN(i.offsetX, -800, 400, -80),
+    offsetY: clampN(i.offsetY, -600, 400, -60),
+    intervalMs: clampN(i.intervalMs, 40, 1000, 90),
+    missMs: clampN(i.missMs, 150, 5000, 700),
+    maxMisses: Math.round(clampN(i.maxMisses, 1, 10, 4)),
+  };
+}
+
+function intelData() {
+  return {
+    items: (stores.items.get() && stores.items.get().items) || [],
+    locations: (stores.locations.get() && stores.locations.get().locations) || [],
+    collections: stores.collections.get() || { sets: [], items: [] },
+  };
+}
+
+function intelOwned() {
+  const inv = stores.inventory.get() || {};
+  return inv.owned || {};
+}
+
+function hideIntelCard() {
+  intelCardOn = false;
+  intelCardUntil = 0;
+  if (intelSentShown && overlayWin && !overlayWin.isDestroyed() && !overlayWin.webContents.isDestroyed()) {
+    overlayWin.webContents.send('intel:update', { card: null });
+  }
+  intelSentShown = false;
+}
+
+function resetIntelTracking() {
+  intelSeq++;
+  intelBusy = false;
+  intelLastCursor = null;
+  intelStillSince = 0;
+  intelMissUntil = 0;
+  intelMissCount = 0;
+  hideIntelCard();
+}
+
+function stopIntelLoop() {
+  if (intelTimer) {
+    clearInterval(intelTimer);
+    intelTimer = null;
+  }
+  intelIntervalMs = 0;
+  resetIntelTracking();
+}
+
+function startIntelLoop(ms) {
+  ms = Math.max(40, Math.min(1000, Number(ms) || 90));
+  if (intelTimer && intelIntervalMs === ms) return;
+  if (intelTimer) clearInterval(intelTimer);
+  intelIntervalMs = ms;
+  intelTimer = setInterval(intelTick, ms);
+}
+
+function intelTick() {
+  if (!overlayReady || !overlayWin || overlayWin.isDestroyed()) return;
+  const cfg = intelConfig();
+  if (!cfg.hover) {
+    if (intelCardOn || intelSentShown || intelLastCursor) resetIntelTracking();
+    return;
+  }
+  const now = Date.now();
+  const cur = screen.getCursorScreenPoint();
+  const display = screen.getPrimaryDisplay();
+  const b = display.bounds;
+  const inPrimary = cur.x >= b.x && cur.x < b.x + b.width && cur.y >= b.y && cur.y < b.y + b.height;
+  if (!inPrimary) {
+    if (intelLastCursor || intelCardOn || intelSentShown) resetIntelTracking();
+    return;
+  }
+
+  // Сдвиг курсора: прячем карточку и ждём, пока курсор остановится.
+  if (!intelLastCursor || Math.abs(cur.x - intelLastCursor.x) > 4 || Math.abs(cur.y - intelLastCursor.y) > 4) {
+    intelLastCursor = { x: cur.x, y: cur.y };
+    intelStillSince = now;
+    intelMissUntil = 0;
+    intelMissCount = 0;
+    intelSeq++;
+    intelBusy = false;
+    hideIntelCard();
+    return;
+  }
+
+  if (intelCardOn) {
+    if (intelCardUntil && now >= intelCardUntil) {
+      hideIntelCard();
+      intelMissCount++;
+      intelMissUntil = intelMissCount >= cfg.maxMisses ? Infinity : now + cfg.missMs;
+    }
+    return;
+  }
+  if (intelBusy || scanning) return;
+  if (now - intelStillSince < cfg.delayMs) return;
+  if (now < intelMissUntil) return;
+
+  const width = Math.min(cfg.width, b.width);
+  const height = Math.min(cfg.height, b.height);
+  const clip = (v, max) => Math.min(max, Math.max(0, v));
+  const rx = clip(cur.x - b.x + cfg.offsetX, Math.max(0, b.width - width));
+  const ry = clip(cur.y - b.y + cfg.offsetY, Math.max(0, b.height - height));
+  const seq = ++intelSeq;
+  intelBusy = true;
+
+  (async () => {
+    let text = '';
+    try {
+      const cap = await scanner.captureRegion({ x: rx, y: ry, width, height });
+      const rec = await scanner.recognizeText(cap.buffer);
+      text = rec.text;
+    } catch {
+      text = '';
+    }
+    if (seq !== intelSeq) return; // курсор сдвинулся / режим выключили / начался скан
+    intelBusy = false;
+    const s = stores.settings.get();
+    if (!s.intel || !s.intel.hover) return;
+    if (!overlayReady || !overlayWin || overlayWin.isDestroyed()) return;
+    const cur2 = screen.getCursorScreenPoint();
+    const moved = Math.abs(cur2.x - cur.x) > 4 || Math.abs(cur2.y - cur.y) > 4;
+    const in2 = cur2.x >= b.x && cur2.x < b.x + b.width && cur2.y >= b.y && cur2.y < b.y + b.height;
+    if (moved || !in2) return;
+
+    let card = null;
+    try {
+      card = RRIntel.resolve(text, { data: intelData(), owned: intelOwned() });
+    } catch {
+      card = null;
+    }
+    if (!card) {
+      intelMissCount++;
+      intelMissUntil = intelMissCount >= cfg.maxMisses ? Infinity : Date.now() + cfg.missMs;
+      return;
+    }
+
+    const ttlSec = cfg.ttlSec;
+    intelCardOn = true;
+    intelCardUntil = ttlSec > 0 ? Date.now() + ttlSec * 1000 : 0;
+    intelSentShown = true;
+    intelMissUntil = 0;
+    overlayWin.webContents.send('intel:update', {
+      card,
+      x: cur2.x - b.x,
+      y: cur2.y - b.y,
+      ttlSec,
+    });
+  })().catch(() => {
+    if (seq === intelSeq) intelBusy = false;
+  });
+}
+
+function toggleIntelHover() {
+  const s = stores.settings.get();
+  const next = !(s.intel && s.intel.hover);
+  stores.settings.patch({ intel: { hover: next } });
+  applySettings();
+  sendAll('settings:update', stores.settings.get());
+  return next;
+}
+
 async function runScan() {
   if (scanning || !overlayWin) return;
   scanning = true;
+  resetIntelTracking();
   const s = stores.settings.get();
   const wasVisible = overlayWin.isVisible();
 
@@ -491,6 +697,15 @@ function registerIpc() {
     toggleOverlayPanel();
     return stores.settings.get().overlay.timersVisible;
   });
+  ipcMain.handle('intel:state', () => {
+    const c = intelConfig();
+    return {
+      hover: c.hover,
+      hotkey: (stores.settings.get().hotkeys && stores.settings.get().hotkeys.intel) || '',
+      intervalMs: c.intervalMs,
+      loop: !!intelTimer,
+    };
+  });
 
   ipcMain.handle('scan:run', () => {
     runScan();
@@ -630,6 +845,15 @@ function runSmokeTest() {
 
   setTimeout(async () => {
     try {
+      // Реальный hover-режим на время smoke не нужен: он бы писал в оверлей поверх тестовых карточек.
+      stopIntelLoop();
+      // Для проверки рисуем карточки независимо от сохранённых настроек (в файл не пишем).
+      if (!stores.settings.get().intel) stores.settings.get().intel = {};
+      stores.settings.get().intel.hover = true;
+      if (stores.settings.get().hotkeys && !stores.settings.get().hotkeys.intel) {
+        stores.settings.get().hotkeys.intel = 'Alt+V';
+      }
+      pushOverlayConfig();
       // Иконки коллекций подгружаются лениво — открываем вкладку и прокручиваем к таблице.
       await mainWin.webContents.executeJavaScript(`(() => {
         document.querySelector('#nav [data-tab="collections"]').click();
@@ -813,6 +1037,72 @@ function runSmokeTest() {
         `(() => ({ panelHidden: document.querySelector('#panel').hidden, panelText: document.querySelector('#panel').innerText.slice(0, 80) }))()`,
       );
       console.log('[smoke:overlay]', JSON.stringify(overlayInfo));
+
+      // Подсказки при наведении: движок -> main -> оверлей (ключ, сет, группа, скрытие).
+      const intelQuery = `(() => {
+        const c = document.querySelector('#intel-card');
+        const imgs = c ? Array.from(c.querySelectorAll('img')) : [];
+        return {
+          shown: !!c && !c.hidden,
+          name: c?.querySelector('.ic-name')?.textContent || '',
+          sub: c?.querySelector('.ic-sec-h span')?.textContent || '',
+          icon: c?.querySelector('.ic-ico img')?.naturalWidth || 0,
+          kpis: c?.querySelectorAll('.ic-kpi').length || 0,
+          bullets: c?.querySelectorAll('.ic-bullets li').length || 0,
+          bring: c?.querySelectorAll('.ic-bring-row').length || 0,
+          loot: c?.querySelectorAll('.ic-loot-row').length || 0,
+          tiles: c?.querySelectorAll('.ic-tile').length || 0,
+          tilesOn: c?.querySelectorAll('.ic-tile.on').length || 0,
+          tilesMe: c?.querySelectorAll('.ic-tile.me').length || 0,
+          kgRows: c?.querySelectorAll('.ic-kg-row').length || 0,
+          empty: c?.querySelector('.ic-empty')?.textContent || '',
+          imgs: imgs.length,
+          imgsLoaded: imgs.filter(i => i.complete && i.naturalWidth > 0).length,
+          haul: c?.querySelector('.ic-kpi .v')?.textContent || '',
+          left: parseInt(c?.style.left || '-1', 10),
+          top: parseInt(c?.style.top || '-1', 10),
+          pill: !!document.querySelector('#intel-pill') && !document.querySelector('#intel-pill').hidden,
+          pillText: (document.querySelector('#intel-pill')?.textContent || '').replace(/\\s+/g, ' ').trim(),
+          toast: document.querySelector('#toast')?.hidden ? '' : document.querySelector('#toast')?.textContent || '',
+        };
+      })()`;
+
+      const intelKey = RRIntel.resolve('Room Key (left hidden room, Gas Station, Downtown)', {
+        data: intelData(),
+        owned: intelOwned(),
+      });
+      overlayWin.webContents.send('intel:update', { card: intelKey, x: 520, y: 320, ttlSec: 0 });
+      await sleep(500);
+      const intelKeyInfo = await overlayWin.webContents.executeJavaScript(intelQuery);
+
+      const intelSet = RRIntel.resolve('Бутылка Black Pirate', {
+        data: intelData(),
+        owned: { common_1_1: 1, common_1_4: 1 },
+      });
+      overlayWin.webContents.send('intel:update', { card: intelSet, x: 940, y: 560, ttlSec: 0 });
+      await sleep(400);
+      const intelSetInfo = await overlayWin.webContents.executeJavaScript(intelQuery);
+
+      const intelGroup = RRIntel.resolve('Safe Key', { data: intelData(), owned: intelOwned() });
+      overlayWin.webContents.send('intel:update', { card: intelGroup, x: 300, y: 200, ttlSec: 0 });
+      await sleep(400);
+      const intelGroupInfo = await overlayWin.webContents.executeJavaScript(intelQuery);
+
+      overlayWin.webContents.send('intel:update', { card: null });
+      await sleep(150);
+      const intelHidden = await overlayWin.webContents.executeJavaScript(
+        `(() => { const c = document.querySelector('#intel-card'); return !!c && c.hidden; })()`,
+      );
+      console.log(
+        '[smoke:intel]',
+        JSON.stringify({
+          key: intelKeyInfo,
+          set: intelSetInfo,
+          group: intelGroupInfo,
+          hiddenAfterNull: intelHidden,
+          ipc: { hover: intelConfig().hover, hotkey: (stores.settings.get().hotkeys || {}).intel || '' },
+        }),
+      );
     } catch (e) {
       console.log('[smoke:error]', String(e));
     }
@@ -1104,6 +1394,10 @@ if (!gotLock) {
   });
 
   app.on('will-quit', () => {
+    if (intelTimer) {
+      clearInterval(intelTimer);
+      intelTimer = null;
+    }
     globalShortcut.unregisterAll();
     if (logWatcher) logWatcher.stop();
     if (scanner) scanner.terminate();

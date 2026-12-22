@@ -474,6 +474,12 @@
                 редкости и средняя цена скупщика); распознаются русские и английские названия.
                 Пока окно сканирует, оверлей прячется на долю секунды, чтобы не попасть в кадр.
               </p>
+              <p>
+                <b>Alt+V</b> — подсказки при наведении: когда курсор замирает, приложение читает
+                область вокруг него и показывает карточку ключа (где использовать, что взять, сколько
+                даёт хаул), предмета коллекции (сет, прогресс «есть», выплата) или каталога. Карточка
+                исчезает, как только курсор сдвинулся.
+              </p>
               <div class="row">
                 <button id="btn-scan2" class="btn primary">Сканировать сейчас</button>
                 <button id="btn-scan-clear" class="btn ghost">Убрать подсветку (Alt+X)</button>
@@ -486,6 +492,10 @@
               <label class="switch"
                 ><input type="checkbox" id="sc-prices" /><span></span> Показывать цену на
                 подсветке</label
+              >
+              <label class="switch"
+                ><input type="checkbox" id="sc-intel-hover" /><span></span> Подсказки при наведении
+                — читать область у курсора (Alt+V)</label
               >
               <div class="form-row">
                 <label
@@ -759,6 +769,10 @@
                 /></label>
                 <label
                   >Убрать подсветку <input id="hk-clear" type="text" placeholder="Alt+X"
+                /></label>
+                <label
+                  >Подсказки при наведении
+                  <input id="hk-intel" type="text" placeholder="Alt+V"
                 /></label>
               </div>
               <button id="hk-save" class="btn primary">Сохранить хоткеи</button>

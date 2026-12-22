@@ -288,7 +288,7 @@ function switchTab(tab) {
 
 function renderHotkeys() {
   const h = S.hotkeys || {};
-  const names = { scan: 'Скан', overlay: 'Таймеры', clear: 'Сброс' };
+  const names = { scan: 'Скан', overlay: 'Таймеры', clear: 'Сброс', intel: 'Подсказки' };
   $('#kb-scan').textContent = (h.scan && h.scan.accelerator) || 'Alt+F';
   $('#hotkey-mini').innerHTML = Object.keys(names)
     .map(k => {
@@ -303,7 +303,7 @@ function renderHotkeys() {
 
   const box = $('#hk-status');
   if (box) {
-    const labels = { scan: 'Сканировать', overlay: 'Показать/скрыть таймеры', clear: 'Убрать подсветку' };
+    const labels = { scan: 'Сканировать', overlay: 'Показать/скрыть таймеры', clear: 'Убрать подсветку', intel: 'Подсказки при наведении' };
     box.innerHTML = Object.keys(labels)
       .map(k => {
         const s = h[k] || {};
@@ -320,6 +320,7 @@ function syncSettingsControls() {
   $('#hk-scan').value = (s.hotkeys && s.hotkeys.scan) || '';
   $('#hk-overlay').value = (s.hotkeys && s.hotkeys.overlay) || '';
   $('#hk-clear').value = (s.hotkeys && s.hotkeys.clear) || '';
+  $('#hk-intel').value = (s.hotkeys && s.hotkeys.intel) || '';
 
   $('#ov-corner').value = (s.overlay && s.overlay.corner) || 'top-right';
   $('#ov-scale').value = num(s.overlay && s.overlay.scale, 1);
@@ -336,6 +337,7 @@ function syncScannerControls() {
   $('#sc-prices').checked = sc.showPrices !== false;
   $('#sc-ttl').value = num(sc.ttlSec, 12);
   $('#sc-conf').value = num(sc.minConfidence, 0.82);
+  $('#sc-intel-hover').checked = !!(S.settings.intel && S.settings.intel.hover);
 }
 
 /* ================================================================ overview */
@@ -2124,6 +2126,10 @@ function bindEvents() {
   $('#sc-conf').addEventListener('change', async e => {
     await updateSettings({ scanner: { minConfidence: Math.min(0.99, Math.max(0.5, num(e.target.value, 0.82))) } });
   });
+  $('#sc-intel-hover').addEventListener('change', async e => {
+    await updateSettings({ intel: { hover: e.target.checked } });
+    toast(e.target.checked ? 'Подсказки при наведении включены' : 'Подсказки при наведении выключены');
+  });
 
   // ---- забеги
   $('#run-buttons').addEventListener('click', e => {
@@ -2188,6 +2194,7 @@ function bindEvents() {
         scan: $('#hk-scan').value.trim(),
         overlay: $('#hk-overlay').value.trim(),
         clear: $('#hk-clear').value.trim(),
+        intel: $('#hk-intel').value.trim(),
       },
     });
     toast('Хоткеи применены');
@@ -2435,10 +2442,14 @@ function bindApiEvents() {
   });
 
   bridge.on('settings:update', s => {
+    const prevHover = !!(S.settings && S.settings.intel && S.settings.intel.hover);
     S.settings = s;
     $optGroupSync();
     renderHotkeys();
     renderOverviewQuick();
+    syncScannerControls();
+    const hover = !!(S.settings.intel && S.settings.intel.hover);
+    if (hover !== prevHover) toast(hover ? 'Подсказки при наведении включены' : 'Подсказки при наведении выключены');
   });
 
   bridge.on('hotkeys:update', h => {

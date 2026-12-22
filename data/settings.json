@@ -2,7 +2,8 @@
   "hotkeys": {
     "scan": "Alt+F",
     "overlay": "Alt+G",
-    "clear": "Alt+X"
+    "clear": "Alt+X",
+    "intel": "Alt+V"
   },
   "overlay": {
     "timersVisible": true,
@@ -16,6 +17,18 @@
     "record": false,
     "showPrices": true,
     "scanAllDisplays": false
+  },
+  "intel": {
+    "hover": true,
+    "delayMs": 260,
+    "ttlSec": 0,
+    "width": 620,
+    "height": 420,
+    "offsetX": -80,
+    "offsetY": -60,
+    "intervalMs": 90,
+    "missMs": 700,
+    "maxMisses": 4
   },
   "logWatcher": {
     "enabled": false,

@@ -4,6 +4,7 @@ const api = window.overlayApi;
 let cfg = {
   overlay: { timersVisible: true, scale: 1, groupTimers: false, corner: 'top-right' },
   scanner: { showPrices: true, ttlSec: 12 },
+  intel: { hover: true, hotkey: 'Alt+V' },
   sound: true,
 };
 
@@ -281,6 +282,328 @@ function renderHighlights(payload) {
   }
 }
 
+/* ------------------------------------------------------------- intel (подсказки при наведении) */
+
+const intelCard = $('intel-card');
+let intelHideTimer = null;
+let intelCfgSeen = null;
+
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+}
+
+function money(n) {
+  return '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+}
+
+function moneyRange(a, b) {
+  const x = Math.round(Number(a) || 0);
+  const y = Math.round(Number(b) || 0);
+  return x === y ? money(x) : `${money(x)} – ${money(y)}`;
+}
+
+function plural(n, one, few, many) {
+  const a = Math.abs(Math.round(Number(n) || 0)) % 100;
+  const b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b === 1) return one;
+  if (b >= 2 && b <= 4) return few;
+  return many;
+}
+
+function tileIcon(src, name, cls) {
+  if (src) return `<img${cls ? ` class="${cls}"` : ''} src="${escHtml(src)}" alt="">`;
+  const ch = String(name || '?').trim().charAt(0).toUpperCase() || '?';
+  return `<span class="ic-noimg">${escHtml(ch)}</span>`;
+}
+
+function cardHead(c, opts) {
+  opts = opts || {};
+  const tag = opts.tag || c.tag || c.category || (c.kind === 'set' ? 'КОЛЛЕКЦИЯ' : 'ПРЕДМЕТ');
+  const rar = c.rarity ? `<span class="ic-rar">${escHtml(c.rarity)}</span>` : '';
+  const rows = [];
+  if (c.sell != null && Number(c.sell) > 0) rows.push(`<span class="ic-price sell">Скупщику <b>${money(c.sell)}</b></span>`);
+  if (c.buy != null && Number(c.buy) > 0) rows.push(`<span class="ic-price buy">У торговца <b>${money(c.buy)}</b></span>`);
+  if (!rows.length && c.priceAvg != null && Number(c.priceAvg) > 0) {
+    rows.push(`<span class="ic-price">Средняя <b>${money(c.priceAvg)}</b></span>`);
+  }
+  if (opts.extraPrice) rows.push(opts.extraPrice);
+  const prices = rows.length ? `<div class="ic-prices">${rows.join('')}</div>` : '';
+  const en = c.nameEn && c.nameEn !== c.name ? `<div class="ic-en">${escHtml(c.nameEn)}</div>` : '';
+  return `<div class="ic-head">
+    <div class="ic-ico">${c.img ? `<img src="${escHtml(c.img)}" alt="">` : escHtml(String(c.name || '?').trim().charAt(0).toUpperCase() || '?')}</div>
+    <div class="ic-main">
+      <div class="ic-tags"><span class="ic-tag">${escHtml(tag)}</span>${rar}</div>
+      <div class="ic-name">${escHtml(c.name || '')}</div>
+      ${en}
+    </div>
+    ${prices}
+  </div>`;
+}
+
+function haulShort(p) {
+  if (!p.haul) return '';
+  return moneyRange(p.haul.min, p.haul.max);
+}
+
+function keyHtml(c) {
+  const p = c.place;
+  let out = cardHead(c);
+  if (!p) return out + '<div class="ic-sec"><div class="ic-empty">Место использования не найдено.</div></div>';
+
+  out += `<div class="ic-sec">
+    <div class="ic-sec-h"><span>Где использовать</span>${p.type ? `<span class="r">${escHtml(p.type)}</span>` : ''}</div>
+    <div class="ic-loc"><span>${escHtml(p.location || p.locationEn || '')}</span>${
+      p.doorRu ? `<span class="ic-door">${escHtml(p.doorRu)}</span>` : ''
+    }</div>`;
+
+  const kpis = [];
+  if (p.haul) {
+    kpis.push(`<div class="ic-kpi ${p.haul.gold ? 'gold' : 'good'}"><span class="k">Хаул</span><span class="v">${moneyRange(p.haul.min, p.haul.max)}</span></div>`);
+    if (p.haul.netMin !== p.haul.min || p.haul.netMax !== p.haul.max) {
+      kpis.push(`<div class="ic-kpi"><span class="k">Чистыми</span><span class="v">${moneyRange(p.haul.netMin, p.haul.netMax)}</span></div>`);
+    }
+    if (Number(p.haul.cost) > 0) {
+      kpis.push(`<div class="ic-kpi warn"><span class="k">Инструменты</span><span class="v">−${money(p.haul.cost)}</span></div>`);
+    }
+  } else {
+    kpis.push('<div class="ic-kpi warn"><span class="k">Хаул</span><span class="v">без оценки</span></div>');
+  }
+  if (kpis.length) out += `<div class="ic-kpis">${kpis.join('')}</div>`;
+
+  const chips = [];
+  if (p.usb > 0) chips.push(`USB: +${p.usb} ${plural(p.usb, 'очко', 'очка', 'очков')}`);
+  if (p.safes > 0) chips.push(`Сейфы: ${p.safes}`);
+  if (p.vault) chips.push('Хранилище банка');
+  if (p.cashPiles) chips.push(`Наличные: ${moneyRange(p.cashPiles.min, p.cashPiles.max)}`);
+  if (p.safeLoot && p.safeLoot.count) {
+    chips.push(`Сейфы (${p.safeLoot.count}): ${moneyRange(p.safeLoot.min, p.safeLoot.max)}`);
+  }
+  if (p.goldBars) {
+    const gb = (p.loot || []).find(l => l.id === 'gold_bar_1');
+    chips.push(`${p.goldBars} ${plural(p.goldBars, 'слиток', 'слитка', 'слитков')}${gb ? ` × ${money(gb.sell)}` : ''}`);
+  }
+  if (p.haul && p.haul.costLabel) chips.push(`Нужно: ${p.haul.costLabel}`);
+  if (chips.length) out += `<div class="ic-chips">${chips.map(x => `<span class="ic-chip">${escHtml(x)}</span>`).join('')}</div>`;
+
+  if (p.bullets && p.bullets.length) {
+    out += `<ul class="ic-bullets">${p.bullets.map(b => `<li>${escHtml(b)}</li>`).join('')}</ul>`;
+  }
+
+  if (p.bring && p.bring.length) {
+    out += `<div class="ic-sec"><div class="ic-sec-h"><span>Взять с собой</span><span class="r">${p.bring.length} ${plural(p.bring.length, 'позиция', 'позиции', 'позиций')}</span></div><div class="ic-rows">`;
+    for (const b of p.bring) {
+      const extra = [];
+      if (b.n > 1) extra.push(`<span class="q">×${b.n}</span>`);
+      if (b.time) extra.push(`<span class="meta">${escHtml(b.time)}</span>`);
+      if (b.usb > 0) extra.push(`<span class="q">+${b.usb} ${plural(b.usb, 'очко', 'очка', 'очков')}</span>`);
+      if (b.opt) extra.push('<span class="meta">необяз.</span>');
+      out += `<div class="ic-bring-row ic-row">${tileIcon(b.img, b.name)}<span class="n">${escHtml(b.name)}</span>${extra.join('')}${
+        Number(b.buy) > 0 ? `<span class="price">${money(b.buy)}</span>` : ''
+      }</div>`;
+    }
+    out += '</div></div>';
+  }
+
+  if (p.loot && p.loot.length) {
+    out += `<div class="ic-sec"><div class="ic-sec-h"><span>Что внутри</span><span class="r">${
+      p.more ? `+ ещё ${p.more}` : `${p.loot.length} ${plural(p.loot.length, 'предмет', 'предмета', 'предметов')}`
+    }</span></div><div class="ic-rows">`;
+    for (const l of p.loot) {
+      out += `<div class="ic-loot-row ic-row">${tileIcon(l.img, l.name)}<span class="n">${escHtml(l.name)}</span><span class="price">${money(l.sell)}</span></div>`;
+    }
+    if (p.more > 0) out += `<div class="ic-empty">…и ещё ${p.more} ${plural(p.more, 'предмет', 'предмета', 'предметов')}</div>`;
+    out += '</div></div>';
+  }
+
+  if (p.nextKeyName || p.nextNoteRu) {
+    out += `<div class="ic-next">${p.nextKeyName ? `<div>Дальше: <b>${escHtml(p.nextKeyName)}</b></div>` : ''}${
+      p.nextNoteRu ? `<div>${escHtml(p.nextNoteRu)}</div>` : ''
+    }</div>`;
+  }
+
+  if (c.twins && c.twins.length) {
+    out += `<div class="ic-chips">${c.twins.map(t => `<span class="ic-chip">Тоже подходит: ${escHtml(t)}</span>`).join('')}</div>`;
+  }
+  if (c.also && c.also.length) {
+    out += `<div class="ic-chips">${c.also.map(t => `<span class="ic-chip">Ещё: ${escHtml(t)}</span>`).join('')}</div>`;
+  }
+  if (c.foundIn && c.foundIn.length) {
+    out += `<div class="ic-chips"><span class="ic-chip">Встречается: ${escHtml(c.foundIn.slice(0, 4).map(f => f.name).join(', '))}</span></div>`;
+  }
+  if (c.descRu || c.desc) {
+    out += `<div class="ic-sec"><div class="ic-desc">${escHtml(c.descRu || c.desc)}</div></div>`;
+  }
+  return out;
+}
+
+function keygroupHtml(c) {
+  const rows = c.rows || [];
+  const max = 8;
+  let out = cardHead({ name: c.title, nameEn: c.titleEn, img: c.img, tag: c.tag });
+  out += `<div class="ic-sec"><div class="ic-sec-h"><span>Где использовать</span><span class="r">${c.count} ${plural(c.count, 'ключ', 'ключа', 'ключей')} · ${rows.length} ${plural(rows.length, 'место', 'места', 'мест')}</span></div><div class="ic-rows">`;
+  for (const r of rows.slice(0, max)) {
+    const drills = (r.bring || []).filter(b => b.kind === 'drill');
+    const drillTxt = drills.length
+      ? drills.map(b => `${b.name}${b.n > 1 ? ` ×${b.n}` : ''}${b.time ? ` · ${b.time}` : ''}`).join(', ')
+      : 'без бура';
+    const sub = [r.location, r.doorRu].filter(Boolean).join(' · ');
+    const extra = [r.usb > 0 ? `USB +${r.usb}` : '', drillTxt].filter(Boolean).join(' · ');
+    const haul = r.haul ? moneyRange(r.haul.min, r.haul.max) : 'без оценки';
+    out += `<div class="ic-kg-row">
+      <div class="ic-kg-top"><span class="ic-kg-name">${escHtml(r.keyName || '')}</span><span class="ic-kg-haul">${haul}</span></div>
+      <div class="ic-kg-sub"><b>${escHtml(sub)}</b>${extra ? ` · ${escHtml(extra)}` : ''}</div>
+    </div>`;
+  }
+  if (rows.length > max) {
+    out += `<div class="ic-empty">…и ещё ${rows.length - max} ${plural(rows.length - max, 'место', 'места', 'мест')} — наведите на конкретный ключ</div>`;
+  }
+  out += '</div></div>';
+  return out;
+}
+
+function placesChips(foundIn, limit) {
+  const list = foundIn || [];
+  if (!list.length) return '';
+  const names = list.slice(0, limit || 6).map(f => f.nameEn && !f.name ? f.nameEn : f.name).filter(Boolean);
+  const more = list.length - names.length;
+  return `<div class="ic-sec"><div class="ic-sec-h"><span>Где найти</span><span class="r">${list.length} ${plural(list.length, 'место', 'места', 'мест')}</span></div><div class="ic-chips">${names
+    .map(n => `<span class="ic-chip">${escHtml(n)}</span>`)
+    .join('')}${more > 0 ? `<span class="ic-chip">+${more}</span>` : ''}</div></div>`;
+}
+
+function setHtml(c) {
+  const s = c.set || {};
+  const items = s.items || [];
+  const pct = s.total ? Math.round((s.have / s.total) * 100) : 0;
+  let out = cardHead(c, { tag: 'КОЛЛЕКЦИЯ' });
+  out += `<div class="ic-sec">
+    <div class="ic-sec-h"><span>Сет «${escHtml(s.name || '')}»</span><span class="r">${s.have}/${s.total}${s.total && s.have >= s.total ? ' — собран' : ''}</span></div>
+    <div class="ic-kpis">
+      <div class="ic-kpi gold"><span class="k">Выплата за сет</span><span class="v">${money(s.payout)}</span></div>
+      <div class="ic-kpi ${s.total && s.have >= s.total ? 'good' : ''}"><span class="k">Собрано</span><span class="v">${s.have} из ${s.total}</span></div>
+      <div class="ic-kpi"><span class="k">Цена коллекции</span><span class="v">${money(c.price)}</span></div>
+    </div>
+    <div class="ic-progress"><i style="width:${pct}%"></i></div>
+    <div class="ic-grid">${items
+      .map(
+        i => `<div class="ic-tile ${i.on ? 'on' : ''} ${i.me ? 'me' : ''}">${tileIcon(i.img, i.name)}<span class="tn">${escHtml(i.name)}${
+          Number(i.qty) > 1 ? ` ×${i.qty}` : ''
+        }</span>${i.on ? '<span class="tm">✓</span>' : ''}</div>`,
+      )
+      .join('')}</div>
+  </div>`;
+  if (c.otherSets && c.otherSets.length) {
+    out += `<div class="ic-sec"><div class="ic-sec-h"><span>Есть и в других сетах</span></div><div class="ic-rows">${c.otherSets
+      .map(
+        o =>
+          `<div class="ic-row"><span class="n">${escHtml(o.name)}</span><span class="meta">${o.have}/${o.total}</span><span class="price">${money(o.payout)}</span></div>`,
+      )
+      .join('')}</div></div>`;
+  }
+  out += placesChips(c.foundIn, 6);
+  if (c.descRu || c.desc) {
+    const d = c.descRu || c.desc;
+    out += `<div class="ic-sec"><div class="ic-desc">${escHtml(d.length > 220 ? d.slice(0, 217) + '…' : d)}</div></div>`;
+  }
+  return out;
+}
+
+function itemHtml(c) {
+  let out = cardHead(c, { tag: c.tag || c.category || 'ПРЕДМЕТ' });
+  const chips = [];
+  if (c.category && c.category !== c.tag && c.tag) chips.push(c.category);
+  if (c.unlock != null && Number(c.unlock) > 0) chips.push(`Открытие: ${money(c.unlock)}`);
+  if (c.priceAvg != null && Number(c.priceAvg) > 0 && Number(c.sell) > 0) chips.push(`Средняя: ${money(c.priceAvg)}`);
+  if (chips.length) out += `<div class="ic-chips">${chips.map(x => `<span class="ic-chip">${escHtml(x)}</span>`).join('')}</div>`;
+  if (c.note) out += `<div class="ic-next"><div>${escHtml(c.note)}</div></div>`;
+  if (c.descRu || c.desc) {
+    const d = c.descRu || c.desc;
+    out += `<div class="ic-sec"><div class="ic-sec-h"><span>Описание</span></div><div class="ic-desc">${escHtml(
+      d.length > 260 ? d.slice(0, 257) + '…' : d,
+    )}</div></div>`;
+  }
+  out += placesChips(c.foundIn, 6);
+  if (c.inSets && c.inSets.length) {
+    out += `<div class="ic-sec"><div class="ic-sec-h"><span>Входит в сеты</span></div><div class="ic-rows">${c.inSets
+      .map(
+        s =>
+          `<div class="ic-row"><span class="n">${escHtml(s.name)}</span><span class="price">${money(s.payout)}</span></div>`,
+      )
+      .join('')}</div></div>`;
+  }
+  return out;
+}
+
+function intelCardHTML(c) {
+  if (c.kind === 'key') return keyHtml(c);
+  if (c.kind === 'keygroup') return keygroupHtml(c);
+  if (c.kind === 'set') return setHtml(c);
+  return itemHtml(c);
+}
+
+function hideIntelCard() {
+  clearTimeout(intelHideTimer);
+  intelHideTimer = null;
+  intelCard.hidden = true;
+  intelCard.innerHTML = '';
+}
+
+function renderIntel(payload) {
+  clearTimeout(intelHideTimer);
+  intelHideTimer = null;
+  if (!payload || !payload.card) {
+    hideIntelCard();
+    return;
+  }
+  const c = payload.card;
+  if (!cfg.intel || !cfg.intel.hover) {
+    hideIntelCard();
+    return;
+  }
+  intelCard.style.setProperty('--c', c.color || '#ff9f1c');
+  intelCard.innerHTML = intelCardHTML(c);
+  intelCard.hidden = false;
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const mx = 12;
+  const my = 12;
+  const ox = 18;
+  const oy = 20;
+  const w = intelCard.offsetWidth;
+  const h = intelCard.offsetHeight;
+  const px = Number(payload.x) || 0;
+  const py = Number(payload.y) || 0;
+  let left = px + ox;
+  let top = py + oy;
+  if (left + w + mx > vw) left = px - w - ox;
+  if (top + h + my > vh) top = py - h - oy;
+  left = Math.min(Math.max(mx, left), Math.max(mx, vw - w - mx));
+  top = Math.min(Math.max(my, top), Math.max(my, vh - h - my));
+  intelCard.style.left = Math.round(left) + 'px';
+  intelCard.style.top = Math.round(top) + 'px';
+
+  const ttl = Number(payload.ttlSec) || 0;
+  if (ttl > 0) {
+    intelHideTimer = setTimeout(() => {
+      intelCard.hidden = true;
+    }, ttl * 1000);
+  }
+}
+
+function renderIntelPill() {
+  const pill = $('intel-pill');
+  const intel = cfg.intel || {};
+  const on = !!intel.hover;
+  pill.hidden = !on;
+  if (on) {
+    pill.innerHTML = `<span class="dot"></span>Подсказки при наведении <kbd>${escHtml(intel.hotkey || 'Alt+V')}</kbd>`;
+  } else {
+    hideIntelCard();
+  }
+}
+
 /* ------------------------------------------------------------- config + events */
 
 function applyConfig() {
@@ -293,14 +616,26 @@ function applyConfig() {
 }
 
 api.on('overlay:config', c => {
+  const prevHover = intelCfgSeen === null ? null : !!(cfg.intel && cfg.intel.hover);
   cfg = {
     ...cfg,
     ...c,
     overlay: { ...cfg.overlay, ...(c.overlay || {}) },
     scanner: { ...cfg.scanner, ...(c.scanner || {}) },
+    intel: { ...(cfg.intel || {}), ...((c && c.intel) || {}) },
   };
   applyConfig();
   renderTimers();
+  renderIntelPill();
+  const hover = !!(cfg.intel && cfg.intel.hover);
+  if (prevHover !== null && prevHover !== hover) {
+    showToast(
+      hover
+        ? 'Подсказки при наведении включены — наведите курсор на ключ или предмет'
+        : 'Подсказки при наведении выключены',
+    );
+  }
+  intelCfgSeen = hover;
 });
 
 api.on('timers:update', payload => {
@@ -321,6 +656,7 @@ api.on('timers:done', doneList => {
 });
 
 api.on('overlay:highlights', renderHighlights);
+api.on('intel:update', renderIntel);
 
 /* ------------------------------------------------------------- mouse passthrough */
 
@@ -336,3 +672,4 @@ document.addEventListener('mouseleave', () => setIgnore(true));
 
 applyConfig();
 renderTimers();
+renderIntelPill();

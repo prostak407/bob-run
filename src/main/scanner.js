@@ -212,6 +212,18 @@ class Scanner {
     this.onProgress = onProgress || (() => {});
     this.worker = null;
     this.workerPromise = null;
+    // Tesseract worker не любит параллельные recognize: и полный скан, и подсказки
+    // при наведении идут через одну очередь.
+    this.ocrChain = Promise.resolve();
+  }
+
+  enqueueOcr(task) {
+    const run = this.ocrChain.then(task, task);
+    this.ocrChain = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
   }
 
   async ensureWorker() {
@@ -275,6 +287,68 @@ class Scanner {
     };
   }
 
+  /**
+   * Снимок небольшой области основного экрана (в DIP-координатах относительно его bounds).
+   * Возвращает PNG-буфер вырезанного куска — OCR получает только окрестность курсора.
+   */
+  async captureRegion(rect) {
+    const display = screen.getPrimaryDisplay();
+    const bounds = display.bounds;
+    const fullW = Math.max(1, bounds.width);
+    const fullH = Math.max(1, bounds.height);
+    const r = rect || {};
+    const x = Math.min(Math.max(0, Math.round(Number(r.x) || 0)), fullW - 1);
+    const y = Math.min(Math.max(0, Math.round(Number(r.y) || 0)), fullH - 1);
+    const w = Math.min(Math.max(1, Math.round(Number(r.width) || 0) || fullW - x), fullW - x);
+    const h = Math.min(Math.max(1, Math.round(Number(r.height) || 0) || fullH - y), fullH - y);
+    const scale = display.scaleFactor || 1;
+
+    const sources = await desktopCapturer.getSources({
+      types: ['screen'],
+      thumbnailSize: {
+        width: Math.round(fullW * scale),
+        height: Math.round(fullH * scale),
+      },
+      fetchWindowIcons: false,
+    });
+    if (!sources.length) throw new Error('Не удалось получить изображение экрана');
+    const source = sources.find(s => String(s.display_id) === String(display.id)) || sources[0];
+    const image = source.thumbnail;
+    if (!image || image.isEmpty()) throw new Error('Снимок экрана пустой');
+    const size = image.getSize();
+    const sx = size.width / fullW;
+    const sy = size.height / fullH;
+    const px = Math.min(size.width - 1, Math.max(0, Math.round(x * sx)));
+    const py = Math.min(size.height - 1, Math.max(0, Math.round(y * sy)));
+    const pw = Math.min(size.width - px, Math.max(1, Math.round(w * sx)));
+    const ph = Math.min(size.height - py, Math.max(1, Math.round(h * sy)));
+    const cropped = image.crop({ x: px, y: py, width: pw, height: ph });
+    if (!cropped || cropped.isEmpty()) throw new Error('Не удалось вырезать область экрана');
+    const csize = cropped.getSize();
+    return {
+      buffer: cropped.toPNG(),
+      imgW: csize.width,
+      imgH: csize.height,
+      dipW: w,
+      dipH: h,
+      x,
+      y,
+      width: w,
+      height: h,
+    };
+  }
+
+  /** Распознать готовый PNG-буфер (например, вырезку вокруг курсора). */
+  async recognizeText(buffer) {
+    const t0 = Date.now();
+    await this.ensureWorker();
+    const res = await this.enqueueOcr(() => this.worker.recognize(buffer, {}, { text: true }));
+    return {
+      text: String((res && res.data && res.data.text) || '').slice(0, 6000),
+      ms: Date.now() - t0,
+    };
+  }
+
   async scan() {
     const cap = await this.capture();
     return this.recognizeCapture(cap);
@@ -283,7 +357,9 @@ class Scanner {
   async recognizeCapture(cap) {
     const t0 = Date.now();
     await this.ensureWorker();
-    const { data } = await this.worker.recognize(cap.buffer, {}, { text: true, blocks: true });
+    const { data } = await this.enqueueOcr(() =>
+      this.worker.recognize(cap.buffer, {}, { text: true, blocks: true }),
+    );
 
     const items = this.getItems();
     const sets = this.getSets();
