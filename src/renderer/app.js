@@ -164,6 +164,14 @@ function catalogItemById(id) {
   return list.find(x => x.id === id || x.owId === id || x.catalogId === id) || null;
 }
 
+/** Картинка позиции коллекции: своя иконка, иначе — иконка связанного предмета каталога. */
+function colItemImg(item) {
+  if (!item) return '';
+  if (item.img) return item.img;
+  const cat = item.catalogId ? catalogItemById(item.catalogId) : null;
+  return itemIcon(cat) || '';
+}
+
 function tabsEach(fn, ...args) {
   for (const t of Object.values(window.RRTabs || {})) {
     if (t && typeof t[fn] === 'function') {
@@ -857,8 +865,9 @@ function renderCollections() {
         .map(item => {
           const isOwned = !!owned[item.id];
           const qty = Math.max(1, num(item.qty, 1));
-          const img = item.img
-            ? `<img class="item-ic" src="${esc(item.img)}" alt="" loading="lazy" title="${esc(
+          const imgSrc = colItemImg(item);
+          const img = imgSrc
+            ? `<img class="item-ic" src="${esc(imgSrc)}" alt="" loading="lazy" title="${esc(
                 [item.rarity, item.category].filter(Boolean).join(' · ') || item.name,
               )}">`
             : `<span class="item-ic no-ic">${esc((item.name || '?').slice(0, 1).toUpperCase())}</span>`;
@@ -913,6 +922,21 @@ function setCardHTML(set) {
       <button class="icon-btn" data-set-del title="Удалить сет">✕</button>
     </div>
     <div class="set-progress"><div style="width:${pct}%"></div></div>
+    ${
+      all.length
+        ? `<div class="set-icons">${all
+            .map(i => {
+              const ic = colItemImg(i);
+              const has = !!ownedMap[i.id];
+              const q = Math.max(1, num(i.qty, 1));
+              const tip = `${i.name}${q > 1 ? ` ×${q}` : ''} · $${money(num(i.price) * q)}${has ? ' · есть' : ' · нет'}`;
+              return `<span class="set-ic${has ? '' : ' miss'}" data-col-ic="${esc(i.id)}" title="${esc(tip)}">${
+                ic ? `<img src="${esc(ic)}" alt="">` : `<b>${esc((i.name || '?').slice(0, 1).toUpperCase())}</b>`
+              }</span>`;
+            })
+            .join('')}</div>`
+        : ''
+    }
     <div class="set-meta"><span><span class="set-cat">${esc(set.category || 'Без категории')}</span> Собрано <b>${owned.length}</b> из <b>${all.length}</b> поз.${totalQty !== all.length ? ` · <b>${money(totalQty)}</b> шт.` : ''}</span><span>Ящик: <b>$${money(payout)}</b></span></div>
     <div class="set-meta">
       <span>Частями: <b>$${money(sumAll)}</b>${owned.length ? ` <span class="ok-text">(есть на $${money(sumOwned)})</span>` : ''}</span>

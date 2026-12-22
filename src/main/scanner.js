@@ -186,7 +186,7 @@ function itemFields(item) {
     priceAvg: item.priceAvg != null ? item.priceAvg : null,
     priceMin: item.priceMin != null ? item.priceMin : null,
     priceMax: item.priceMax != null ? item.priceMax : null,
-    img: item.img || '',
+    img: item.img || item.iconOw || '',
     iconOw: item.iconOw || '',
     colorHint: item.colorHint || '',
     catalogId: item.catalogId || '',
