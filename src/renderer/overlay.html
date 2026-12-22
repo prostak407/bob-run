@@ -10,8 +10,10 @@
     <link rel="stylesheet" href="overlay.css" />
   </head>
   <body>
+    <!-- Слой подсветки: рамки найденных OCR-сканером предметов (.hl) и живой подсветки по иконкам (.neon). Клики не ловит. -->
     <div id="highlights"></div>
 
+    <!-- Панель таймеров в выбранном углу. Только она перехватывает мышь, когда курсор над ней. -->
     <div id="panel" class="panel corner-top-right" hidden>
       <div class="panel-head">
         <span class="dot"></span>
@@ -21,11 +23,15 @@
       <div id="timer-list"></div>
     </div>
 
+    <!-- Индикатор режима подсказок (Alt+V) и карточка предмета/ключа/сета при наведении. -->
     <div id="intel-pill" hidden></div>
     <div id="intel-card" hidden></div>
 
+    <!-- Всплывающее уведомление (готовность таймера, переключение подсказок). -->
     <div id="toast" hidden></div>
 
+    <!-- overlay.js объявляет глобальные renderIntel/hideIntelCard/showToast, ими пользуется loot.js. -->
     <script src="overlay.js"></script>
+    <script src="loot.js"></script>
   </body>
 </html>

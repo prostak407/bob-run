@@ -2,8 +2,8 @@
 const fs = require('fs');
 const path = require('path');
 const T = require('../renderer/tracker-core');
+const { GAME_LOG_DIR, GAME_LOG_FILE, expandEnv, resolveLogDir } = require('./game-log');
 
-const DEFAULT_DIR = '%LOCALAPPDATA%\\Low\\Kefir\\ROB RUN';
 const LIVE_WINDOW_MS = 30000;
 
 /**
@@ -33,15 +33,23 @@ class TrackerService {
   }
 
   expand(p) {
-    if (!p) return '';
-    return String(p)
-      .replace(/%([^%]+)%/g, (m, k) => process.env[k] || m)
-      .replace(/\//g, path.sep);
+    return expandEnv(p);
   }
 
+  /**
+   * Пути к текущему и прошлому логу ROB RUN.
+   * Явно заданный файл важнее папки; если папка в настройках устарела (Roblox,
+   * %LOCALAPPDATA%\Low\...) или не существует — берётся стандартная папка игры.
+   * Прошлый лог лежит рядом с текущим: Player.log → Player-prev.log.
+   */
   resolvePaths(cfg) {
-    const dir = this.expand(cfg.dir || DEFAULT_DIR) || this.expand(DEFAULT_DIR);
-    const cur = cfg.file ? this.expand(cfg.file) : path.join(dir, 'Player.log');
+    let cur;
+    if (cfg.file) {
+      cur = this.expand(cfg.file);
+    } else {
+      const dir = resolveLogDir(cfg.dir) || expandEnv(GAME_LOG_DIR);
+      cur = path.join(dir, GAME_LOG_FILE);
+    }
     const prev = path.join(path.dirname(cur), path.basename(cur).replace(/\.log$/i, '') + '-prev.log');
     return { cur, prev };
   }

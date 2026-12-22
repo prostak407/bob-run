@@ -1,6 +1,20 @@
 'use strict';
+/**
+ * OCR-сканер предметов (главный процесс).
+ *
+ * Полный скан (Alt+F): снимок основного экрана → Tesseract (английская модель, SPARSE_TEXT) →
+ * разбор строк/слов с координатами → нечёткое сопоставление с названиями коллекций и каталога
+ * (RU/EN-алиасы, точное вхождение или расстояние Левенштейна ≥ 0.82) → хиты с bbox в DIP-координатах
+ * экрана, цветом сета/редкости, иконкой и полями каталога для карточки и Record.
+ *
+ * Режим подсказок при наведении использует только captureRegion() + recognizeText():
+ * вырезает область вокруг курсора и отдаёт текст в intel-core.js (main.js).
+ *
+ * Приложение не читает память игры и не эмулирует ввод — только скриншот экрана.
+ */
 const { screen, desktopCapturer } = require('electron');
 
+// tesseract.js тяжёлый и может отсутствовать в урезанной установке — тогда Scanner сообщит об ошибке при старте OCR.
 let tesseract = null;
 try {
   tesseract = require('tesseract.js');
@@ -10,6 +24,7 @@ try {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+/** Нормализация названия для сравнения: нижний регистр, ё→е, только буквы и цифры (пробелы и знаки убираются). */
 function norm(s) {
   return String(s || '')
     .toLowerCase()
@@ -17,6 +32,7 @@ function norm(s) {
     .replace(/[^a-zа-я0-9]/g, '');
 }
 
+/** Расстояние Левенштейна (минимальное число вставок/удалений/замен) — мера схожести строк OCR и базы. */
 function levenshtein(a, b) {
   if (a === b) return 0;
   const m = a.length;
@@ -37,6 +53,7 @@ function levenshtein(a, b) {
   return prev[n];
 }
 
+/** Объединяющая рамка группы слов (для подсветки всей фразы «Ace's Dominion» целиком). */
 function unionBBox(words) {
   const x0 = Math.min(...words.map(w => w.bbox.x0));
   const y0 = Math.min(...words.map(w => w.bbox.y0));
@@ -45,6 +62,11 @@ function unionBBox(words) {
   return { x0, y0, x1, y1 };
 }
 
+/**
+ * Достаёт строки с словами и координатами из результата Tesseract.
+ * Разные версии tesseract.js возвращают blocks → paragraphs → lines → words, либо
+ * плоские lines/words — поддерживаем оба формата, чтобы сканер не зависел от версии.
+ */
 function extractLines(data) {
   const lines = [];
   const push = (words, bbox) => {
@@ -74,11 +96,21 @@ function extractLines(data) {
   return lines;
 }
 
+/** Все варианты названия предмета для OCR: явные aliases или русское и английское названия, без пустых и дублей. */
 function aliasesOf(item) {
   const raw = Array.isArray(item.aliases) && item.aliases.length ? item.aliases : [item.name, item.nameEn];
   return [...new Set(raw.map(s => String(s || '').trim()).filter(Boolean))];
 }
 
+/**
+ * Сопоставляет распознанные строки с базой предметов.
+ * Для каждого предмета перебирает алиасы и окна из 1..N слов строки (N — число слов в алиасе ±1):
+ *  - точное совпадение после norm → 1.0;
+ *  - вхождение алиаса в склеенное окно слов → 0.94;
+ *  - иначе сходство Левенштейна, если ≥ 0.82 (терпит ошибки OCR).
+ * Лучшее окно даёт bbox в пикселях снимка; переводим его в DIP-координаты экрана (× dipW/imgW).
+ * Дубли одного предмета в одной точке (±24px) схлопываются, остаётся лучший score.
+ */
 function matchItems(lines, items, cap) {
   const sx = cap.dipW / cap.imgW;
   const sy = cap.dipH / cap.imgH;
@@ -203,6 +235,11 @@ function itemFields(item) {
   };
 }
 
+/**
+ * Обёртка над Tesseract и захватом экрана. Один экземпляр на приложение:
+ * worker создаётся лениво (первый запуск скачивает eng-модель в cacheDir) и переиспользуется,
+ * а все вызовы recognize идут через очередь enqueueOcr, потому что worker не переносит параллельные задачи.
+ */
 class Scanner {
   constructor({ getItems, getSets, getSettings, cacheDir, onProgress }) {
     this.getItems = getItems;
@@ -217,6 +254,7 @@ class Scanner {
     this.ocrChain = Promise.resolve();
   }
 
+  /** Ставит задачу OCR в последовательную очередь; ошибка одной задачи не ломает следующие. */
   enqueueOcr(task) {
     const run = this.ocrChain.then(task, task);
     this.ocrChain = run.then(
@@ -226,6 +264,10 @@ class Scanner {
     return run;
   }
 
+  /**
+   * Лениво создаёт worker Tesseract (eng, LSTM, режим разреженного текста — удобно для UI игры).
+   * Параллельные вызовы ждут один и тот же промис; при ошибке он сбрасывается для повтора.
+   */
   async ensureWorker() {
     if (this.worker) return this.worker;
     if (!tesseract) throw new Error('Модуль tesseract.js не установлен — сканер недоступен');
@@ -257,6 +299,10 @@ class Scanner {
     return this.workerPromise;
   }
 
+  /**
+   * Полный снимок основного дисплея в физических пикселях (DIP × scaleFactor).
+   * Возвращает PNG-буфер и размеры: imgW/imgH — пиксели снимка, dipW/dipH — логические координаты экрана.
+   */
   async capture() {
     const display = screen.getPrimaryDisplay();
     const dipW = display.bounds.width;
@@ -349,11 +395,17 @@ class Scanner {
     };
   }
 
+  /** Полный цикл: снимок экрана + OCR + сопоставление. */
   async scan() {
     const cap = await this.capture();
     return this.recognizeCapture(cap);
   }
 
+  /**
+   * Распознаёт готовый снимок: Tesseract с блоками (нужны координаты слов) → matchItems →
+   * каждому хиту добавляет название сета и цвет: цвет сета для коллекций, иначе цвет редкости
+   * (colorHint из каталога), иначе оранжевый по умолчанию.
+   */
   async recognizeCapture(cap) {
     const t0 = Date.now();
     await this.ensureWorker();
@@ -377,6 +429,7 @@ class Scanner {
     };
   }
 
+  /** Корректно останавливает worker Tesseract при выходе из приложения. */
   async terminate() {
     if (this.worker) {
       try {

@@ -1,7 +1,8 @@
 'use strict';
-const { app, BrowserWindow, globalShortcut, ipcMain, screen, dialog, shell } = require('electron');
+const { app, desktopCapturer, nativeImage, BrowserWindow, globalShortcut, ipcMain, screen, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
 const JsonStore = require('./store');
 const TimerEngine = require('./timers');
@@ -9,12 +10,27 @@ const LogWatcher = require('./logwatcher');
 const Scanner = require('./scanner');
 const TrackerService = require('./tracker-service');
 const RRIntel = require('../renderer/intel-core');
+const { GAME_LOG_DIR, isLegacyLogDir } = require('./game-log');
 
 const ROOT = path.join(__dirname, '..', '..');
 const DATA_DIR = path.join(ROOT, 'data');
 const RENDERER_DIR = path.join(ROOT, 'src', 'renderer');
 const PRELOAD_DIR = path.join(ROOT, 'src', 'preload');
 const IS_DEV = process.argv.includes('--dev');
+const IS_SMOKE = !!(process.env.RR_SMOKE || process.env.RR_SMOKE_DEEP);
+
+// Smoke-прогоны (RR_SMOKE / RR_SMOKE_DEEP) работают в отдельной временной папке userData:
+// так тесты не портят реальные настройки, коллекции, забеги и статистику пользователя,
+// а заодно проверяют первый запуск на чистых данных из комплекта.
+if (IS_SMOKE) {
+  const smokeDir = process.env.RR_SMOKE_USERDATA || path.join(os.tmpdir(), 'rr-smoke-userdata');
+  try {
+    fs.mkdirSync(smokeDir, { recursive: true });
+    app.setPath('userData', smokeDir);
+  } catch (err) {
+    console.warn('[smoke] не удалось задать userData:', err && err.message);
+  }
+}
 
 // звук таймеров в оверлее без клика пользователя
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -75,6 +91,22 @@ function initStores() {
     locations: ref('locations'),
     tracker: make('tracker'),
   };
+  migrateLogSettings();
+}
+
+/**
+ * Чинит пути к логам в уже сохранённых настройках пользователя.
+ * Прежние версии по умолчанию смотрели в %LOCALAPPDATA%\Roblox\logs (лог-вотчер) и
+ * %LOCALAPPDATA%\Low\Kefir\ROB RUN (трекер, потерян сегмент ..\LocalLow), из-за чего
+ * трекер и автотаймеры не находили Player.log. Заменяем только устаревшие/пустые
+ * значения; осознанно выбранные пользователем пути не трогаем.
+ */
+function migrateLogSettings() {
+  const s = stores.settings.get();
+  const patch = {};
+  if (isLegacyLogDir(s.tracker && s.tracker.dir)) patch.tracker = { dir: GAME_LOG_DIR };
+  if (isLegacyLogDir(s.logWatcher && s.logWatcher.dir)) patch.logWatcher = { dir: GAME_LOG_DIR };
+  if (Object.keys(patch).length) stores.settings.patch(patch);
 }
 
 function sendAll(channel, payload) {
@@ -156,6 +188,7 @@ function createOverlayWindow() {
     },
   });
   overlayWin.setAlwaysOnTop(true, 'screen-saver');
+  overlayWin.setContentProtection(true); // чтобы рамки и карточка не попадали в захват
   overlayWin.setIgnoreMouseEvents(true, { forward: true });
   try {
     overlayWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
@@ -168,6 +201,7 @@ function createOverlayWindow() {
       overlayReady = true;
       overlayWin.showInactive();
       pushOverlayConfig();
+      setLoot(intelConfig().hover);
     }
   });
   overlayWin.on('closed', () => {
@@ -228,8 +262,7 @@ function applySettings() {
 
   // Режим подсказок при наведении: интервальный опрос курсора/области вокруг него.
   const ic = intelConfig();
-  if (ic.hover) startIntelLoop(ic.intervalMs);
-  else stopIntelLoop();
+  setLoot(ic.hover);
 
   const cfgStr = JSON.stringify(s.logWatcher || {});
   if (cfgStr !== lastLogCfg) {
@@ -430,6 +463,41 @@ function intelTick() {
   })().catch(() => {
     if (seq === intelSeq) intelBusy = false;
   });
+}
+
+let lootTimer = null;
+
+function setLoot(on) {
+  if (!overlayReady || !overlayWin || overlayWin.isDestroyed()) return;
+  clearInterval(lootTimer);
+  overlayWin.webContents.send('loot:enable', on);
+  if (!on) return;
+  lootTimer = setInterval(() => {
+    if (!overlayWin || overlayWin.isDestroyed()) return clearInterval(lootTimer);
+    const c = screen.getCursorScreenPoint();
+    const b = screen.getPrimaryDisplay().bounds;
+    overlayWin.webContents.send('loot:cursor', { x: c.x - b.x, y: c.y - b.y });
+  }, 60);
+}
+
+async function lootInit() {
+  const display = screen.getPrimaryDisplay();
+  const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } });
+  const source = sources.find(s => String(s.display_id) === String(display.id)) || sources[0];
+  const data = intelData();
+  const inSets = new Set(data.collections.items.map(i => i.catalogId || i.id));
+  const icons = [];
+  const wanted = [];
+  for (const it of data.items) {
+    const img = nativeImage.createFromPath(path.join(RENDERER_DIR, it.icon || `assets/items/${it.id}.png`));
+    if (img.isEmpty()) continue;
+    const { width, height } = img.getSize();
+    const px = img.toBitmap(); // BGRA -> RGBA
+    for (let i = 0; i < px.length; i += 4) [px[i], px[i + 2]] = [px[i + 2], px[i]];
+    icons.push({ id: it.id, width, height, data: new Uint8Array(px) });
+    if (inSets.has(it.id) || it.owType === 'Key') wanted.push(it.id);
+  }
+  return { sourceId: source.id, icons, wanted };
 }
 
 function toggleIntelHover() {
@@ -697,6 +765,8 @@ function registerIpc() {
     toggleOverlayPanel();
     return stores.settings.get().overlay.timersVisible;
   });
+  ipcMain.handle('loot:init', () => lootInit());
+  ipcMain.handle('loot:card', (_e, id) => RRIntel.card(id, { data: intelData(), owned: intelOwned() }));
   ipcMain.handle('intel:state', () => {
     const c = intelConfig();
     return {

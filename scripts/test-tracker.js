@@ -317,5 +317,35 @@ check('файла нет — ждём без ошибок', () => {
   fs.rmSync(emptyDir, { recursive: true, force: true });
 });
 
+check('устаревшие пути настроек ведут в ROB RUN (LocalLow\\Kefir\\ROB RUN)', () => {
+  // Подменяем USERPROFILE на временный «дом», чтобы не зависеть от установленной игры.
+  const fakeHome = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-tracker-home-'));
+  const realDir = path.join(fakeHome, 'AppData', 'LocalLow', 'Kefir', 'ROB RUN');
+  fs.mkdirSync(realDir, { recursive: true });
+  const savedProfile = process.env.USERPROFILE;
+  process.env.USERPROFILE = fakeHome;
+  try {
+    const s3 = new TrackerService({
+      store: { data: T.blank(), get() { return this.data; }, replace(d) { this.data = d; } },
+      getConfig: () => ({}),
+      onUpdate: () => {},
+    });
+    const expected = path.join(realDir, 'Player.log');
+    // Ошибочный путь из прежних дефолтов (%LOCALAPPDATA%\Low\...) и путь Roblox.
+    assert.strictEqual(s3.resolvePaths({ dir: '%LOCALAPPDATA%\\Low\\Kefir\\ROB RUN', file: '' }).cur, expected);
+    assert.strictEqual(s3.resolvePaths({ dir: '%LOCALAPPDATA%\\Roblox\\logs', file: '' }).cur, expected);
+    assert.strictEqual(s3.resolvePaths({ dir: '', file: '' }).cur, expected);
+    assert.strictEqual(s3.resolvePaths({ dir: '', file: '' }).prev, path.join(realDir, 'Player-prev.log'));
+    // Пользовательский существующий каталог не подменяется стандартным.
+    const custom = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-tracker-custom-'));
+    assert.strictEqual(s3.resolvePaths({ dir: custom, file: '' }).cur, path.join(custom, 'Player.log'));
+    fs.rmSync(custom, { recursive: true, force: true });
+  } finally {
+    if (savedProfile === undefined) delete process.env.USERPROFILE;
+    else process.env.USERPROFILE = savedProfile;
+    fs.rmSync(fakeHome, { recursive: true, force: true });
+  }
+});
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`\nOK: ${passed} проверок пройдено`);

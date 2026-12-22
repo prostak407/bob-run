@@ -28,36 +28,44 @@
     Shotgun: 'Дробовик',
   };
 
+  /** Числовая редкость 1..6 для data-r (цвет рамки/бейджа); 1 — если редкость не задана. */
   function rarityNum(it) {
     if (it.rarityNum) return Number(it.rarityNum);
     if (it.owRarity) return Number(it.owRarity);
     return RARITY_NUM[it.rarity] || 1;
   }
+  /** Ключ фильтра редкости: русское название или 'none' для предметов без редкости. */
   function rarityKey(it) {
     const r = it.rarity || '';
     return r || 'none';
   }
+  /** Снаряжение (оружие/броня/рюкзаки/патроны): помечается «не продавать скупщику». */
   function isGear(it) {
     return (it.owGroup === 'weapons') || GEAR_TYPES.has(it.owType || '');
   }
+  /** Название для показа: русское, если оно переведено (есть кириллица), иначе русское/английское/id. */
   function displayName(it) {
     if (it.nameRu && /[А-Яа-яЁё]/.test(it.nameRu)) return it.nameRu;
     return it.nameRu || it.nameEn || it.id;
   }
+  /** Второе (английское) название для подзаголовка, если оно отличается от основного. */
   function secondName(it) {
     const a = displayName(it);
     const b = it.nameEn || it.nameEnOw || '';
     return b && b !== a ? b : '';
   }
+  /** Иконка предмета (PNG с вики → items-ow → items-rrw); пустая строка, если картинки нет. */
   function iconOf(it) {
     return R().itemIcon(it) || '';
   }
+  /** Строка для поиска: все названия, id, категория, тип, редкость и описание в нижнем регистре. */
   function hay(it) {
     return [it.nameRu, it.nameEn, it.nameEnOw, it.id, it.owId, it.category, it.owType, it.rarity, it.desc]
       .filter(Boolean)
       .join(' ')
       .toLowerCase();
   }
+  // Кэш поисковых строк по id: каталог большой, hay() не пересчитывается на каждое нажатие клавиши.
   let hayCache = new Map();
   function getHay(it) {
     let h = hayCache.get(it.id);
@@ -68,10 +76,12 @@
     return h;
   }
 
+  /** Все предметы каталога из items.json (в состоянии S.items.items). */
   function allItems() {
     return (R().S.items && R().S.items.items) || [];
   }
 
+  /** Однократно заполняет выпадающие списки категорий и редкостей с количеством предметов. */
   function fillSelects() {
     if (selectsFilled) return;
     selectsFilled = true;
@@ -121,6 +131,10 @@
     } catch (e) {}
   }
 
+  /**
+   * Карточка предмета в сетке каталога. Если картинки нет (75 служебных записей без иконки
+   * на вики и в Overwolf), вместо битого img рисуется буквенная заглушка .cat-noic.
+   */
   function card(it) {
     const ic = iconOf(it);
     const r = rarityNum(it);
@@ -138,12 +152,14 @@
     </button>`;
   }
 
+  /** Плитка KPI для страницы предмета (цена, редкость и т.п.). */
   function kpi(label, value, sub = '', cls = '') {
     return `<div class="kpi ${cls}"><div class="k-label">${label}</div><div class="k-value">${value}</div>${
       sub ? `<div class="k-sub">${sub}</div>` : ''
     }</div>`;
   }
 
+  /** Находит сеты коллекций, в которые входит предмет (по любому из id: wiki/ow/catalog). */
   function collectionsOf(it) {
     const cols = R().S.collections || {};
     const ids = new Set([it.id, it.catalogId, it.owId].filter(Boolean));
@@ -157,6 +173,7 @@
     return out;
   }
 
+  /** Теги предмета: редкость, категория, тип оружия/снаряжения, группа Overwolf, пометка «не продавать». */
   function tagList(it) {
     const tags = [];
     if (it.rarity) tags.push(`<span class="tag rar" data-r="${rarityNum(it)}">${esc(it.rarity)}</span>`);
@@ -167,6 +184,7 @@
     return `<span class="loc-tags">${tags.join('')}</span>`;
   }
 
+  /** Блок «Характеристики оружия» (урон, в голову, RPM, магазин) — только для предметов с полем weapon. */
   function weaponBlock(it) {
     const w = it.weapon;
     if (!w) return '';
@@ -183,6 +201,11 @@
     return `<div class="card"><h2>Характеристики оружия</h2><div class="kpis">${cells.join('')}</div></div>`;
   }
 
+  /**
+   * Страница предмета: шапка с иконкой/заглушкой, теги, название, описание и ссылка на вики;
+   * KPI цен (покупка, скупщик и % от покупки, вилка вики, разблокировка, редкость), ТТХ оружия,
+   * блоки «Где найти» (lootIntel) и «Применение» (коллекции, keyIntel, заглушка).
+   */
   function page(it) {
     const ic = iconOf(it);
     const r = rarityNum(it);
@@ -278,6 +301,7 @@
     </div>`;
   }
 
+  /** Перерисовывает вкладку: страницу предмета (open) или отфильтрованный/отсортированный список. */
   function render() {
     if (!bound) return;
     const browser = q('#cat-browser');
@@ -329,6 +353,7 @@
     if (listEl) listEl.innerHTML = arr.map(card).join('') || '<p class="muted">Ничего не найдено. Попробуйте изменить запрос или фильтры.</p>';
   }
 
+  /** Открыть страницу предмета по id/owId/catalogId (из локаций, подсказок, поиска); помнит скролл списка. */
   function showItem(id) {
     const it = allItems().find(x => x.id === id || x.owId === id || x.catalogId === id);
     if (!it) {
@@ -343,6 +368,7 @@
     if (main) main.scrollTop = 0;
   }
 
+  /** Вернуться к списку каталога с прежней прокруткой. */
   function back() {
     open = null;
     render();
@@ -350,6 +376,7 @@
     if (main) main.scrollTop = listTop;
   }
 
+  /** Обработчики один раз: поиск, фильтры, сортировка, клик по карточке и по сету коллекции на странице. */
   function bind() {
     if (bound) return;
     bound = true;

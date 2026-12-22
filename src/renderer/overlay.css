@@ -1,3 +1,12 @@
+/*
+ * Стили прозрачного оверлея поверх игры.
+ *
+ * Документ занимает весь экран и полностью прозрачен; окно Electron не получает клики,
+ * пока курсор не над панелью таймеров (main переключает setIgnoreMouseEvents по IPC overlay:ignore).
+ * Слои по z-index: #highlights (рамки сканера/живой подсветки) → #panel (таймеры) →
+ * #intel-pill / #intel-card (подсказки при наведении) → #toast (уведомления).
+ * Текст всегда светлый на тёмной подложке, чтобы читаться поверх любой сцены игры.
+ */
 * {
   box-sizing: border-box;
 }
@@ -845,3 +854,16 @@ body {
     transform: translate(-50%, 0);
   }
 }
+.neon { position: absolute; box-sizing: border-box; border: 2px solid #39ff14; border-radius: 6px; box-shadow: 0 0 6px 1px #39ff14, inset 0 0 8px #39ff14; }
+.neon.key { border-color: #00e5ff; box-shadow: 0 0 6px 1px #00e5ff, inset 0 0 8px #00e5ff; }
+
+/* Стиль под интерфейс игры: плоская тёмная панель, зелёная шапка, узкий шрифт. */
+#intel-card { font-family: Bahnschrift, 'Roboto Condensed', 'Arial Narrow', sans-serif; background: #3b3d37; border: 0; border-radius: 5px; box-shadow: 0 8px 24px rgba(0,0,0,.45); backdrop-filter: none; }
+.ic-head { background: linear-gradient(#365c2b, #2c3628); border: 0; }
+.ic-name { color: #6dff3f; font-style: italic; text-transform: uppercase; letter-spacing: .2px; }
+.ic-sec, .ic-kpi, .ic-price, .ic-loc, .ic-tag { border: 0; box-shadow: none; border-radius: 3px; }
+.ic-sec-h { color: #f2c14e; }
+#intel-pill::after { content: attr(data-found); margin-left: 8px; opacity: .7; }
+
+.neon.other { border: 1px solid rgba(255,255,255,.55); box-shadow: none; }
+#intel-card { width: 440px; max-width: 440px; max-height: none; transform: scale(1.15); transform-origin: top left; }
