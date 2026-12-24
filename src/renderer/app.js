@@ -1,4 +1,19 @@
 'use strict';
+/**
+ * Контроллер дашборда RobRun Companion (главное окно).
+ *
+ * Здесь живут:
+ *  - общие помощники (форматирование, экранирование, тосты, доступ к window.api);
+ *  - состояние S (копия данных из main: settings, presets, grow, collections, items, runs…);
+ *  - обзор, таймеры, калькулятор Grow Room, коллекции и массовый ввод, вкладка сканера/Record,
+ *    ручной трекер забегов, калькуляторы рейда/тюрьмы, редакторы настроек и шаблонов лога;
+ *  - делегированные обработчики событий и подписки на IPC-события главного процесса.
+ * Вкладки «Статистика», «Локации», «Каталог», «Лаборатория», «Клан» вынесены в tabs/*.js
+ * и подключаются через window.RRTabs; общий API для них — window.RR.
+ *
+ * Данные сохраняются не напрямую в файлы, а через bridge.saveStore(name, data) в main,
+ * который пишет %APPDATA%\RobRun Companion\data\<name>.json.
+ */
 
 const bridge = window.api;
 
@@ -145,6 +160,7 @@ const OUTCOME = {
   unknown: { label: 'Не отмечено', cls: 'ghost' },
 };
 
+/** Частично обновляет настройки: deep-merge в памяти + сохранение через main (settings.json). */
 async function updateSettings(patch) {
   S.settings = mergeDeep(S.settings, patch);
   await bridge.saveStore('settings', S.settings);
@@ -154,11 +170,13 @@ async function updateSettings(patch) {
 
 window.RRTabs = window.RRTabs || {};
 
+/** Иконка предмета каталога: сначала PNG с вики, затем запасная из Overwolf/коллекций. */
 function itemIcon(it) {
   if (!it) return '';
   return it.iconOw || it.icon || it.img || '';
 }
 
+/** Поиск предмета каталога по любому из id (wiki-id, owId, catalogId) — для связей коллекций и локаций. */
 function catalogItemById(id) {
   const list = (S.items && S.items.items) || [];
   return list.find(x => x.id === id || x.owId === id || x.catalogId === id) || null;
@@ -598,6 +616,15 @@ function saveGrowCalc() {
   });
 }
 
+/**
+ * Модель Grow Room по данным rr-wiki (grow.json):
+ *  - цикл = базовые 60 мин / (1 + суммарный бонус скорости улучшений / 100);
+ *  - интервал сбора = max(цикл, частота ручного сбора), т.к. быстрее собрать нельзя;
+ *  - урожай = кусты × (пакеты с куста + бонус водохранилища 50% × среднее 1..2);
+ *  - цена пакета = цена редкости × (1 + бонус известности / 100);
+ *  - дальше доход в час/сутки, вложения на оборудование, окупаемость и прибыль до вайпа.
+ * rarityOverride и upgradesOverride нужны для таблицы сравнения редкостей и комбинаций улучшений.
+ */
 function calcGrowModel(inp, rarityOverride, upgradesOverride) {
   const g = S.grow;
   const rarity = rarityOverride || inp.rarity;
@@ -1004,6 +1031,11 @@ function parseBulkLine(line) {
   return { name, price, qty, nameEn, setName };
 }
 
+/**
+ * Применяет массовый ввод к коллекциям: добавляет новые предметы (и при необходимости сеты)
+ * в S.collections, дубликаты по RU-названию пропускает, затем сохраняет и перерисовывает
+ * вкладку. Возвращает { added, newSets, skipped }, чтобы показать итог пользователю.
+ */
 function applyBulkCollections(text) {
   const cols = S.collections;
   cols.sets = cols.sets || [];
@@ -1603,6 +1635,13 @@ function saveJailCalc() {
   });
 }
 
+/**
+ * Расчёт тюремного срока по правилам rr-wiki (jail.json):
+ *  - 1 год = $500 000 конфискованного имущества, но не больше потолка штата (40 лет);
+ *  - к сроку добавляются накопленные годы (за прошлые сроки) и +10 лет за долг Ленни;
+ *  - общий срок ограничен 1 200 годами; отдельно считаем, сколько денег осталось до
+ *    следующего года, до потолка штата и до общего потолка (для таблицы «что открывается»).
+ */
 function calcJail() {
   const j = S.jail || {};
   const perYear = Math.max(1, num(j.perYear, 500000));
@@ -1779,6 +1818,7 @@ function renderSettings() {
   $('#about-line').textContent = `RobRun Companion v${S.version || '0.1.0'} · фанатский проект · работает офлайн, данные не покидают компьютер`;
 }
 
+/** Статус лог-вотчера из main (log:status): выключен / следит за файлом / ждёт файл / ошибка. */
 function renderLogStatus() {
   const el = $('#lw-status');
   if (!el) return;
@@ -2413,6 +2453,7 @@ function collectPresets() {
   });
 }
 
+/** Загружает последние строки лога ROB RUN для просмотрщика хвоста в настройках шаблонов. */
 async function loadLogTail() {
   const lines = (await bridge.logTail()) || [];
   const pre = $('#lw-tail');

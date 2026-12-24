@@ -41,10 +41,11 @@
       const cw = (x1 - x0 + 1) * S;
       if (cw > minW && cw < maxW) comps.push({ x: x0 * S, y: y0 * S, w: cw, h: (y1 - y0 + 1) * S });
     }
-    // Размер ячейки берём по квадратным (в основном пустым) ячейкам.
+    // Размер ячейки берём по ширине одиночных ячеек: она всегда равна стороне плитки,
+    // а высота тёмной верхушки зависит от редкости (у яркого градиента она короче).
     const sq = [];
     for (const c of comps) {
-      if (c.w < H * 0.12 && c.w / c.h > 0.88 && c.w / c.h < 1.14) sq.push(c.w);
+      if (c.w < H * 0.12 && c.h > c.w * 0.15 && c.h < c.w * 1.4) sq.push(c.w);
     }
     sq.sort((a, b) => a - b);
     const C = sq[sq.length >> 1] || Math.round(H * 0.069);
@@ -485,7 +486,7 @@
   function accept(r, box) {
     if (!r || !r.id) return false;
     if (box && box.h > box.w * 1.5) return r.ncc >= 0.6 && r.diff <= 46;
-    return (r.ncc >= 0.72 && r.diff <= 32) || (r.ncc >= 0.86 && r.diff <= 40) || (r.ncc >= 0.6 && r.diff <= 28);
+    return (r.ncc >= 0.74 && r.diff <= 42) || (r.ncc >= 0.72 && r.diff <= 32) || (r.ncc >= 0.6 && r.diff <= 28);
   }
 
   const api = { findTiles, createMatcher, prepare, cut, accept };

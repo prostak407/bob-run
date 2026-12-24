@@ -2,7 +2,8 @@
 (() => {
   const root = document.getElementById('highlights');
   const video = document.createElement('video');
-  let worker = null, timer = null, busy = false, boxes = [], shown = null, stream = null, starting = false, cursor = null, scale = 1;
+  let worker = null, timer = null, busy = false, boxes = [], shown = null, shownAt = null, shownBox = null, cardSeq = 0;
+  let stream = null, starting = false, cursor = null, scale = 1;
   let running = false, open = false, found = 0, scanDone = null, scaleSeen = 1;
   const nodes = new Map(); // геометрия рамки -> DOM-элемент (переиспользуем, чтобы не пересоздавать каждый кадр)
   const isKeyId = id => /(^|_)(key|lockpick)(_|$)/i.test(id);
@@ -141,7 +142,8 @@
     stream = null;
     video.srcObject = null;
     boxes = [];
-    shown = null;
+    shown = null; shownAt = null; shownBox = null;
+    cardSeq++;
     cursor = null;
     open = false;
     found = 0;
@@ -149,20 +151,57 @@
     root.textContent = '';
     const pill = document.getElementById('intel-pill');
     if (pill) pill.dataset.found = '';
-    hideIntelCard();
+    hideIntelCard('loot'); // карточку OCR-подсказки не трогаем
   }
 
+  /**
+   * Курсор главного процесса (loot:cursor, ~60 раз в секунду): показать/скрыть карточку
+   * предмета под курсором. Карточка OCR (владелец 'intel') приоритетнее: пока она на
+   * экране, слой подсветки её не перетирает и не гасит.
+   */
   async function hover({ x, y }) {
     cursor = { x, y };
     const b = boxes.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
     const id = b ? b.id : null;
-    const at = b ? `${id}@${Math.round(b.x / 20)},${Math.round(b.y / 20)}` : null;
-    if (at === shown) return;
-    shown = at;
-    if (!id) return hideIntelCard();
+
+    if (!id) {
+      if (intelCardOwnerNow() === 'intel') {
+        // Карточку показывает OCR — своё состояние сбрасываем, чужую карточку не прячем.
+        shown = null; shownAt = null; shownBox = null;
+        return;
+      }
+      // Кадр мог на мгновение не распознать ту же плитку (анимация, перекрытие, смена цифр):
+      // пока курсор в пределах её рамки (с запасом 8px), карточку не прячем.
+      if (
+        shown &&
+        shownBox &&
+        x >= shownBox.x - 8 && x <= shownBox.x + shownBox.w + 8 &&
+        y >= shownBox.y - 8 && y <= shownBox.y + shownBox.h + 8
+      ) return;
+      if (shown != null) {
+        shown = null; shownAt = null; shownBox = null;
+        cardSeq++;
+        hideIntelCard('loot'); // скроет, только если карточка принадлежит подсветке
+      }
+      return;
+    }
+
+    const at = `${id}@${Math.round(b.x)},${Math.round(b.y)}`;
+    if (at === shownAt) { shownBox = b; return; }
+    if (intelCardOwnerNow() === 'intel') {
+      // Пока показана OCR-карточка, свою не рисуем; вернёмся, когда она скроется.
+      shown = null; shownAt = null; shownBox = null;
+      return;
+    }
+    shown = id; shownAt = at; shownBox = b;
+    const seq = ++cardSeq;
     const card = await window.overlayApi.lootCard(id);
-    if (shown !== at || !card) return;
-    renderIntel({ card, x, y, ttlSec: 3600 });
+    if (seq !== cardSeq || shownAt !== at || !card) return; // курсор уже ушёл или карточка не собралась
+    const ok = renderIntel({ card, x, y, ttlSec: 3600 }, 'loot');
+    if (!ok) {
+      if (intelCardOwnerNow() === 'intel') { shown = null; shownAt = null; shownBox = null; }
+      return;
+    }
     gameStyle(card);
     // Игровая подсказка стоит слева от ячейки и занимает ~19% ширины экрана: нашу ставим ещё левее.
     const el = document.getElementById('intel-card');

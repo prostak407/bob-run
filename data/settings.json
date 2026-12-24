@@ -32,7 +32,7 @@
   },
   "logWatcher": {
     "enabled": false,
-    "dir": "%LOCALAPPDATA%\\Roblox\\logs",
+    "dir": "%USERPROFILE%\\AppData\\LocalLow\\Kefir\\ROB RUN",
     "file": "",
     "patterns": [
       {
@@ -73,7 +73,7 @@
   },
   "tracker": {
     "enabled": true,
-    "dir": "%LOCALAPPDATA%\\Low\\Kefir\\ROB RUN",
+    "dir": "%USERPROFILE%\\AppData\\LocalLow\\Kefir\\ROB RUN",
     "file": ""
   },
   "sound": true

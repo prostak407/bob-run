@@ -1,4 +1,18 @@
 'use strict';
+/**
+ * Логика прозрачного оверлея поверх игры (окно #panel, #highlights, #intel-card и т.д.).
+ *
+ * Отвечает за:
+ *  - панель таймеров в углу: отрисовка по событиям timers:update, кнопки +1 мин / перезапуск / стоп,
+ *    звук и тост при завершении (timers:done); группировку таймеров по группам при overlay.groupTimers;
+ *  - подсветку находок OCR-сканера (overlay:highlights): рамка + подпись с иконкой, ценой и сетом;
+ *  - карточки «Подсказок при наведении» (intel:update): ключ (где использовать, хаул, что взять, лут),
+ *    группа одноимённых ключей, предмет коллекции/сет или предмет каталога;
+ *  - «сквозные» клики: окно игнорирует мышь везде, кроме видимой панели таймеров.
+ *
+ * Состояние приходит из главного процесса (overlay:config, timers:*, scan/record/intel); сам оверлей
+ * в файлы не пишет, только шлёт команды через window.overlayApi.
+ */
 const api = window.overlayApi;
 
 let cfg = {
@@ -25,6 +39,7 @@ const GROUP_LABEL = {
   custom: 'Таймеры',
 };
 
+/** Форматирует остаток в мс как «мм:сс» или «ч:мм:сс»; округление вверх, чтобы 0 показывался только в конце. */
 function fmtClock(ms) {
   const s = Math.max(0, Math.ceil(ms / 1000));
   const h = Math.floor(s / 3600);
@@ -35,6 +50,11 @@ function fmtClock(ms) {
   return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
+/**
+ * Переключает режим «мышь сквозь окно». true — клики уходят в игру (обычное состояние),
+ * false — оверлей ловит мышь (курсор над панелью таймеров, видны кнопки).
+ * Дублирующие вызовы не шлём, чтобы не дёргать main без нужды.
+ */
 function setIgnore(v) {
   v = !!v;
   if (v === ignoring) return;
@@ -46,6 +66,7 @@ function setIgnore(v) {
 
 let audioCtx = null;
 
+/** Тройной сигнал готовности таймера через Web Audio (работает без пользовательского жеста благодаря autoplay-policy). */
 function beep() {
   if (!cfg.sound) return;
   try {
@@ -70,6 +91,7 @@ function beep() {
 }
 
 let toastTimer = null;
+/** Показать всплывающее уведомление внизу оверлея; повторный вызов перезапускает анимацию и таймер. */
 function showToast(text) {
   const el = $('toast');
   el.textContent = text;
@@ -85,6 +107,11 @@ function showToast(text) {
 
 /* ------------------------------------------------------------- timers */
 
+/**
+ * Список таймеров для отображения. В обычном режиме — как пришёл из main;
+ * при overlay.groupTimers=true таймеры одной группы сворачиваются в одну строку:
+ * остаток — минимальный в группе, длительность — максимальная, счётчик ×N.
+ */
 function effectiveTimers() {
   if (!cfg.overlay.groupTimers) return timers;
   const groups = new Map();
@@ -117,6 +144,7 @@ function effectiveTimers() {
   });
 }
 
+/** Создаёт DOM-строку таймера один раз; дальше updateRow только обновляет текст/полосу. */
 function createRow(it) {
   const el = document.createElement('div');
   el.className = 'timer-row';
@@ -151,6 +179,7 @@ function createRow(it) {
   return el;
 }
 
+/** Обновляет полосу прогресса, часы, подпись и бейдж группы у существующей строки. */
 function updateRow(el, it) {
   const total = (it.totalMs || it.durationSec * 1000) || 1000;
   const elapsed = Math.min(1, Math.max(0, 1 - it.remainingMs / total));
@@ -168,6 +197,11 @@ function updateRow(el, it) {
 
 let emptyEl = null;
 
+/**
+ * Перерисовывает панель таймеров: скрывает её по overlay.timersVisible, показывает заглушку
+ * «Нет активных таймеров», удаляет исчезнувшие строки и переставляет оставшиеся по порядку.
+ * DOM-узлы переиспользуются по id, чтобы анимация и кнопки не мигали при каждом тике.
+ */
 function renderTimers() {
   const visible = !!cfg.overlay.timersVisible;
   panel.hidden = !visible;
@@ -207,6 +241,7 @@ function renderTimers() {
   });
 }
 
+// Кнопки на строке таймера: +1 минута, перезапуск, остановка (команды уходят в main).
 list.addEventListener('click', e => {
   const btn = e.target.closest('button[data-act]');
   if (!btn) return;
@@ -222,6 +257,12 @@ list.addEventListener('click', e => {
 
 let hlTimer = null;
 
+/**
+ * Подсветка находок OCR-сканера: для каждого хита рисует рамку по bbox (координаты экрана)
+ * и подпись с иконкой, названием, ценой и названием сета. Если рамка у верхнего края,
+ * подпись переносится под неё. Через ttlSec (или scanner.ttlSec) подсветка гаснет сама;
+ * пустой payload/clear очищает слой немедленно.
+ */
 function renderHighlights(payload) {
   const root = $('highlights');
   clearTimeout(hlTimer);
@@ -284,24 +325,44 @@ function renderHighlights(payload) {
 
 /* ------------------------------------------------------------- intel (подсказки при наведении) */
 
+/*
+ * Карточка подсказки собирается в main (intel-core.js → resolve()) и приходит готовым
+ * объектом card: { kind: 'key' | 'keygroup' | 'set' | 'item', ... }. Оверлей только
+ * раскладывает его по HTML-секциям (шапка с иконкой и ценами, KPI, чипы, списки, сетка
+ * предметов сета), позиционирует рядом с курсором и списывает данные из DOM через escHtml,
+ * чтобы текст с вики не мог сломать разметку.
+ */
 const intelCard = $('intel-card');
 let intelHideTimer = null;
 let intelCfgSeen = null;
+// Кто сейчас показывает карточку: 'intel' — OCR-подсказка из main (ключи/события Alt+V),
+// 'loot' — живая подсветка предметов по иконкам (loot.js). Нужен, чтобы слои не гасили
+// и не перетирали карточку друг друга при каждом тике курсора.
+let intelCardOwner = null;
 
+/** Текущий владелец карточки подсказки (читает loot.js перед своей отрисовкой). */
+function intelCardOwnerNow() {
+  return intelCardOwner;
+}
+
+/** Экранирование пользовательских/вики-строк перед вставкой в innerHTML карточки. */
 function escHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 }
 
+/** Денежный формат карточки: «$1,234» (как в игре и на вики). */
 function money(n) {
   return '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
 }
 
+/** Диапазон «$min – $max» или одно число, если границы совпадают. */
 function moneyRange(a, b) {
   const x = Math.round(Number(a) || 0);
   const y = Math.round(Number(b) || 0);
   return x === y ? money(x) : `${money(x)} – ${money(y)}`;
 }
 
+/** Русская форма множественного числа: plural(3, 'ключ', 'ключа', 'ключей'). */
 function plural(n, one, few, many) {
   const a = Math.abs(Math.round(Number(n) || 0)) % 100;
   const b = a % 10;
@@ -311,12 +372,18 @@ function plural(n, one, few, many) {
   return many;
 }
 
+/** Иконка предмета в списке; если картинки нет — буквенная заглушка (без битых img). */
 function tileIcon(src, name, cls) {
   if (src) return `<img${cls ? ` class="${cls}"` : ''} src="${escHtml(src)}" alt="">`;
   const ch = String(name || '?').trim().charAt(0).toUpperCase() || '?';
   return `<span class="ic-noimg">${escHtml(ch)}</span>`;
 }
 
+/**
+ * Шапка карточки: иконка, тег (категория/тип/КОЛЛЕКЦИЯ), редкость, название RU + EN,
+ * цены скупщика и торговца (или средняя с вики). opts.tag переопределяет тег,
+ * opts.extraPrice добавляет свою плашку (например, цену коллекции).
+ */
 function cardHead(c, opts) {
   opts = opts || {};
   const tag = opts.tag || c.tag || c.category || (c.kind === 'set' ? 'КОЛЛЕКЦИЯ' : 'ПРЕДМЕТ');
@@ -346,6 +413,14 @@ function haulShort(p) {
   return moneyRange(p.haul.min, p.haul.max);
 }
 
+/**
+ * Карточка конкретного ключа (kind: 'key'). Секции:
+ *  - «Где использовать»: локация + дверь/комната;
+ *  - KPI: хаул (мин–макс), чистыми (за вычетом инструментов), стоимость инструментов;
+ *  - чипы: USB-очки, сейфы, хранилище, наличные, золото, что нужно взять;
+ *  - списки «Взять с собой» (с ценой покупки и временем вскрытия) и «Что внутри»;
+ *  - следующая подсказка (следующая ID-карта и т.п.), дубли ключей, описание.
+ */
 function keyHtml(c) {
   const p = c.place;
   let out = cardHead(c);
@@ -437,6 +512,11 @@ function keyHtml(c) {
   return out;
 }
 
+/**
+ * Карточка группы одноимённых ключей (kind: 'keygroup'): «Room Key», «Safe Key», «Keycard»,
+ * «ID Card» и т.п. Показывает до 8 мест использования: локацию/дверь, хаул, USB и
+ * с каким буром/инструментом туда идти; остальные места — «наведите на конкретный ключ».
+ */
 function keygroupHtml(c) {
   const rows = c.rows || [];
   const max = 8;
@@ -462,6 +542,7 @@ function keygroupHtml(c) {
   return out;
 }
 
+/** Чипы «Где найти»: до limit названий мест, остальные сворачиваются в «+N». */
 function placesChips(foundIn, limit) {
   const list = foundIn || [];
   if (!list.length) return '';
@@ -472,6 +553,12 @@ function placesChips(foundIn, limit) {
     .join('')}${more > 0 ? `<span class="ic-chip">+${more}</span>` : ''}</div></div>`;
 }
 
+/**
+ * Карточка предмета коллекции (kind: 'set'): сет (название, сколько собрано из скольких,
+ * выплата за полный сет, цена коллекции), прогресс-бар, плитки всех позиций сета с
+ * иконками (собранные — яркие с ✓, текущий предмет — рамка, остальные — приглушённые),
+ * другие сеты с этим предметом, места находки и описание.
+ */
 function setHtml(c) {
   const s = c.set || {};
   const items = s.items || [];
@@ -509,6 +596,7 @@ function setHtml(c) {
   return out;
 }
 
+/** Карточка обычного предмета каталога (kind: 'item'): цены, открытие, заметка, описание, где найти, сеты. */
 function itemHtml(c) {
   let out = cardHead(c, { tag: c.tag || c.category || 'ПРЕДМЕТ' });
   const chips = [];
@@ -535,6 +623,7 @@ function itemHtml(c) {
   return out;
 }
 
+/** Диспетчер: выбирает шаблон карточки по kind из intel-core.js. */
 function intelCardHTML(c) {
   if (c.kind === 'key') return keyHtml(c);
   if (c.kind === 'keygroup') return keygroupHtml(c);
@@ -542,26 +631,48 @@ function intelCardHTML(c) {
   return itemHtml(c);
 }
 
-function hideIntelCard() {
+/**
+ * Скрывает карточку подсказки и очищает её DOM.
+ * source ограничивает скрытие владельцем: 'loot' не трогает карточку OCR, 'intel' —
+ * карточку подсветки. Без source (или при выключении режима) карточка скрывается всегда.
+ * Возвращает true, если карточка действительно была скрыта.
+ */
+function hideIntelCard(source) {
+  if (source && intelCardOwner !== source) return false;
   clearTimeout(intelHideTimer);
   intelHideTimer = null;
   intelCard.hidden = true;
   intelCard.innerHTML = '';
   intelCard.classList.remove('game');
+  intelCardOwner = null;
+  return true;
 }
 
-function renderIntel(payload) {
-  clearTimeout(intelHideTimer);
-  intelHideTimer = null;
+/**
+ * Показ карточки подсказки по событию intel:update { card, x, y, ttlSec }.
+ * source: 'intel' (по умолчанию, OCR из main) или 'loot' (подсветка по иконкам).
+ * Карточка OCR приоритетнее: попытка слоя подсветки перерисовать её игнорируется.
+ * Карточка ставится справа-снизу от курсора; если не влезает — слева/сверху от него,
+ * затем прижимается к краям экрана с отступом 12px. При ttlSec > 0 скрывается по таймеру.
+ * Пустой payload или выключенный intel.hover сразу прячут карточку своего владельца.
+ * Возвращает true, если карточка показана/обновлена.
+ */
+function renderIntel(payload, source) {
+  const owner = source || 'intel';
+  // Пока на экране карточка OCR, слой подсветки по иконкам её не перетирает.
+  if (owner === 'loot' && intelCardOwner === 'intel' && !intelCard.hidden) return false;
   if (!payload || !payload.card) {
-    hideIntelCard();
-    return;
+    hideIntelCard(owner);
+    return false;
   }
   const c = payload.card;
   if (!cfg.intel || !cfg.intel.hover) {
-    hideIntelCard();
-    return;
+    hideIntelCard(); // режим выключен — прячем карточку любого слоя
+    return false;
   }
+  clearTimeout(intelHideTimer);
+  intelHideTimer = null;
+  intelCardOwner = owner;
   intelCard.style.setProperty('--c', c.color || '#ff9f1c');
   intelCard.classList.remove('game');
   intelCard.innerHTML = intelCardHTML(c);
@@ -589,11 +700,13 @@ function renderIntel(payload) {
   const ttl = Number(payload.ttlSec) || 0;
   if (ttl > 0) {
     intelHideTimer = setTimeout(() => {
-      intelCard.hidden = true;
+      hideIntelCard(owner);
     }, ttl * 1000);
   }
+  return true;
 }
 
+/** Индикатор режима подсказок в углу: виден, только когда intel.hover включён (с хоткеем Alt+V). */
 function renderIntelPill() {
   const pill = $('intel-pill');
   const intel = cfg.intel || {};
@@ -608,6 +721,7 @@ function renderIntelPill() {
 
 /* ------------------------------------------------------------- config + events */
 
+/** Применяет настройки оверлея: угол панели таймеров и масштаб (через CSS transform). */
 function applyConfig() {
   const o = cfg.overlay || {};
   for (const c of ['corner-top-right', 'corner-top-left', 'corner-bottom-right', 'corner-bottom-left']) {
@@ -617,6 +731,7 @@ function applyConfig() {
   panel.style.transform = `scale(${Number(o.scale) || 1})`;
 }
 
+// Конфигурация из main: частичное слияние с текущей (оверлей шлёт только изменённые поля).
 api.on('overlay:config', c => {
   const prevHover = intelCfgSeen === null ? null : !!(cfg.intel && cfg.intel.hover);
   cfg = {
@@ -629,6 +744,8 @@ api.on('overlay:config', c => {
   applyConfig();
   renderTimers();
   renderIntelPill();
+  // Тост о включении/выключении режима подсказок показываем только при реальном переключении,
+  // а не при первом получении конфигурации после загрузки окна.
   const hover = !!(cfg.intel && cfg.intel.hover);
   if (prevHover !== null && prevHover !== hover) {
     showToast(
@@ -658,10 +775,18 @@ api.on('timers:done', doneList => {
 });
 
 api.on('overlay:highlights', renderHighlights);
-api.on('intel:update', renderIntel);
+api.on('intel:update', payload => renderIntel(payload, 'intel'));
 
 /* ------------------------------------------------------------- mouse passthrough */
 
+/*
+ * Пока окно «прозрачно» для мыши, события mousemove сюда не приходят, но main с
+ * forward:true доставляет их при движении над окном. Как только курсор заходит на
+ * видимую панель таймеров, setIgnore(false) включает обычный режим — можно нажимать
+ * кнопки. Когда курсор ушёл с панели (в т.ч. за пределы окна), клики снова уходят в игру.
+ */
+
+/** Курсор над видимой панелью таймеров? (координаты clientX/Y совпадают с окном на весь экран) */
 function overPanel(e) {
   if (panel.hidden) return false;
   const r = panel.getBoundingClientRect();

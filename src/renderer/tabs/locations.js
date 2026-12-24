@@ -27,6 +27,10 @@
   const RARITY = { 1: 'Обычный', 2: 'Необычный', 3: 'Редкий', 4: 'Эпический', 5: 'Легендарный', 6: 'Экзотический' };
   const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 
+  /**
+   * Тир клана по slug локации: 3 — банк/галерея/отель Grand, 2 — заправка/стрип-клуб/ювелирка,
+   * 1 — остальные городские заведения; 0 — не клановая локация. Нужен для бейджа «Клан · тир».
+   */
   function clanTier(slug) {
     if (/city-(bank|gallery|hotel-grand)$/.test(slug)) return 3;
     if (/city-(gas-station|strip-club|jewelry-store)/.test(slug)) return 2;
@@ -58,6 +62,10 @@
     return s;
   }
 
+  /**
+   * Дополняет запись локации из locations.json вычисляемыми полями: s (сводка замков),
+   * tier (клан), lootItems (предметы каталога), best (лучшая цена лута), hay (строка для поиска).
+   */
   function details(l) {
     const lootItems = (l.loot || []).map(id => R().catalogItemById(id)).filter(Boolean);
     const best = lootItems.reduce((mx, it) => Math.max(mx, it.sell || it.priceAvg || 0), 0);
@@ -67,15 +75,18 @@
     return Object.assign({}, l, { s: insideStats(l), tier: clanTier(l.slug), lootItems, best, hay });
   }
 
+  /** Все локации из data/locations.json (включая уже обогащённые details). */
   function allLocations() {
     const store = R().S.locations || {};
     return ((store.locations) || []).map(details);
   }
 
+  /** Только локации, где есть лут (их показываем во вкладке и используем в «где найти»). */
   function locationsWithLoot() {
     return allLocations().filter(l => l.lootItems.length > 0);
   }
 
+  /** Числовая редкость 1..6: rarityNum → owRarity → поиск по русскому названию; по умолчанию 1. */
   function rarityNum(it) {
     if (!it) return 1;
     if (it.rarityNum) return Number(it.rarityNum);
@@ -84,17 +95,20 @@
     return k ? Number(k) : 1;
   }
 
+  /** Русское название предмета для подписи, если есть; иначе английское или fallback (id). */
   function itemName(it, fallback) {
     if (!it) return fallback || '';
     return it.nameRu && /[А-Яа-яЁё]/.test(it.nameRu) ? it.nameRu : it.nameRu || it.nameEn || fallback || '';
   }
 
+  /** Иконка предмета из каталога; если её нет — файл items-ow по id или cash_1 как последний запас. */
   function iconFor(id, fallbackId) {
     const it = id ? R().catalogItemById(id) : null;
     const ic = it ? R().itemIcon(it) : '';
     return ic || `assets/items-ow/${fallbackId || id || 'cash_1'}.webp`;
   }
 
+  /** Теги-бейджи локации: тип, тир клана, хранилище. */
   function tagHtml(l) {
     const tags = [`<span class="tag">${esc(l.typeRu || l.type)}</span>`];
     if (l.tier) tags.push(`<span class="tag clan">Клан · тир ${ROMAN[l.tier + 1] || l.tier}</span>`);
@@ -102,6 +116,10 @@
     return `<span class="loc-tags">${tags.join('')}</span>`;
   }
 
+  /**
+   * Чипы «чем открывать» для шапки локации: сейфы под мини-бур (с типом и временем вскрытия),
+   * под ключ и отмычку, банковские ячейки, дверь хранилища, запертые двери, шкафы.
+   */
   function chips(l) {
     const c = [];
     const s = l.s || insideStats(l);
@@ -152,6 +170,7 @@
     return c.join('');
   }
 
+  /** Компактные счётчики с иконками для карточки в списке (бур/ключ/отмычка/хранилище). */
   function miniCounts(l) {
     const s = l.s || insideStats(l);
     const out = [];
@@ -162,11 +181,13 @@
     return out.join('');
   }
 
+  /** Иконка предмета для строки лута (пустая строка — без картинки, без битого src). */
   function lootImage(it) {
     const ic = R().itemIcon(it);
     return ic || '';
   }
 
+  /** Карточка локации в списке: карта, теги, описание, лучший лут, до 5 иконок лута, счётчики замков. */
   function card(l) {
     const loot = l.lootItems.slice().sort((a, b) => (b.sell || 0) - (a.sell || 0));
     return `<button type="button" class="loc-card" data-open="${esc(l.slug)}" data-r="${l.tier ? l.tier + 2 : 1}">
@@ -187,6 +208,7 @@
     </button>`;
   }
 
+  /** Строка «Взять с собой»: иконка, количество, название и пояснение, зачем предмет нужен. */
   function bringRow(l, b) {
     const it = b.id ? R().catalogItemById(b.id) : null;
     const name = (it && it.nameRu && /[А-Яа-яЁё]/.test(it.nameRu) ? it.nameRu : '') || b.itemRu || b.item || '';
@@ -200,6 +222,7 @@
     </div>`;
   }
 
+  /** Подбирает иконку инструмента для строки «Что внутри» по английскому тексту (Mini Drill, Drill, Lockpick…). */
   function insideIcon(l, o) {
     const en = o.text || '';
     const key = (l.bring || []).find(x => x.id && en.includes(x.item));
@@ -212,6 +235,7 @@
     return '';
   }
 
+  /** Строка «Что внутри»: разбирает «N safes: ...» или «Дверь хранилища: ...» на счётчик, объект и способ вскрытия. */
   function insideRow(l, o) {
     const text = o.textRu || o.text || '';
     let count = '';
@@ -240,6 +264,7 @@
     </div>`;
   }
 
+  /** Строка лута на странице локации; клик открывает предмет в каталоге (data-loot-open). */
   function lootRow(it) {
     const r = rarityNum(it);
     const name = itemName(it, it.id);
@@ -251,6 +276,7 @@
     </button>`;
   }
 
+  /** Страница локации: карта, описание, «Взять с собой», «Что внутри» и полный список лута по убыванию цены. */
   function page(l) {
     const loot = l.lootItems.slice().sort((a, b) => (b.sell || 0) - (a.sell || 0));
     return `<div class="loc-page" data-slug="${esc(l.slug)}">
@@ -294,6 +320,10 @@
     } catch (e) {}
   }
 
+  /**
+   * Перерисовывает вкладку: открытую страницу локации (detail) или список с поиском,
+   * фильтрами (все / под бур / с сейфами / клановые), сортировкой и сводкой по сейфам.
+   */
   function render() {
     if (!bound) return;
     const browser = q('#loc-browser');
@@ -339,6 +369,7 @@
     if (listEl) listEl.innerHTML = arr.map(card).join('') || '<p class="muted">Ничего не найдено.</p>';
   }
 
+  /** Открыть страницу локации по slug (вызывается из каталога и подсказок); запоминает скролл списка. */
   function show(slug) {
     const l = locationsWithLoot().find(x => x.slug === slug) || allLocations().find(x => x.slug === slug);
     if (!l) {
@@ -353,6 +384,7 @@
     if (main) main.scrollTop = 0;
   }
 
+  /** Вернуться к списку локаций, восстановив прежнюю позицию прокрутки. */
   function back() {
     open = null;
     render();
@@ -362,10 +394,12 @@
 
   // ---- «Где найти» и «что открывает ключ» для каталога ----
 
+  /** Локации, в луте которых встречается предмет (для блока «Где найти» в каталоге). */
   function lootLocations(itemId) {
     return locationsWithLoot().filter(l => (l.loot || []).includes(itemId));
   }
 
+  /** HTML-блок «Где найти» для страницы предмета каталога: кнопки-локации с мини-картой. */
   function lootIntel(itemId) {
     const locs = lootLocations(itemId);
     if (!locs.length) return '';
@@ -379,6 +413,11 @@
       .join('')}</div>`;
   }
 
+  /**
+   * HTML-блок «Что открывает ключ» для каталога: для каждой локации, где нужен предмет,
+   * показывает, какие замки он открывает (сопоставление по EN/RU-названию), другие замки
+   * в этой локации, что ещё взять и лут локации.
+   */
   function keyIntel(itemId) {
     if (!itemId) return '';
     const blocks = [];
@@ -427,6 +466,7 @@
     return `<div class="keyintel">${blocks.join('')}</div>`;
   }
 
+  /** Компактный чип «N× предмет» для блока «Ещё взять с собой» в keyIntel. */
   function bringChip(b) {
     const it = b.id ? R().catalogItemById(b.id) : null;
     const name = (it && it.nameRu && /[А-Яа-яЁё]/.test(it.nameRu) ? it.nameRu : '') || b.itemRu || b.item || '';
@@ -435,6 +475,7 @@
     }</span>`;
   }
 
+  /** Навешивает обработчики один раз: поиск/фильтры/сортировка, клики по карточкам и ссылкам data-loc-open/data-loot-open. */
   function bind() {
     if (bound) return;
     bound = true;

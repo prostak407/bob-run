@@ -16,6 +16,7 @@
   const TIERS = () => CLAN().tiers || [];
   const num = (v, d) => R().num(v, d);
 
+  /** Значения по умолчанию: общие поля из clan.json + нулевые счётчики по каждому тиру бизнеса. */
   function defaults() {
     const d = Object.assign({}, CLAN().defaults || {});
     d.tiers = {};
@@ -25,6 +26,7 @@
     return d;
   }
 
+  /** Загружает сохранённое состояние ('clan'), сливает с defaults и чистит числа/флаги; сразу сохраняет. */
   function normalize() {
     const d = defaults();
     const raw = R().loadCalc('clan') || {};
@@ -53,6 +55,11 @@
     if (R && R().saveCalc) R().saveCalc('clan', st);
   }
 
+  /**
+   * Расчёт по тирам: ставки = (победы + поражения) × ставка, а при возврате ставки победителю
+   * (st.refund) — только поражения; награды = победы × награда; доход с бизнесов =
+   * удерживаемые × доход × выплаты × дни; итог = награды + доход − ставки. Плюс сумма и на участника.
+   */
   function compute() {
     const days = st.days;
     const payouts = st.payouts;
@@ -81,6 +88,7 @@
     return { rows, totals };
   }
 
+  /** Рисует карточки трёх тиров с полями «Побед / Поражений / Бизнесов удерживаем / Ставка». */
   function renderCards() {
     const box = q('#clan-cards');
     if (!box) return;
@@ -110,6 +118,7 @@
     }).join('');
   }
 
+  /** Переносит глобальные значения st в поля формы (доход, выплаты, участники, дни, возврат ставки). */
   function syncInputs() {
     const set = (sel, val) => {
       const el = q(sel);
@@ -123,6 +132,7 @@
     if (cb) cb.checked = !!st.refund;
   }
 
+  /** Обновляет hero-сумму «на участника», итог по каждому тиру, примечание и шесть плиток KPI. */
   function renderOutputs() {
     if (!cfg) cfg = CLAN();
     const m = compute();
@@ -154,6 +164,7 @@
     }
   }
 
+  /** Обработчики один раз: глобальные поля, чекбокс возврата ставки и делегированный ввод в карточках тиров. */
   function bind() {
     if (bound) return;
     bound = true;

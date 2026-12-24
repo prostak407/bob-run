@@ -1,12 +1,19 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { expandEnv, logDirCandidates, GAME_LOG_FILE } = require('./game-log');
 
 const MAX_LINES = 300;
 
 /**
- * Следит за лог-файлом игры (файл или самый свежий *.log в папке)
- * и по regex-шаблонам запускает таймеры / отмечает старт и конец забега.
+ * Следит за лог-файлом игры ROB RUN (по умолчанию Player.log в
+ * %USERPROFILE%\AppData\LocalLow\Kefir\ROB RUN) и по regex-шаблонам
+ * запускает таймеры / отмечает старт и конец забега.
+ *
+ * Если конкретный файл не задан, берётся Player.log из папки настроек, а при его
+ * отсутствии — самый свежий *.log/*.txt там же; затем те же проверки для стандартной
+ * папки ROB RUN (на случай устаревшего или пустого пути в настройках).
+ * Уже существующие строки при старте не проигрываются: чтение идёт с конца файла.
  */
 class LogWatcher {
   constructor({ getConfig, onEvent, onStatus }) {
@@ -22,37 +29,52 @@ class LogWatcher {
   }
 
   expand(p) {
-    if (!p) return '';
-    return String(p)
-      .replace(/%([^%]+)%/g, (m, k) => process.env[k] || m)
-      .replace(/\//g, path.sep);
+    return expandEnv(p);
   }
 
+  /**
+   * Ищет файл лога: явный файл из настроек → Player.log в папке настроек →
+   * самый свежий *.log/*.txt там же → то же самое в стандартной папке ROB RUN.
+   * Возвращает абсолютный путь или null, если ничего не найдено.
+   */
   resolveFile(cfg) {
     if (cfg.file) {
       const f = this.expand(cfg.file);
-      if (fs.existsSync(f) && fs.statSync(f).isFile()) return f;
+      try {
+        if (fs.existsSync(f) && fs.statSync(f).isFile()) return f;
+      } catch {
+        /* путь недоступен — пробуем папки ниже */
+      }
     }
-    // Пустая или старая (Roblox) настройка — берём папку ROB RUN и файл Player.log.
-    const own = cfg.dir && !/roblox/i.test(cfg.dir);
-    const dir = this.expand(own ? cfg.dir : '%USERPROFILE%\\AppData\\LocalLow\\Kefir\\ROB RUN');
-    const player = path.join(dir, 'Player.log');
-    if (fs.existsSync(player)) return player;
-    if (!dir || !fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return null;
-    const candidates = fs
-      .readdirSync(dir)
-      .filter(n => /\.(log|txt)$/i.test(n))
-      .map(n => {
-        const full = path.join(dir, n);
-        try {
-          return { full, mtime: fs.statSync(full).mtimeMs };
-        } catch {
-          return null;
-        }
-      })
-      .filter(Boolean)
-      .sort((a, b) => b.mtime - a.mtime);
-    return candidates.length ? candidates[0].full : null;
+    for (const dir of logDirCandidates(cfg.dir)) {
+      const player = path.join(dir, GAME_LOG_FILE);
+      try {
+        if (fs.existsSync(player) && fs.statSync(player).isFile()) return player;
+      } catch {
+        /* нет доступа к файлу — проверим другой кандидат */
+      }
+      let entries = [];
+      try {
+        if (!fs.statSync(dir).isDirectory()) continue;
+        entries = fs.readdirSync(dir);
+      } catch {
+        continue;
+      }
+      const candidates = entries
+        .filter(n => /\.(log|txt)$/i.test(n))
+        .map(n => {
+          const full = path.join(dir, n);
+          try {
+            return { full, mtime: fs.statSync(full).mtimeMs };
+          } catch {
+            return null;
+          }
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.mtime - a.mtime);
+      if (candidates.length) return candidates[0].full;
+    }
+    return null;
   }
 
   readTail(file, maxBytes = 64 * 1024) {

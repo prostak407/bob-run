@@ -72,6 +72,7 @@
   };
 
   // Кольцо из цветных дуг с подписью в центре.
+  /** SVG-кольцо из дуг parts [{ value, color }] с подписью centre/sub в центре. */
   function donut(parts, centre, sub) {
     const total = parts.reduce((s, p) => s + p[1], 0);
     const RR = 54;
@@ -97,6 +98,7 @@
       )}</text></svg>`;
   }
   // Одно значение в кольце — процент.
+  /** Полукруглый индикатор 0..100% (выживаемость) с цветом colour. */
   function gauge(pct, colour) {
     const RR = 40;
     const C = 2 * Math.PI * RR;
@@ -116,6 +118,7 @@
     }
   };
 
+  /** Текущий снимок статистики из главного процесса: { data (tracker.json), live (текущая сессия), status }. */
   function snapshot(now) {
     const S = R().S;
     const d = S.tracker && S.tracker.v === 1 ? S.tracker : T.blank();
@@ -125,6 +128,10 @@
     return { d, status, live };
   }
 
+  /**
+   * Блок «Куда уходит время»: кольцо по местам (PLACES) за выбранный период, список мест
+   * с минутами и долями, разбивка по дням (столбики), а также текущий статус (в игре/меню/…).
+   */
   function renderTime(d, live, now, rangeLabel, rangeTimes) {
     const RR = R();
     const $ = RR.$;
@@ -206,6 +213,10 @@
     });
   }
 
+  /**
+   * Перерисовывает вкладку целиком: переключатель периода (сессия / 1 / 7 / всё / конкретный день),
+   * KPI (забеги, выживаемость, время в игре), итоги по дням, графики времени и таблицу последних забегов.
+   */
   function renderStats() {
     const RR = R();
     const $ = RR.$;
@@ -331,6 +342,7 @@
   }
 
   // Мини-карточка «Сегодня в игре» на вкладке «Обзор».
+  /** Краткая карточка статистики на вкладке «Обзор»: сейчас в игре, забегов за сегодня, выживаемость. */
   function renderOverview() {
     const RR = R();
     const box = q('#ov-tracker');
@@ -376,6 +388,7 @@
     );
   }
 
+  /** Синхронизирует элементы управления трекером лога в настройках (путь, вкл/выкл, статус). */
   function syncTrackerControls() {
     const t = (R().S.settings && R().S.settings.tracker) || {};
     const en = q('#tr-enabled');
@@ -386,6 +399,7 @@
     if (file && document.activeElement !== file) file.value = t.file || '';
   }
 
+  /** Инициализация: подписки на tracker:update, обработчики переключателей периода и кнопок сброса. */
   function init() {
     if (!q('#tab-stats') || bound) return;
     bound = true;
@@ -446,12 +460,14 @@
     }, 1000);
   }
 
+  /** Полная перерисовка вкладки и карточки на обзоре (вызывается app.js после tracker:update). */
   function render() {
     if (!bound) return;
     renderStats();
     renderOverview();
   }
 
+  /** Хук app.js при переключении вкладки: обновляем статистику при показе. */
   function onShow(tab) {
     if (!bound) return;
     if (tab === 'stats') {
@@ -461,6 +477,7 @@
     if (tab === 'overview') renderOverview();
   }
 
+  /** Обработчик события tracker:update из main: сохраняет снимок, перерисовывает, если вкладка активна. */
   function onTracker(payload) {
     const RR = R();
     if (payload && payload.data) RR.S.tracker = payload.data;
