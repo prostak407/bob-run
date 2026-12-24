@@ -11,6 +11,7 @@ const Scanner = require('./scanner');
 const TrackerService = require('./tracker-service');
 const RRIntel = require('../renderer/intel-core');
 const { IntelHover } = require('./intel-hover');
+const { loadLootIcons } = require('./loot-icons');
 const { GAME_LOG_DIR, isLegacyLogDir } = require('./game-log');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -415,18 +416,15 @@ async function lootInit() {
   const source = sources.find(s => String(s.display_id) === String(display.id)) || sources[0];
   const data = intelData();
   const inSets = new Set(data.collections.items.map(i => i.catalogId || i.id));
-  const icons = [];
-  const wanted = [];
-  for (const it of data.items) {
-    const img = nativeImage.createFromPath(path.join(RENDERER_DIR, it.icon || `assets/items/${it.id}.png`));
-    if (img.isEmpty()) continue;
-    const { width, height } = img.getSize();
-    const px = img.toBitmap(); // BGRA -> RGBA
-    for (let i = 0; i < px.length; i += 4) [px[i], px[i + 2]] = [px[i + 2], px[i]];
-    icons.push({ id: it.id, width, height, data: new Uint8Array(px) });
-    if (inSets.has(it.id) || it.owType === 'Key') wanted.push(it.id);
-  }
-  return { sourceId: source.id, icons, wanted };
+  // Иконки: PNG с вики, для WebP-предметов — заранее сконвертированный PNG (nativeImage не читает WebP).
+  const { icons, wanted } = loadLootIcons(
+    nativeImage,
+    RENDERER_DIR,
+    data.items,
+    it => inSets.has(it.id) || it.owType === 'Key',
+  );
+  const keys = data.items.filter(it => it.owType === 'Key').map(it => it.id);
+  return { sourceId: source.id, icons, wanted, keys };
 }
 
 function toggleIntelHover() {

@@ -28,17 +28,23 @@
   let cardSeq = 0; // поколение запроса карточки: устаревшие ответы loot:card игнорируются
   let stream = null;
   let starting = false;
+  let lastDrawKey = ''; // слепок последних рамок: одинаковые кадры не пересобирают DOM
 
   /** Рисует рамки найденных плиток; ключи выделяются отдельным классом, «не из коллекций» — приглушённо. */
   function draw(hits) {
     const k = window.innerWidth / canvas.width; // кадр мог быть снят в другом разрешении — масштабируем
     const pill = document.getElementById('intel-pill');
     if (pill) pill.dataset.found = `v3 · найдено: ${hits.length}`;
-    boxes = hits.map(h => ({ id: h.id, wanted: h.wanted, x: h.x * k, y: h.y * k, w: h.w * k, h: h.h * k }));
+    // Воркер присылает кадр несколько раз в секунду, но инвентарь обычно не меняется:
+    // без этой проверки innerHTML пересобирался бы на каждом кадре и подвешивал оверлей.
+    const sig = hits.map(h => `${h.id}:${h.x},${h.y},${h.w},${h.h}`).join('|');
+    if (sig === lastDrawKey) return;
+    lastDrawKey = sig;
+    boxes = hits.map(h => ({ id: h.id, wanted: h.wanted, key: !!h.key, x: h.x * k, y: h.y * k, w: h.w * k, h: h.h * k }));
     root.innerHTML = boxes
       .map(
         b =>
-          `<div class="neon ${/key/.test(b.id) ? 'key' : ''} ${b.wanted ? '' : 'other'}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px"></div>`,
+          `<div class="neon ${b.key ? 'key' : ''} ${b.wanted ? '' : 'other'}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px"></div>`,
       )
       .join('');
   }
@@ -47,8 +53,10 @@
   function tick() {
     if (busy || !video.videoWidth) return;
     busy = true;
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+    }
     ctx.drawImage(video, 0, 0);
     const f = ctx.getImageData(0, 0, canvas.width, canvas.height);
     worker.postMessage({ frame: { data: f.data, width: f.width, height: f.height } }, [f.data.buffer]);
@@ -71,9 +79,11 @@
         mandatory: {
           chromeMediaSource: 'desktop',
           chromeMediaSourceId: init.sourceId,
+          // Кадр 1920×1080, а не 4K: вчетверо меньше данных на кадр (getImageData и
+          // передача в воркер), а плитки ~70px всё равно приводятся к 48/96px в matcher'е.
           maxFrameRate: 5,
-          maxWidth: 3840,
-          maxHeight: 2160,
+          maxWidth: 1920,
+          maxHeight: 1080,
         },
       },
     });
@@ -91,6 +101,7 @@
     worker?.terminate();
     stream?.getTracks().forEach(t => t.stop());
     boxes = [];
+    lastDrawKey = '';
     shown = null;
     shownBox = null;
     cardSeq++;

@@ -13,6 +13,7 @@
     "test:scanner": "electron scripts/test-scanner.js --no-sandbox",
     "test:intel": "node scripts/test-intel.js",
     "test:hover": "node scripts/test-hover.js",
+    "test:icons": "electron scripts/test-icons.js --no-sandbox",
     "import:overwolf": "node scripts/import-overwolf.js",
     "icon": "node scripts/make-icon.js",
     "shortcut": "node scripts/create-shortcut.js",
