@@ -458,7 +458,8 @@ async function lootInit() {
   const templates = { list: JSON.parse(read('icon-templates.json')), bin: new Uint8Array(read('icon-templates.bin')).buffer };
   const wanted = [];
   for (const it of data.items) {
-    if (inSets.has(it.id) || it.owType === 'Key') wanted.push(it.id);
+    // коллекционные предметы и всё, что похоже на ключ/отмычку (в т.ч. без типа Key в базе)
+    if (inSets.has(it.id) || it.owType === 'Key' || it.category === 'Ключи' || /(^|_)(key|lockpick)(_|$)/i.test(it.id)) wanted.push(it.id);
   }
   return { sourceId: source.id, templates, wanted };
 }

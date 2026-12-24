@@ -3,70 +3,152 @@
   const root = document.getElementById('highlights');
   const video = document.createElement('video');
   let worker = null, timer = null, busy = false, boxes = [], shown = null, stream = null, starting = false, cursor = null, scale = 1;
+  let running = false, open = false, found = 0, scanDone = null, scaleSeen = 1;
+  const nodes = new Map(); // геометрия рамки -> DOM-элемент (переиспользуем, чтобы не пересоздавать каждый кадр)
+  const isKeyId = id => /(^|_)(key|lockpick)(_|$)/i.test(id);
 
-  function draw(hits) {
+  function draw(hits, isOpen) {
     const k = scale;
     const pill = document.getElementById('intel-pill');
-    if (pill) pill.dataset.found = `v6 · найдено: ${hits.length}`;
+    if (pill) pill.dataset.found = isOpen ? `v6 · найдено: ${hits.length}` : 'v6 · жду инвентарь';
     boxes = hits.map(h => ({ id: h.id, wanted: h.wanted, x: h.x * k, y: h.y * k, w: h.w * k, h: h.h * k }));
-    root.innerHTML = boxes
-      .map(b => `<div class="neon ${/key/.test(b.id) ? 'key' : ''} ${b.wanted ? '' : 'other'}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px"></div>`)
-      .join('');
+    if (k !== scaleSeen) { // окно изменило размер — старые рамки пересоздадим
+      scaleSeen = k;
+      root.textContent = '';
+      nodes.clear();
+    }
+    const seen = new Set();
+    for (const h of hits) {
+      const key = `${h.x},${h.y},${h.w},${h.h}`;
+      const cls = `neon${isKeyId(h.id) ? ' key' : ''}${h.wanted ? '' : ' other'}`;
+      let n = nodes.get(key);
+      if (!n) {
+        const el = document.createElement('div');
+        el.className = cls;
+        el.style.left = `${h.x * k}px`;
+        el.style.top = `${h.y * k}px`;
+        el.style.width = `${h.w * k}px`;
+        el.style.height = `${h.h * k}px`;
+        root.appendChild(el);
+        n = { el, cls, id: h.id, wanted: h.wanted };
+        nodes.set(key, n);
+      } else if (n.cls !== cls || n.id !== h.id || n.wanted !== h.wanted) {
+        n.el.className = cls;
+        n.cls = cls; n.id = h.id; n.wanted = h.wanted;
+      }
+      seen.add(key);
+    }
+    for (const [key, n] of nodes) {
+      if (!seen.has(key)) { n.el.remove(); nodes.delete(key); }
+    }
   }
 
-  let found = 0;
+  function schedule() {
+    if (!running) return;
+    clearTimeout(timer);
+    // Пока инвентарь открыт, смотрим часто; закрыт — редко, чтобы не грузить игру.
+    timer = setTimeout(tick, open ? (found ? 250 : 300) : 600);
+  }
+
   async function tick() {
+    timer = null;
+    if (!running) return;
     if (!busy && video.videoWidth) {
       busy = true;
-      const bitmap = await createImageBitmap(video);
+      let bitmap = null;
+      try { bitmap = await createImageBitmap(video); } catch { bitmap = null; }
+      if (!running || !worker) { busy = false; return; }
+      if (!bitmap) { busy = false; schedule(); return; }
       const k = window.innerWidth / video.videoWidth;
       scale = k;
       worker.postMessage({ bitmap, cursor: cursor && { x: cursor.x / k, y: cursor.y / k } }, [bitmap]);
+      return; // следующий тик запланирует ответ воркера
     }
-    // Пока инвентарь закрыт, смотрим реже — меньше нагрузка на игру.
-    if (timer) timer = setTimeout(tick, found ? 250 : 700);
+    schedule();
+  }
+
+  function onWorkerMessage(e) {
+    busy = false;
+    if (!running) return;
+    const d = e.data || {};
+    open = !!d.open;
+    const hits = d.hits || [];
+    found = hits.length;
+    draw(hits, open);
+    if (scanDone) { const r = scanDone; scanDone = null; r(); }
+    schedule();
+  }
+
+  function onWorkerError(e) {
+    busy = false;
+    if (!running) return;
+    showToast(`Сканер: ${(e && e.message) || 'ошибка распознавания'}`);
+    schedule();
   }
 
   // Alt+F: распознать заново и сохранить кадр, который видит сканер.
   async function rescan() {
     await start();
-    if (!video.videoWidth) return;
+    if (!running || !video.videoWidth) return;
     worker.postMessage({ reset: true });
     const c = document.createElement('canvas');
     c.width = video.videoWidth;
     c.height = video.videoHeight;
     c.getContext('2d').drawImage(video, 0, 0);
     window.overlayApi.lootSave(c.toDataURL('image/png'));
-    setTimeout(() => showToast(`Сканер: найдено ${found}`), 900);
+    await new Promise(res => {
+      scanDone = res;
+      setTimeout(() => { if (scanDone === res) { scanDone = null; res(); } }, 2000);
+    });
+    showToast(`Сканер: найдено ${found}`);
   }
 
   async function start() {
-    if (timer || starting) return;
+    if (running || starting) return;
     starting = true;
-    const init = await window.overlayApi.lootInit();
-    worker = new Worker('loot-worker.js');
-    worker.onmessage = e => { busy = false; found = e.data.hits.length; draw(e.data.hits); };
-    worker.postMessage(init);
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { mandatory: { chromeMediaSource: 'desktop', chromeMediaSourceId: init.sourceId, maxFrameRate: 4, maxWidth: 2560, maxHeight: 1600 } },
-    });
-    video.srcObject = stream;
-    await video.play();
-    timer = 1;
-    tick();
-    starting = false;
+    try {
+      const init = await window.overlayApi.lootInit();
+      worker = new Worker('loot-worker.js');
+      worker.onmessage = onWorkerMessage;
+      worker.onerror = onWorkerError;
+      worker.postMessage(init);
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { mandatory: { chromeMediaSource: 'desktop', chromeMediaSourceId: init.sourceId, maxFrameRate: 4, maxWidth: 2560, maxHeight: 1600 } },
+      });
+      video.srcObject = stream;
+      await video.play();
+      running = true;
+      busy = false; open = false; found = 0;
+      schedule();
+    } catch (e) {
+      stop();
+      throw e;
+    } finally {
+      starting = false;
+    }
   }
 
   function stop() {
+    running = false;
     clearTimeout(timer);
     timer = null;
     busy = false;
+    scanDone = null;
     worker?.terminate();
+    worker = null;
     stream?.getTracks().forEach(t => t.stop());
+    stream = null;
+    video.srcObject = null;
     boxes = [];
     shown = null;
-    root.innerHTML = '';
+    cursor = null;
+    open = false;
+    found = 0;
+    nodes.clear();
+    root.textContent = '';
+    const pill = document.getElementById('intel-pill');
+    if (pill) pill.dataset.found = '';
     hideIntelCard();
   }
 
@@ -106,7 +188,7 @@
     el.classList.add('game');
   }
 
-  window.overlayApi.on('loot:enable', on => (on ? start().catch(e => { starting = false; showToast(`Захват экрана: ${e.message}`); }) : stop()));
+  window.overlayApi.on('loot:enable', on => (on ? start().catch(e => showToast(`Захват экрана: ${e.message}`)) : stop()));
   window.overlayApi.on('loot:cursor', hover);
   window.overlayApi.on('loot:rescan', () => rescan().catch(e => showToast(e.message)));
 })();
