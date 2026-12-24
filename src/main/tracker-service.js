@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const T = require('../renderer/tracker-core');
 
-const DEFAULT_DIR = '%LOCALAPPDATA%\\Low\\Kefir\\ROB RUN';
+const DEFAULT_DIR = '%USERPROFILE%\\AppData\\LocalLow\\Kefir\\ROB RUN';
 const LIVE_WINDOW_MS = 30000;
 
 /**

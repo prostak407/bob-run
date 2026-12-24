@@ -845,3 +845,23 @@ body {
     transform: translate(-50%, 0);
   }
 }
+.neon { position: absolute; box-sizing: border-box; border: 2px solid #39ff14; border-radius: 6px; box-shadow: 0 0 6px 1px #39ff14, inset 0 0 8px #39ff14; }
+.neon.key { border-color: #00e5ff; box-shadow: 0 0 6px 1px #00e5ff, inset 0 0 8px #00e5ff; }
+
+/* Стиль под интерфейс игры: плоская тёмная панель, зелёная шапка, узкий шрифт. */
+#intel-card { font-family: Bahnschrift, 'Roboto Condensed', 'Arial Narrow', sans-serif; background: #3b3d37; border: 0; border-radius: 5px; box-shadow: 0 8px 24px rgba(0,0,0,.45); backdrop-filter: none; }
+.ic-head { background: linear-gradient(#365c2b, #2c3628); border: 0; }
+.ic-name { color: #6dff3f; font-style: italic; text-transform: uppercase; letter-spacing: .2px; }
+.ic-sec, .ic-kpi, .ic-price, .ic-loc, .ic-tag { border: 0; box-shadow: none; border-radius: 3px; }
+.ic-sec-h { color: #f2c14e; }
+#intel-pill::after { content: attr(data-found); margin-left: 8px; opacity: .7; }
+
+.neon.other { border: 1px solid rgba(255,255,255,.55); box-shadow: none; }
+#intel-card { width: 440px; max-width: 440px; max-height: none; transform: scale(1.15); transform-origin: top left; }
+
+#intel-card.game { padding: 0; overflow: hidden; width: 400px; color: #f3f3ec; }
+#intel-card.game header { padding: 16px 22px; background: linear-gradient(#39612c, #2b3527); color: #6dff3f; font: italic 700 24px Bahnschrift, 'Roboto Condensed', sans-serif; text-transform: uppercase; }
+#intel-card.game .body { padding: 14px 22px 18px; font-size: 15px; line-height: 1.45; }
+#intel-card.game h4 { margin: 12px 0 2px; color: #f2c14e; font-size: 15px; }
+#intel-card.game p { margin: 0; }
+#intel-card.game footer { margin-top: 14px; text-align: right; font: 700 20px Bahnschrift, 'Roboto Condensed', sans-serif; text-transform: uppercase; }

@@ -33,7 +33,11 @@ class LogWatcher {
       const f = this.expand(cfg.file);
       if (fs.existsSync(f) && fs.statSync(f).isFile()) return f;
     }
-    const dir = this.expand(cfg.dir || '');
+    // Пустая или старая (Roblox) настройка — берём папку ROB RUN и файл Player.log.
+    const own = cfg.dir && !/roblox/i.test(cfg.dir);
+    const dir = this.expand(own ? cfg.dir : '%USERPROFILE%\\AppData\\LocalLow\\Kefir\\ROB RUN');
+    const player = path.join(dir, 'Player.log');
+    if (fs.existsSync(player)) return player;
     if (!dir || !fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return null;
     const candidates = fs
       .readdirSync(dir)

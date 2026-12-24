@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, globalShortcut, ipcMain, screen, dialog, shell } = require('electron');
+const { app, desktopCapturer, nativeImage, BrowserWindow, globalShortcut, ipcMain, screen, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -156,6 +156,7 @@ function createOverlayWindow() {
     },
   });
   overlayWin.setAlwaysOnTop(true, 'screen-saver');
+  overlayWin.setContentProtection(true); // чтобы рамки и карточка не попадали в захват
   overlayWin.setIgnoreMouseEvents(true, { forward: true });
   try {
     overlayWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
@@ -168,6 +169,7 @@ function createOverlayWindow() {
       overlayReady = true;
       overlayWin.showInactive();
       pushOverlayConfig();
+      setLoot(intelConfig().hover);
     }
   });
   overlayWin.on('closed', () => {
@@ -228,8 +230,7 @@ function applySettings() {
 
   // Режим подсказок при наведении: интервальный опрос курсора/области вокруг него.
   const ic = intelConfig();
-  if (ic.hover) startIntelLoop(ic.intervalMs);
-  else stopIntelLoop();
+  setLoot(ic.hover);
 
   const cfgStr = JSON.stringify(s.logWatcher || {});
   if (cfgStr !== lastLogCfg) {
@@ -432,6 +433,36 @@ function intelTick() {
   });
 }
 
+let lootTimer = null;
+
+function setLoot(on) {
+  if (!overlayReady || !overlayWin || overlayWin.isDestroyed()) return;
+  clearInterval(lootTimer);
+  overlayWin.webContents.send('loot:enable', on);
+  if (!on) return;
+  lootTimer = setInterval(() => {
+    if (!overlayWin || overlayWin.isDestroyed()) return clearInterval(lootTimer);
+    const c = screen.getCursorScreenPoint();
+    const b = screen.getPrimaryDisplay().bounds;
+    overlayWin.webContents.send('loot:cursor', { x: c.x - b.x, y: c.y - b.y });
+  }, 60);
+}
+
+async function lootInit() {
+  const display = screen.getPrimaryDisplay();
+  const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } });
+  const source = sources.find(s => String(s.display_id) === String(display.id)) || sources[0];
+  const data = intelData();
+  const inSets = new Set(data.collections.items.map(i => i.catalogId || i.id));
+  const read = f => require('fs').readFileSync(path.join(RENDERER_DIR, '..', '..', 'data', f));
+  const templates = { list: JSON.parse(read('icon-templates.json')), bin: new Uint8Array(read('icon-templates.bin')).buffer };
+  const wanted = [];
+  for (const it of data.items) {
+    if (inSets.has(it.id) || it.owType === 'Key') wanted.push(it.id);
+  }
+  return { sourceId: source.id, templates, wanted };
+}
+
 function toggleIntelHover() {
   const s = stores.settings.get();
   const next = !(s.intel && s.intel.hover);
@@ -442,6 +473,8 @@ function toggleIntelHover() {
 }
 
 async function runScan() {
+  // Старое OCR-сканирование отключено: тормозило и не видело иконки.
+  if (overlayReady && overlayWin && !overlayWin.isDestroyed()) return overlayWin.webContents.send('loot:rescan');
   if (scanning || !overlayWin) return;
   scanning = true;
   resetIntelTracking();
@@ -697,6 +730,11 @@ function registerIpc() {
     toggleOverlayPanel();
     return stores.settings.get().overlay.timersVisible;
   });
+  ipcMain.on('loot:save', (_e, url) => {
+    require('fs').writeFileSync(path.join(app.getPath('pictures'), 'robrun-last-scan.png'), Buffer.from(url.split(',')[1], 'base64'));
+  });
+  ipcMain.handle('loot:init', () => lootInit());
+  ipcMain.handle('loot:card', (_e, id) => RRIntel.card(id, { data: intelData(), owned: intelOwned() }));
   ipcMain.handle('intel:state', () => {
     const c = intelConfig();
     return {

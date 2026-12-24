@@ -3257,3 +3257,11 @@ input[readonly] {
 #tab-stats .rfacts i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
 #tab-stats .rfacts u { text-decoration: none; }
 #tab-stats .rfacts b { color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Спокойное оформление без свечений и градиентов. */
+:root { --bg: #1d1e1b; --bg-2: #252622; --card: #2c2e29; --card-2: #353730; --line: rgba(255,255,255,.07); --text: #eeeee8; --muted: #a3a599; --accent: #8fd14f; --accent-2: #a9df73; --accent-dim: rgba(143,209,79,.14); --radius: 6px; }
+body { background: var(--bg); font-family: 'Segoe UI', system-ui, sans-serif; }
+.sidebar { background: var(--bg-2); }
+.card { background: var(--card); box-shadow: none; }
+.card h2, .card h3 { font-family: Bahnschrift, 'Roboto Condensed', sans-serif; letter-spacing: .3px; }
+.btn, .tab { border-radius: 4px; box-shadow: none; }
