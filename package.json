@@ -12,6 +12,7 @@
     "test:tracker": "node scripts/test-tracker.js",
     "test:scanner": "electron scripts/test-scanner.js --no-sandbox",
     "test:intel": "node scripts/test-intel.js",
+    "test:icons": "node scripts/test-icons.js",
     "import:overwolf": "node scripts/import-overwolf.js",
     "icon": "node scripts/make-icon.js",
     "shortcut": "node scripts/create-shortcut.js",
