@@ -547,6 +547,7 @@ function hideIntelCard() {
   intelHideTimer = null;
   intelCard.hidden = true;
   intelCard.innerHTML = '';
+  intelCard.classList.remove('game');
 }
 
 function renderIntel(payload) {
@@ -562,6 +563,7 @@ function renderIntel(payload) {
     return;
   }
   intelCard.style.setProperty('--c', c.color || '#ff9f1c');
+  intelCard.classList.remove('game');
   intelCard.innerHTML = intelCardHTML(c);
   intelCard.hidden = false;
 

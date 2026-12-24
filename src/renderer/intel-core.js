@@ -153,7 +153,8 @@
   }
 
   function itemImg(it) {
-    return (it && (it.icon || it.iconOw || it.img)) || '';
+    // у части предметов (напр. laptop_1..3) icon — не иконка, а картинка-скриншот; надёжнее iconOw
+    return (it && (it.iconOw || it.icon || it.img)) || '';
   }
 
   function dispName(it) {

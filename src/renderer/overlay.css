@@ -859,9 +859,17 @@ body {
 .neon.other { border: 1px solid rgba(255,255,255,.55); box-shadow: none; }
 #intel-card { width: 440px; max-width: 440px; max-height: none; transform: scale(1.15); transform-origin: top left; }
 
-#intel-card.game { padding: 0; overflow: hidden; width: 400px; color: #f3f3ec; }
-#intel-card.game header { padding: 16px 22px; background: linear-gradient(#39612c, #2b3527); color: #6dff3f; font: italic 700 24px Bahnschrift, 'Roboto Condensed', sans-serif; text-transform: uppercase; }
+#intel-card.game { padding: 0; overflow: hidden; width: 400px; max-width: 400px; color: #f3f3ec; }
+#intel-card.game header { display: flex; align-items: center; gap: 16px; padding: 16px 22px; background: linear-gradient(#39612c, #2b3527); }
+#intel-card.game .gi-ico { flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 2px solid var(--c, #8b97a9); border-radius: 4px; background: #242822; box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.45); }
+#intel-card.game .gi-ico img { width: 100%; height: 100%; object-fit: contain; }
+#intel-card.game .gi-noimg { font: 700 28px Bahnschrift, 'Roboto Condensed', sans-serif; color: #cfd9e8; }
+#intel-card.game .gi-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+#intel-card.game .gi-title { color: #6dff3f; font: italic 700 22px/1.15 Bahnschrift, 'Roboto Condensed', sans-serif; text-transform: uppercase; overflow-wrap: anywhere; }
+#intel-card.game .gi-sub { color: #cfd9e8; font-size: 13px; opacity: 0.85; }
 #intel-card.game .body { padding: 14px 22px 18px; font-size: 15px; line-height: 1.45; }
 #intel-card.game h4 { margin: 12px 0 2px; color: #f2c14e; font-size: 15px; }
 #intel-card.game p { margin: 0; }
-#intel-card.game footer { margin-top: 14px; text-align: right; font: 700 20px Bahnschrift, 'Roboto Condensed', sans-serif; text-transform: uppercase; }
+#intel-card.game .gi-desc + h4 { margin-top: 10px; }
+#intel-card.game .gi-note { margin-top: 10px; font-size: 13px; opacity: 0.8; }
+#intel-card.game footer { margin-top: 14px; text-align: right; font: 700 18px Bahnschrift, 'Roboto Condensed', sans-serif; text-transform: uppercase; }

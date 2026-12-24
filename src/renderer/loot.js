@@ -173,18 +173,57 @@
     el.style.top = `${Math.round(Math.max(8, Math.min(top, H - el.offsetHeight * 1.15 - 8)))}px`;
   }
 
-  // Карточка в стиле игровой подсказки: где найти, где применить, коллекции, цена.
+  // Карточка в стиле игровой подсказки (как в мокапах): иконка в рамке редкости, заголовок,
+  // описание, «где применить» для ключей, «где найти», коллекции с наградами и цена.
   function gameStyle(c) {
     const el = document.getElementById('intel-card');
+    if (!el) return;
+    const money = n => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+    const clean = v => (typeof v === 'string' ? v : (v && (v.location || v.name)) || '');
     const block = (title, list) => (list.length ? `<h4>${title}</h4><p>${list.map(escHtml).join('<br>')}</p>` : '');
-    const place = c.place ? [[c.place.location, c.place.doorRu].filter(Boolean).join(', ')] : [];
-    const found = (c.foundIn || []).map(v => (typeof v === 'string' ? v : v.location || v.name)).filter(Boolean).slice(0, 5);
-    const sets = (c.inSets || c.sets || []).map(v => (v.payout ? `${v.name}: награда $${v.payout.toLocaleString('en-US')}` : v.name));
-    const price = c.sell || c.priceAvg;
-    el.innerHTML = `<header>${escHtml(c.kind === 'key' ? String(c.name).split(' (')[0] : c.name || '')}</header><div class="body">${
-      c.descRu ? `<p>${escHtml(c.descRu)}</p>` : ''}${
-      block('Где применить', place)}${block('Где найти', found)}${block('Коллекции', sets)}${
-      price ? `<footer>Стоимость ~ $${price.toLocaleString('en-US')}</footer>` : ''}</div>`;
+    const isKey = c.kind === 'key';
+    const title = isKey ? String(c.name || '').split(' (')[0] : c.name || '';
+    const tag = isKey && c.tagRu && !String(title).toLowerCase().startsWith(String(c.tagRu).toLowerCase()) ? c.tagRu : isKey ? '' : c.category;
+    const sub = [c.rarity, tag].filter(Boolean).join(' · ');
+
+    const use = [];
+    if (isKey && c.place) {
+      const loc = [c.place.location, c.place.doorRu].filter(Boolean).join(', ');
+      if (loc) use.push(loc);
+      if (c.place.haul) use.push(`Хаул ${money(c.place.haul.min)}–${money(c.place.haul.max)}`);
+      for (const other of (c.also || []).slice(0, 3)) use.push(other);
+      if ((c.places || []).length > 1) use.push(`…и ещё ${c.places.length - 1} ${c.places.length - 1 === 1 ? 'место' : 'мест'}`);
+    }
+
+    const found = [...new Set((c.foundIn || []).map(clean).filter(Boolean))].slice(0, 6);
+
+    const sets = [];
+    if (c.set && c.set.name) {
+      const s = c.set;
+      const prog = Number(s.total) > 0 ? ` (собрано ${Number(s.have) || 0}/${s.total})` : '';
+      sets.push(`${s.name} — награда ${money(s.payout)}${prog}`);
+    }
+    for (const s of c.otherSets || []) sets.push(`${s.name} — награда ${money(s.payout)}`);
+    for (const s of c.inSets || c.sets || []) sets.push(`${s.name}${Number(s.payout) > 0 ? ` — награда ${money(s.payout)}` : ''}`);
+
+    let desc = String(c.descRu || c.desc || '').trim();
+    if (desc.length > 260) desc = desc.slice(0, 257) + '…';
+
+    const prices = [];
+    if (Number(c.sell) > 0) prices.push(`скупщику ${money(c.sell)}`);
+    else if (Number(c.price) > 0) prices.push(money(c.price));
+    else if (Number(c.priceAvg) > 0) prices.push(`в среднем ${money(c.priceAvg)}`);
+    if (Number(c.buy) > 0 && Number(c.sell) > 0 && Number(c.buy) !== Number(c.sell)) prices.push(`у торговца ${money(c.buy)}`);
+
+    const icon = c.img
+      ? `<img src="${escHtml(c.img)}" alt="">`
+      : `<span class="gi-noimg">${escHtml(String(title || '?').trim().charAt(0).toUpperCase() || '?')}</span>`;
+    el.innerHTML = `<header><span class="gi-ico">${icon}</span><span class="gi-main"><span class="gi-title">${escHtml(title)}</span>${
+      sub ? `<span class="gi-sub">${escHtml(sub)}</span>` : ''}</span></header><div class="body">${
+      desc ? `<p class="gi-desc">${escHtml(desc)}</p>` : ''}${
+      block('Где применить', use)}${block('Где найти', found)}${block('В каких коллекциях', sets)}${
+      c.note ? `<p class="gi-note">${escHtml(c.note)}</p>` : ''}${
+      prices.length ? `<footer>${escHtml(prices.join(' · '))}</footer>` : ''}</div>`;
     el.classList.add('game');
   }
 

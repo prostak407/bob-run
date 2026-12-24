@@ -156,7 +156,7 @@ window.RRTabs = window.RRTabs || {};
 
 function itemIcon(it) {
   if (!it) return '';
-  return it.icon || it.iconOw || it.img || '';
+  return it.iconOw || it.icon || it.img || '';
 }
 
 function catalogItemById(id) {
