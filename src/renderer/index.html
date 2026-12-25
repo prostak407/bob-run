@@ -8,6 +8,7 @@
     />
     <title>RobRun Companion</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="theme.css" />
   </head>
   <body>
     <div class="app">
@@ -18,19 +19,19 @@
         </div>
 
         <nav id="nav">
-          <button data-tab="overview" class="active"><i>◉</i>Обзор</button>
-          <button data-tab="timers"><i>⏱</i>Таймеры</button>
-          <button data-tab="grow"><i>❖</i>Grow Room</button>
-          <button data-tab="lab"><i>⚗</i>Лаборатория</button>
-          <button data-tab="collections"><i>◈</i>Коллекции</button>
-          <button data-tab="catalog"><i>▤</i>Каталог</button>
-          <button data-tab="scanner"><i>⌖</i>Сканер</button>
-          <button data-tab="runs"><i>➤</i>Забеги</button>
-          <button data-tab="stats"><i>◷</i>Статистика</button>
-          <button data-tab="locations"><i>⌂</i>Локации</button>
-          <button data-tab="clan"><i>⚑</i>Клан</button>
-          <button data-tab="raid"><i>⚿</i>Рейд и тюрьма</button>
-          <button data-tab="settings"><i>⚙</i>Настройки</button>
+          <button data-tab="overview" class="active">Обзор</button>
+          <button data-tab="timers">Таймеры</button>
+          <button data-tab="grow">Grow Room</button>
+          <button data-tab="lab">Лаборатория</button>
+          <button data-tab="collections">Коллекции</button>
+          <button data-tab="catalog">Каталог</button>
+          <button data-tab="scanner">Сканер</button>
+          <button data-tab="runs">Забеги</button>
+          <button data-tab="stats">Статистика</button>
+          <button data-tab="locations">Локации</button>
+          <button data-tab="clan">Клан</button>
+          <button data-tab="raid">Рейд и тюрьма</button>
+          <button data-tab="settings">Настройки</button>
         </nav>
 
         <div class="side-foot">
@@ -711,7 +712,7 @@
                 >
                 <label
                   >Папка с логами
-                  <input id="tr-dir" type="text" spellcheck="false" placeholder="%LOCALAPPDATA%\Low\Kefir\ROB RUN" /></label
+                  <input id="tr-dir" type="text" spellcheck="false" placeholder="%USERPROFILE%\AppData\LocalLow\Kefir\ROB RUN" /></label
                 >
                 <label
                   >Файл лога (необязательно)
@@ -816,7 +817,7 @@
             <div class="form-row">
               <label class="grow"
                 >Папка с логами (берётся самый свежий *.log)
-                <input id="lw-dir" type="text" placeholder="%LOCALAPPDATA%\Roblox\logs"
+                <input id="lw-dir" type="text" placeholder="%USERPROFILE%\AppData\LocalLow\Kefir\ROB RUN"
               /></label>
               <button id="lw-dir-pick" class="btn ghost">Выбрать папку</button>
             </div>
@@ -913,5 +914,6 @@
     <script src="tabs/catalog.js"></script>
     <script src="tabs/stats.js"></script>
     <script src="app.js"></script>
+    <script src="decorate.js"></script>
   </body>
 </html>

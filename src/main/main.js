@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, globalShortcut, ipcMain, screen, dialog, shell } = require('electron');
+const { app, desktopCapturer, nativeImage, BrowserWindow, globalShortcut, ipcMain, screen, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -156,6 +156,7 @@ function createOverlayWindow() {
     },
   });
   overlayWin.setAlwaysOnTop(true, 'screen-saver');
+  overlayWin.setContentProtection(true); // чтобы рамки и карточка не попадали в захват
   overlayWin.setIgnoreMouseEvents(true, { forward: true });
   try {
     overlayWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
@@ -168,6 +169,7 @@ function createOverlayWindow() {
       overlayReady = true;
       overlayWin.showInactive();
       pushOverlayConfig();
+      setLoot(intelConfig().hover);
     }
   });
   overlayWin.on('closed', () => {
@@ -228,8 +230,7 @@ function applySettings() {
 
   // Режим подсказок при наведении: интервальный опрос курсора/области вокруг него.
   const ic = intelConfig();
-  if (ic.hover) startIntelLoop(ic.intervalMs);
-  else stopIntelLoop();
+  setLoot(ic.hover);
 
   const cfgStr = JSON.stringify(s.logWatcher || {});
   if (cfgStr !== lastLogCfg) {
@@ -432,6 +433,40 @@ function intelTick() {
   });
 }
 
+let lootTimer = null;
+
+function setLoot(on) {
+  if (!overlayReady || !overlayWin || overlayWin.isDestroyed()) return;
+  clearInterval(lootTimer);
+  overlayWin.webContents.send('loot:enable', on);
+  if (!on) return;
+  lootTimer = setInterval(() => {
+    if (!overlayWin || overlayWin.isDestroyed()) return clearInterval(lootTimer);
+    const c = screen.getCursorScreenPoint();
+    const b = screen.getPrimaryDisplay().bounds;
+    overlayWin.webContents.send('loot:cursor', { x: c.x - b.x, y: c.y - b.y });
+  }, 60);
+}
+
+async function lootInit() {
+  const display = screen.getPrimaryDisplay();
+  const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } });
+  const source = sources.find(s => String(s.display_id) === String(display.id)) || sources[0];
+  const data = intelData();
+  const inSets = new Set(data.collections.items.map(i => i.catalogId || i.id));
+  const read = f => require('fs').readFileSync(path.join(RENDERER_DIR, '..', '..', 'data', f));
+  const templates = { list: JSON.parse(read('icon-templates.json')), bin: new Uint8Array(read('icon-templates.bin')).buffer };
+  const wanted = [];
+  for (const it of data.items) {
+    if (inSets.has(it.id) || it.owType === 'Key') wanted.push(it.id);
+  }
+  const colors = {};
+  const prices = {};
+  for (const set of data.collections.sets) for (const i of data.collections.items) if (i.setId === set.id) colors[i.catalogId] = set.color;
+  for (const it of data.items) prices[it.id] = Number(it.sell) || 0;
+  return { sourceId: source.id, templates, wanted, colors, prices };
+}
+
 function toggleIntelHover() {
   const s = stores.settings.get();
   const next = !(s.intel && s.intel.hover);
@@ -442,6 +477,8 @@ function toggleIntelHover() {
 }
 
 async function runScan() {
+  // Старое OCR-сканирование отключено: тормозило и не видело иконки.
+  if (overlayReady && overlayWin && !overlayWin.isDestroyed()) return overlayWin.webContents.send('loot:rescan');
   if (scanning || !overlayWin) return;
   scanning = true;
   resetIntelTracking();
@@ -640,6 +677,24 @@ function handleLogEvent(ev) {
   }
 }
 
+// Автотаймеры по Player.log: что использовал в игре -> какой пресет запустить.
+const AUTO_TIMERS = { weed: 'grow_base', reactor: 'lab_r1', freezer: 'lab_freezer', cargo: 'cargo_bench', cargoIn: 'cargo_bench', city: 'city_clock' };
+
+function handleGameUse(kind, ts) {
+  if (!timers) return;
+  if (kind === 'cityOut') return timers.list().filter(t => t.kind === 'auto:city').forEach(t => timers.stop(t.id));
+  const cfg = stores.settings.get().autoTimers || {};
+  if (cfg.enabled === false) return;
+  const preset = (stores.presets.get().timers || []).find(p => p.id === (cfg[kind] || AUTO_TIMERS[kind]));
+  if (!preset) return;
+  const endsAt = ts + preset.durationSec * 1000;
+  if (endsAt - Date.now() < 5000) return; // старое событие из лога: уже готово
+  const tag = `auto:${preset.group}`;
+  // Несколько грядок подряд (в пределах 1,5 минуты) объединяются в один таймер.
+  timers.list().filter(t => t.kind === tag && Math.abs(t.endsAt - endsAt) < 90000).forEach(t => timers.stop(t.id));
+  timers.start({ label: preset.label, durationSec: (endsAt - Date.now()) / 1000, group: preset.group, kind: tag });
+}
+
 /* ---------------------------------------------------------------- IPC */
 
 function registerIpc() {
@@ -696,6 +751,57 @@ function registerIpc() {
   ipcMain.handle('overlay:toggle', () => {
     toggleOverlayPanel();
     return stores.settings.get().overlay.timersVisible;
+  });
+  ipcMain.on('loot:save', (_e, url) => {
+    require('fs').writeFileSync(path.join(app.getPath('pictures'), 'robrun-last-scan.png'), Buffer.from(url.split(',')[1], 'base64'));
+  });
+  ipcMain.handle('loot:init', () => lootInit());
+  ipcMain.handle('loot:card', (_e, id) => {
+    const data = intelData();
+    const owned = intelOwned();
+    const card = RRIntel.card(id, { data, owned });
+    // Состав каждой коллекции и что из неё уже есть.
+    if (card) card.sets = (card.inSets || []).map(set => ({
+      ...set,
+      items: data.collections.items.filter(i => i.setId === set.id).map(i => ({ name: i.name, catalogId: i.catalogId, qty: i.qty, have: !!(owned[i.id] || owned[i.catalogId]) })),
+    }));
+    if (card?.place) { // что взять с собой к этой двери (дрели, отмычки и т. п.)
+      const loc = data.locations.find(l => l.slug === card.place.slug);
+      card.bring = (loc?.bring || []).filter(b => b.id !== id)
+        .map(b => `${b.itemRu || b.item}${b.count > 1 ? ` ×${b.count}` : ''}${b.optional ? ' (по желанию)' : ''}`);
+    }
+    if (card) { // картинки предметов и мест для карточки
+      const byId = new Map(data.items.map(i => [i.id, i]));
+      const byName = new Map(data.items.map(i => [i.nameRu, i]));
+      const img = i => (i ? i.iconOw || i.icon : '');
+      const pic = (key, name) => { const i = byId.get(key) || byName.get(name); return { name: name || i?.nameRu || key, img: img(i) }; };
+      const place = slug => {
+        const l = data.locations.find(x => x.slug === slug);
+        return l && { name: l.nameRu || l.name, img: `assets/locations/${slug}.svg`, inside: (l.inside || []).map(x => x.textRu || x.text) };
+      };
+      card.img = img(byId.get(id));
+      card.where = data.locations.filter(l => (l.loot || []).includes(id)).map(l => place(l.slug));
+      for (const set of card.sets) for (const it of set.items) it.img = pic(it.catalogId, it.name).img;
+      if (card.place) {
+        card.at = place(card.place.slug);
+        card.lootPics = (card.place.loot || []).map(l => pic(l.id, l.name));
+        const loc = data.locations.find(l => l.slug === card.place.slug);
+        card.bringPics = (loc?.bring || []).filter(b => b.id !== id)
+          .map(b => ({ name: `${b.itemRu || b.item}${b.count > 1 ? ` ×${b.count}` : ''}${b.optional ? ' (по желанию)' : ''}`, img: img(byId.get(b.id)) }));
+      }
+    }
+    return card;
+  });
+  // Alt+F: найденное сканером идёт в «Учёт (Record)» и список последнего скана.
+  ipcMain.on('loot:found', (_e, ids) => {
+    const byId = new Map(intelData().items.map(i => [i.id, i]));
+    const hits = ids.map(id => byId.get(id)).filter(Boolean).map(i => ({ name: i.nameRu, score: 1, catalogId: i.id, img: i.iconOw || i.icon, desc: i.desc, rarity: i.rarity, color: i.rarityColor, price: i.sell, setName: intelData().collections.sets.find(s => s.id === intelData().collections.items.find(c => c.catalogId === i.id)?.setId)?.name }));
+    if (stores.settings.get().scanner.record) {
+      for (const h of hits) record.counts[h.name] = (record.counts[h.name] || 0) + 1;
+      sendAll('record:update', { active: true, counts: record.counts });
+    }
+    sendAll('scan:result', { hits, ms: 0, text: '' });
+    sendAll('scan:status', { state: 'done', ms: 0, count: hits.length });
   });
   ipcMain.handle('intel:state', () => {
     const c = intelConfig();
@@ -1371,6 +1477,7 @@ if (!gotLock) {
       store: stores.tracker,
       getConfig: () => stores.settings.get().tracker || {},
       onUpdate: payload => sendAll('tracker:update', payload),
+      onUse: handleGameUse,
     });
 
     registerIpc();

@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const T = require('../renderer/tracker-core');
 
-const DEFAULT_DIR = '%LOCALAPPDATA%\\Low\\Kefir\\ROB RUN';
+const DEFAULT_DIR = '%USERPROFILE%\\AppData\\LocalLow\\Kefir\\ROB RUN';
 const LIVE_WINDOW_MS = 30000;
 
 /**
@@ -18,7 +18,8 @@ const LIVE_WINDOW_MS = 30000;
  * - данные сохраняются в JsonStore('tracker') и транслируются в окна событием tracker:update.
  */
 class TrackerService {
-  constructor({ store, getConfig, onUpdate }) {
+  constructor({ store, getConfig, onUpdate, onUse }) {
+    this.onUse = onUse; // использовал в игре грядку, верстак, вошёл в город
     this.store = store;
     this.getConfig = getConfig;
     this.onUpdate = onUpdate || (() => {});
@@ -40,7 +41,9 @@ class TrackerService {
   }
 
   resolvePaths(cfg) {
-    const dir = this.expand(cfg.dir || DEFAULT_DIR) || this.expand(DEFAULT_DIR);
+    // В старых сохранённых настройках остался неверный путь Local\Low — не используем его.
+    const own = /%LOCALAPPDATA%[\\/]+Low[\\/]/i.test(cfg.dir || '') ? '' : cfg.dir;
+    const dir = this.expand(own || DEFAULT_DIR) || this.expand(DEFAULT_DIR);
     const cur = cfg.file ? this.expand(cfg.file) : path.join(dir, 'Player.log');
     const prev = path.join(path.dirname(cur), path.basename(cur).replace(/\.log$/i, '') + '-prev.log');
     return { cur, prev };
@@ -95,7 +98,7 @@ class TrackerService {
       if (fs.existsSync(paths.prev)) {
         const prev = fs.readFileSync(paths.prev, 'utf8');
         const before = Number(data.lastTs) || 0;
-        const old = T.create(data);
+        const old = T.create(data, { onUse: this.onUse });
         old.feedText(prev);
         if ((Number(data.lastTs) || 0) !== before) old.close();
       }
@@ -103,7 +106,7 @@ class TrackerService {
       this.status.error = 'Player-prev.log: ' + String((err && err.message) || err);
     }
 
-    this.engine = T.create(data);
+    this.engine = T.create(data, { onUse: this.onUse });
     this.store.replace(data);
     this.emit(true);
     this.poll();

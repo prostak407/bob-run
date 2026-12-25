@@ -13,5 +13,9 @@ contextBridge.exposeInMainWorld('overlayApi', {
   restartTimer: id => ipcRenderer.invoke('timers:restart', id),
   addTime: (id, sec) => ipcRenderer.invoke('timers:add', id, sec),
   clearDone: () => ipcRenderer.invoke('timers:clear-done'),
+  lootSave: url => ipcRenderer.send('loot:save', url),
+  lootFound: ids => ipcRenderer.send('loot:found', ids),
+  lootInit: () => ipcRenderer.invoke('loot:init'),
+  lootCard: id => ipcRenderer.invoke('loot:card', id),
   on,
 });
